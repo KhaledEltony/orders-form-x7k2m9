@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1259c3">
+<meta name="robots" content="noindex, nofollow">
+<title>طلبيات المناطق</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231259c3'/><path d='M18 22h28M18 32h20M18 42h24' stroke='white' stroke-width='5' stroke-linecap='round'/></svg>">
+<style>
+  :root{
+    --blue:#1259c3; --blue-2:#0d47a1; --blue-soft:#eaf1fc; --blue-line:#cfe0fa;
+    --bg:#f2f5f9; --card:#fff; --ink:#12203a; --muted:#6b7a90; --line:#e4e9f0;
+    --green:#0f7b46; --green-soft:#e8f5ee; --amber:#9a5b00; --amber-soft:#fdf3e3;
+    --red:#b3261e; --radius:14px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:Arial, "Segoe UI", Tahoma, sans-serif;
+    font-size:16px; line-height:1.5;
+    padding-bottom:calc(76px + env(safe-area-inset-bottom));
+  }
+  button{font-family:inherit; font-size:inherit; cursor:pointer}
+  input{font-family:inherit; font-size:16px}
+  .hidden{display:none !important}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    position:sticky; top:0; z-index:30; background:#fff;
+    border-bottom:1px solid var(--line); padding:10px 14px calc(10px);
+    display:flex; align-items:center; gap:10px;
+  }
+  .topbar h1{font-size:18px; margin:0; font-weight:700; letter-spacing:0}
+  .topbar .sub{font-size:11px; color:var(--muted); margin-top:1px}
+  .topbar .grow{flex:1; min-width:0}
+  .chipbtn{
+    background:var(--blue-soft); color:var(--blue-2); border:1px solid var(--blue-line);
+    border-radius:999px; padding:9px 14px; font-size:13px; font-weight:700;
+    max-width:52vw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+
+  main{padding:12px 12px 8px; max-width:560px; margin:0 auto}
+  .view{display:block}
+
+  .hint{font-size:13px; color:var(--muted); margin:2px 2px 10px}
+  .hint b{color:var(--ink)}
+  .search{
+    width:100%; padding:14px 14px; border-radius:12px; border:1px solid var(--line);
+    background:#fff; color:var(--ink); outline:none; font-size:16px;
+    box-shadow:0 1px 2px rgba(18,32,58,.04);
+  }
+  .search:focus{border-color:var(--blue); box-shadow:0 0 0 3px var(--blue-soft)}
+
+  .list{list-style:none; margin:12px 0 0; padding:0; display:flex; flex-direction:column; gap:8px}
+  .row{
+    background:#fff; border:1px solid var(--line); border-radius:var(--radius);
+    padding:12px 14px; display:flex; align-items:center; gap:10px; width:100%;
+    text-align:right; color:inherit;
+  }
+  .row:active{background:#f7f9fc}
+  .row .main{flex:1; min-width:0}
+  .row .nm{font-size:15px; font-weight:700; overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical}
+  .row .cd{font-size:12px; color:var(--blue); font-weight:700; direction:ltr; text-align:right; margin-bottom:2px; letter-spacing:.3px}
+  .row .mt{font-size:12px; color:var(--muted); margin-top:3px}
+  .bal{
+    font-size:13px; font-weight:700; color:var(--green); background:var(--green-soft);
+    border-radius:10px; padding:6px 10px; white-space:nowrap; text-align:center; min-width:74px;
+  }
+  .bal.zero{color:var(--muted); background:#f1f4f8}
+  .bal small{display:block; font-size:10px; font-weight:400; opacity:.8}
+
+  /* ---------- region header ---------- */
+  .regcard{
+    background:#fff; border:1px solid var(--line); border-radius:var(--radius);
+    padding:12px 14px; margin-bottom:12px; display:flex; align-items:center; gap:10px;
+  }
+  .regcard .t{flex:1; min-width:0}
+  .regcard .t .k{font-size:11px; color:var(--muted)}
+  .regcard .t .v{font-size:17px; font-weight:700}
+  .tag{font-size:11px; border-radius:8px; padding:4px 8px; background:#f1f4f8; color:var(--muted); font-weight:700}
+  .tag.blue{background:var(--blue-soft); color:var(--blue-2)}
+  .chev{color:#c3ccd9; font-size:22px; line-height:1; flex:none; padding-left:2px}
+  .linkbtn{background:none; border:none; color:var(--blue); font-size:13px; font-weight:700; padding:6px 4px}
+
+  /* ---------- cart ---------- */
+  .sec-title{display:flex; align-items:baseline; gap:8px; margin:18px 2px 8px}
+  .sec-title h2{font-size:15px; margin:0; font-weight:700}
+  .sec-title .n{font-size:12px; color:var(--muted)}
+  .cart-row{
+    background:#fff; border:1px solid var(--line); border-radius:var(--radius);
+    padding:10px 12px; display:flex; gap:10px; align-items:center;
+  }
+  .cart-row .sn{
+    width:26px; height:26px; border-radius:8px; background:var(--blue-soft); color:var(--blue-2);
+    font-size:12px; font-weight:700; display:flex; align-items:center; justify-content:center; flex:none;
+  }
+  .cart-row .main{flex:1; min-width:0}
+  .cart-row .nm{font-size:14px; font-weight:700; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+  .cart-row .qty{font-size:12px; color:var(--muted); margin-top:2px}
+  .cart-row .qty b{color:var(--ink)}
+  .cart-row .acts{display:flex; flex-direction:column; gap:4px; flex:none}
+  .iconbtn{
+    border:1px solid var(--line); background:#fff; border-radius:9px; padding:6px 10px;
+    font-size:12px; color:var(--muted); font-weight:700; min-width:54px;
+  }
+  .iconbtn.del{color:var(--red)}
+  .totals{
+    background:#fff; border:1px solid var(--line); border-radius:var(--radius);
+    padding:12px 14px; margin-top:10px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; text-align:center;
+  }
+  .totals div .k{font-size:11px; color:var(--muted)}
+  .totals div .v{font-size:17px; font-weight:700}
+  .btn{
+    width:100%; border:none; border-radius:12px; padding:15px 16px; font-size:16px;
+    font-weight:700; background:var(--blue); color:#fff; margin-top:12px;
+    box-shadow:0 2px 8px rgba(18,89,195,.22);
+  }
+  .btn:active{background:var(--blue-2)}
+  .btn.ghost{background:#fff; color:var(--blue-2); border:1px solid var(--blue-line); box-shadow:none}
+  .btn.grey{background:#fff; color:var(--red); border:1px solid #f0d5d2; box-shadow:none; font-weight:700}
+  .btn:disabled{opacity:.45}
+
+  .empty{
+    text-align:center; color:var(--muted); font-size:14px; padding:26px 10px;
+    background:#fff; border:1px dashed var(--line); border-radius:var(--radius);
+  }
+
+  /* ---------- tab bar ---------- */
+  .tabbar{
+    position:fixed; bottom:0; left:0; right:0; z-index:40; background:#fff;
+    border-top:1px solid var(--line); display:flex;
+    padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+  }
+  .tabbar button{
+    flex:1; background:none; border:none; padding:8px 4px; font-size:12px; color:var(--muted);
+    display:flex; flex-direction:column; align-items:center; gap:3px; font-weight:700; border-radius:10px;
+  }
+  .tabbar button.on{color:var(--blue)}
+  .tabbar svg{width:22px; height:22px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
+  .tabbar .badge{
+    position:absolute; transform:translate(14px,-6px); background:var(--blue); color:#fff;
+    font-size:10px; border-radius:999px; min-width:16px; height:16px; padding:0 4px;
+    display:flex; align-items:center; justify-content:center;
+  }
+
+  /* ---------- bottom sheet ---------- */
+  .sheet-bg{
+    position:fixed; inset:0; background:rgba(10,20,35,.42); z-index:60;
+    display:flex; align-items:flex-end; justify-content:center;
+  }
+  .sheet{
+    background:#fff; width:100%; max-width:560px; border-radius:18px 18px 0 0;
+    padding:16px 16px calc(18px + env(safe-area-inset-bottom)); max-height:92vh; overflow:auto;
+    animation:up .18s ease-out;
+  }
+  @keyframes up{from{transform:translateY(14px); opacity:.6} to{transform:none; opacity:1}}
+  .sheet .grab{width:40px; height:4px; border-radius:2px; background:#dfe5ee; margin:0 auto 12px}
+  .sheet .it-name{font-size:15px; font-weight:700; line-height:1.45}
+  .sheet .it-meta{font-size:12px; color:var(--muted); margin-top:4px; direction:rtl}
+  .sheet .it-meta b{color:var(--green)}
+  .seg{display:flex; background:#f1f4f8; border-radius:12px; padding:4px; margin:14px 0 12px}
+  .seg button{
+    flex:1; border:none; background:none; padding:11px 8px; border-radius:9px;
+    font-size:14px; font-weight:700; color:var(--muted);
+  }
+  .seg button.on{background:#fff; color:var(--blue-2); box-shadow:0 1px 3px rgba(18,32,58,.12)}
+  .qtywrap{display:flex; gap:10px; align-items:center}
+  .qtywrap input{
+    flex:1; padding:12px 14px; border:1px solid var(--line); border-radius:12px;
+    font-size:30px; font-weight:700; text-align:center; color:var(--ink); direction:ltr;
+    outline:none; width:100%;
+  }
+  .qtywrap input:focus{border-color:var(--blue); box-shadow:0 0 0 3px var(--blue-soft)}
+  .conv{font-size:13px; color:var(--muted); margin:10px 2px 0; text-align:center}
+  .conv b{color:var(--ink); font-size:15px}
+  .warn{background:var(--amber-soft); color:var(--amber); border-radius:10px; padding:9px 12px; font-size:12px; margin-top:10px}
+
+  /* ---------- orders view ---------- */
+  .ordcard{background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:12px 14px; margin-bottom:10px}
+  .ordcard .hd{display:flex; align-items:center; gap:10px}
+  .ordcard .hd .nm{font-size:16px; font-weight:700; flex:1; min-width:0}
+  .ordcard .hd .sum{font-size:12px; color:var(--muted); white-space:nowrap}
+  .ordcard .items{margin:10px 0 0; padding:0; list-style:none; border-top:1px dashed var(--line)}
+  .ordcard .items li{display:flex; gap:8px; padding:7px 0; border-bottom:1px dashed #eef2f7; font-size:13px}
+  .ordcard .items li .n{flex:1; min-width:0; color:#2b3a52}
+  .ordcard .items li .q{white-space:nowrap; color:var(--muted); direction:ltr}
+  .ordcard .fields{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px}
+  .ordcard .fields input{padding:9px 10px; border:1px solid var(--line); border-radius:10px; font-size:14px; width:100%}
+  .ordcard .fields label{font-size:11px; color:var(--muted); display:block; margin-bottom:3px}
+  .datebox{display:flex; align-items:center; gap:10px; background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:10px 14px; margin-bottom:12px}
+  .datebox label{font-size:13px; color:var(--muted)}
+  .datebox input{flex:1; border:none; padding:6px 0; font-size:15px; font-weight:700; text-align:left; direction:ltr; outline:none}
+
+  /* ---------- preview ---------- */
+  .prevwrap{overflow-x:hidden}
+  .prevhint{font-size:12px; color:var(--muted); margin:0 2px 8px}
+  .paper{
+    width:210mm; min-height:297mm; background:#fff; padding:12mm 11mm;
+    box-sizing:border-box; color:#111; font-family:Arial, sans-serif;
+    box-shadow:0 2px 14px rgba(18,32,58,.14); margin:0 auto 14px; position:relative;
+  }
+  .paper .co{text-align:center; padding-bottom:8px; margin-bottom:6px}
+  .paper .co .cn{font-size:19px; font-weight:700; text-decoration:underline; text-underline-offset:4px}
+  .paper .co .cs{font-size:10.5px; color:#555; margin-top:3px}
+  .paper .meta{display:flex; justify-content:space-between; align-items:flex-start; font-size:9.5px; color:#555; margin-top:6px}
+  .paper .meta .side{text-align:left; font-size:9px; border:1px solid #bbb; border-radius:3px; padding:2px 6px}
+  .paper .rgname{text-align:center; font-size:24px; font-weight:700; margin:10px 0 2px}
+  .paper .mix{text-align:center; font-size:12.5px; color:#1259c3; text-decoration:underline; text-underline-offset:3px; margin-bottom:4px}
+  .paper .counts{text-align:center; font-size:10.5px; color:#444; margin-bottom:14px}
+  .paper .ship{display:grid; grid-template-columns:repeat(3,1fr); gap:12px 16px; font-size:10.5px; margin-bottom:18px}
+  .paper .ship .f{display:flex; flex-direction:column; justify-content:flex-end}
+  .paper .ship .f .k{font-size:9px; color:#555; display:block; margin-bottom:2px}
+  .paper .ship .f .v{border-bottom:1px solid #333; min-height:17px; padding-bottom:2px; line-height:1.35}
+  .paper table{width:100%; border-collapse:collapse; font-size:11px}
+  .paper th,.paper td{border:1px solid #333; padding:5px 6px; text-align:center}
+  .paper th{background:#eef3fb; font-size:10.5px; font-weight:700}
+  .paper td.nm{text-align:right; font-size:10.5px; line-height:1.35}
+  .paper td.code{direction:ltr; font-size:10px}
+  .paper tr.tot td{background:#f6f8fb; font-weight:700}
+  .paper .foot{
+    position:absolute; bottom:10mm; left:11mm; right:11mm; text-align:center;
+    font-size:8.5px; color:#777; border-top:1px solid #ddd; padding-top:6px;
+  }
+  .previewbar{display:flex; gap:8px; margin:0 0 10px}
+  .previewbar .btn{margin-top:0}
+
+  /* ---------- print ---------- */
+  #printRoot{display:none}
+  @media print{
+    @page{size:A4 portrait; margin:0}
+    html,body{background:#fff !important; padding:0 !important; margin:0 !important}
+    body > *{display:none !important}
+    #printRoot{display:block !important}
+    #printRoot .paper{
+      box-shadow:none; margin:0; width:210mm; min-height:297mm;
+      page-break-after:always; break-after:page; padding:12mm 11mm;
+    }
+    #printRoot .paper:last-child{page-break-after:auto; break-after:auto}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="grow">
+    <h1>طلبيات المناطق</h1>
+    <div class="sub" id="fileDate">توزيع منتجات اليوم</div>
+  </div>
+  <button class="chipbtn" id="regionBtn">اختر المنطقة</button>
+</header>
+
+<main>
+  <!-- region picker -->
+  <section id="viewRegion" class="view">
+    <div class="hint">اختر المنطقة، بعدين اكتب اسم الصنف أو كلمتين منه.</div>
+    <input id="regionSearch" class="search" placeholder="ابحث عن منطقة…" autocomplete="off">
+    <ul id="regionList" class="list"></ul>
+  </section>
+
+  <!-- order entry -->
+  <section id="viewOrder" class="view hidden">
+    <div class="regcard">
+      <div class="t">
+        <div class="k">المنطقة</div>
+        <div class="v" id="curRegionName">—</div>
+      </div>
+      <span class="tag" id="curRegionTag" style="display:none"></span>
+      <button class="linkbtn" id="changeRegion">تغيير</button>
+    </div>
+
+    <input id="itemSearch" class="search" placeholder="كود الصنف أو كلمتين من الاسم…" autocomplete="off">
+    <div class="hint" id="searchHint" style="margin-top:8px"></div>
+    <ul id="results" class="list"></ul>
+
+    <div id="cartWrap"></div>
+  </section>
+
+  <!-- orders review -->
+  <section id="viewOrders" class="view hidden">
+    <div id="ordersBody"></div>
+  </section>
+
+  <!-- print preview -->
+  <section id="viewPreview" class="view hidden">
+    <div class="previewbar">
+      <button class="btn ghost" id="backFromPreview">رجوع</button>
+      <button class="btn" id="doPrint">طباعة / حفظ PDF</button>
+    </div>
+    <div class="prevhint">الورقة معروضة مصغّرة — «طباعة / حفظ PDF» يطلعها بحجم A4 كامل (صفحة لكل منطقة).</div>
+    <div class="prevwrap" id="prevWrap"><div class="paperscale" id="paperScale"></div></div>
+  </section>
+</main>
+
+<nav class="tabbar">
+  <button id="tabOrder" class="on">
+    <svg viewBox="0 0 24 24"><path d="M9 5h6M7 8h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><path d="M9 12h6M9 16h4"/></svg>
+    <span>الطلب</span>
+  </button>
+  <button id="tabOrders">
+    <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+    <span>الطلبيات <span class="badge hidden" id="tabBadge">0</span></span>
+  </button>
+</nav>
+
+<!-- quantity bottom sheet -->
+<div class="sheet-bg hidden" id="qtyBg">
+  <div class="sheet" id="qtySheet">
+    <div class="grab"></div>
+    <div class="it-name" id="qName">—</div>
+    <div class="it-meta" id="qMeta"></div>
+    <div class="seg">
+      <button id="unitFart" class="on">فارت</button>
+      <button id="unitSkid">سكيب</button>
+    </div>
+    <div class="qtywrap">
+      <input id="qInput" type="number" inputmode="decimal" min="0" step="any" placeholder="0">
+    </div>
+    <div class="conv" id="qConv"></div>
+    <div class="warn hidden" id="qWarn"></div>
+    <button class="btn" id="qAdd">أضف للطلبية</button>
+    <button class="btn ghost" id="qCancel">إلغاء</button>
+  </div>
+</div>
+
+<div id="printRoot"></div>
+
+<script src="data.js"></script>
+<script src="xlsx.full.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
