@@ -5,14 +5,16 @@
   const ITEMS = D.items;
   const REGIONS = D.regions;
   const BY_CODE = new Map(ITEMS.map(i => [i.code, i]));
-  const STORE = 'uac_orders_v1';
+  const STORE = 'uac_orders_v2';
 
   /* ---------------- state ---------------- */
   let state = load();
   let curRegion = state.lastRegion || null;
-  let qtyCtx = null;
-  let regionFilter = '';
+  let unit = state.unit === 'skid' ? 'skid' : 'fart';
   let itemFilter = '';
+  let hideZero = false;
+  let regionFilter = '';
+  let previewNames = [];
 
   function load() {
     try {
@@ -22,7 +24,7 @@
         if (s && typeof s === 'object' && s.regions) return s;
       }
     } catch (e) { }
-    return { date: (D.meta && D.meta.date) || today(), regions: {} };
+    return { date: (D.meta && D.meta.date) || today(), regions: {}, unit: 'fart' };
   }
   function save() {
     try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { }
@@ -33,25 +35,28 @@
     return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
   }
   function order(name) {
-    if (!state.regions[name]) state.regions[name] = { items: [], officer: '', driver: '', car: '', time: '' };
+    if (!state.regions[name]) state.regions[name] = { qty: {}, officer: '', driver: '', car: '', time: '' };
     const o = state.regions[name];
-    if (!Array.isArray(o.items)) o.items = [];
+    if (!o.qty) o.qty = {};
     return o;
   }
   function regionNamesWithOrders() {
-    return REGIONS.map(r => r.name).filter(n => state.regions[n] && state.regions[n].items.length);
+    return REGIONS.map(r => r.name).filter(n => {
+      const o = state.regions[n];
+      return o && o.qty && Object.keys(o.qty).length;
+    });
+  }
+  function itemsOf(name) {
+    const o = state.regions[name];
+    if (!o || !o.qty) return [];
+    return ITEMS.filter(it => Number(o.qty[it.code]) > 0)
+      .map(it => ({ it, fart: Number(o.qty[it.code]) }));
   }
 
   /* ---------------- formatting ---------------- */
   const nf = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
   function fmt(n) { return nf.format(Number(n) || 0); }
   function fmtInt(n) { return new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(Math.round(Number(n) || 0)); }
-  function pl(n, one, few, many) {
-    n = Number(n) || 0;
-    if (n === 1) return one;
-    if (n >= 2 && n <= 10) return few;
-    return many || few;
-  }
   function skidOf(fart, std) { return std ? (Number(fart) || 0) / std : 0; }
   function skidTxt(s) {
     if (!s) return '0';
@@ -59,7 +64,7 @@
   }
   function ddmm(dstr) {
     if (!dstr) return '';
-    const p = dstr.split('-');
+    const p = String(dstr).split('-');
     return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : dstr;
   }
   function nowStamp() {
@@ -72,6 +77,7 @@
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
+  function pl(n, one, few) { n = Number(n) || 0; return n === 1 ? one : (n >= 2 && n <= 10 ? few : one); }
 
   /* ---------------- search ---------------- */
   const norm = s => String(s || '').toLowerCase()
@@ -126,181 +132,272 @@
   /* ---------------- views ---------------- */
   const $ = id => document.getElementById(id);
   function show(view) {
-    ['viewRegion', 'viewOrder', 'viewOrders', 'viewPreview'].forEach(v => $(v).classList.toggle('hidden', v !== view));
-    $('tabOrder').classList.toggle('on', view === 'viewRegion' || view === 'viewOrder');
-    $('tabOrders').classList.toggle('on', view === 'viewOrders' || view === 'viewPreview');
+    ['viewRegion', 'viewShop', 'viewReview', 'viewOrders'].forEach(v => $(v).classList.toggle('hidden', v !== view));
+    $('bottomBar').classList.toggle('hidden', view !== 'viewShop');
+    $('newRegionBtn').classList.toggle('hidden', view === 'viewRegion' || view === 'viewOrders');
     window.scrollTo(0, 0);
   }
-
-  function renderRegionBtn() {
-    $('regionBtn').textContent = curRegion ? curRegion : 'اختر المنطقة';
+  function renderTop() {
+    $('regionBtn').textContent = curRegion || 'اختر المنطقة';
+    $('pageTitle').textContent = curRegion ? 'طلبية ' + curRegion : 'طلبيات المناطق';
   }
 
+  /* ---------------- regions ---------------- */
   function renderRegions() {
     const q = norm(regionFilter);
     const list = REGIONS.filter(r => !q || norm(r.name).indexOf(q) !== -1);
     const ul = $('regionList');
+    const saved = regionNamesWithOrders();
+    $('allOrdersBtn').classList.toggle('hidden', !saved.length);
     if (!list.length) { ul.innerHTML = '<li class="empty">مفيش منطقة بالاسم ده</li>'; return; }
     ul.innerHTML = list.map(r => {
-      const o = state.regions[r.name];
-      const n = o && o.items.length;
+      const n = saved.indexOf(r.name) >= 0 ? Object.keys(state.regions[r.name].qty).length : 0;
       return '<li><button class="row" data-region="' + esc(r.name) + '">' +
         '<div class="main"><div class="nm">' + esc(r.name) + '</div>' +
         (r.phone || r.load ? '<div class="mt">' + (r.phone ? '☎ ' + esc(r.phone) : '') + (r.load ? ' · ' + esc(r.load) : '') + '</div>' : '') +
         '</div>' +
-        (n ? '<span class="bal">' + n + '<small>في الطلبية</small></span>' : '') +
+        (n ? '<span class="pill blue">' + n + ' صنف</span>' : '') +
         '<span class="chev">‹</span></button></li>';
     }).join('');
   }
 
-  function renderOrderView() {
+  /* ---------------- the entry screen ---------------- */
+  function displayQty(fart, it) {
+    return unit === 'skid' ? skidOf(fart, it.std) : (Number(fart) || 0);
+  }
+  function inputValue(fart, it) {
+    if (!(Number(fart) > 0)) return '';
+    const v = displayQty(fart, it);
+    return unit === 'skid' ? skidTxt(v) : String(Math.round(v * 100) / 100);
+  }
+  function renderShop() {
     if (!curRegion) { show('viewRegion'); renderRegions(); return; }
-    const r = REGIONS.find(x => x.name === curRegion);
-    $('curRegionName').textContent = curRegion;
-    const tag = $('curRegionTag');
-    if (r && (r.load || r.phone)) {
-      tag.style.display = '';
-      tag.className = 'tag blue';
-      tag.textContent = [r.load, r.phone].filter(Boolean).join(' · ');
-    } else tag.style.display = 'none';
-    renderResults();
-    renderCart();
-    show('viewOrder');
-  }
-
-  function renderResults() {
-    const ul = $('results');
+    renderTop();
     const q = itemFilter.trim();
-    const list = searchItems(q).slice().sort((a, b) => ((Number(b.bal) || 0) > 0 ? 1 : 0) - ((Number(a.bal) || 0) > 0 ? 1 : 0));
+    let list = searchItems(q);
+    if (hideZero) {
+      const oq = order(curRegion).qty;
+      list = list.filter(it => (Number(it.bal) || 0) > 0 || Number(oq[it.code]) > 0);
+    }
     const hint = $('searchHint');
-    if (!q) hint.innerHTML = 'كل الأصناف (' + ITEMS.length + ') — أو اكتب كود/اسم للبحث';
-    else if (!list.length) hint.innerHTML = 'مفيش صنف مطابق. جرّب كلمة واحدة أو كود الصنف.';
-    else hint.innerHTML = 'النتائج: ' + list.length + ' ' + pl(list.length, 'صنف', 'أصناف', 'صنف');
-
-    const cart = order(curRegion);
-    const inCart = new Map(cart.items.map((l, i) => [l.code, i]));
-
-    if (!list.length) { ul.innerHTML = '<li class="empty">مفيش نتيجة</li>'; return; }
-    ul.innerHTML = list.map(it => {
-      const bal = Number(it.bal) || 0;
-      const cls = bal > 0 ? 'bal' : 'bal zero';
-      const added = inCart.has(it.code);
-      return '<li><button class="row" data-code="' + esc(it.code) + '">' +
-        '<div class="main"><div class="cd">' + esc(it.code) + '</div>' +
-        '<div class="nm">' + esc(it.name) + '</div>' +
-        '<div class="mt">STD ' + fmt(it.std) + (added ? ' · <b style="color:#1259c3">في الطلبية</b>' : '') + '</div></div>' +
-        '<span class="' + cls + '">' + fmtInt(bal) + '<small>المتاح</small></span>' +
-        '</button></li>';
-    }).join('');
-  }
-
-  function renderCart() {
-    const wrap = $('cartWrap');
-    if (!curRegion) { wrap.innerHTML = ''; return; }
+    hint.innerHTML = q
+      ? 'النتائج: ' + list.length + ' ' + pl(list.length, 'صنف', 'أصناف')
+      : 'كل الأصناف (' + list.length + ') — الوحدة الحالية: ' + (unit === 'skid' ? 'سكيب' : 'فارت');
     const o = order(curRegion);
-    if (!o.items.length) {
-      wrap.innerHTML = '<div class="sec-title"><h2>طلبية ' + esc(curRegion) + '</h2><span class="n">فاضية</span></div>' +
-        '<div class="empty">ابحث عن صنف وابدأ الإدخال</div>';
-      return;
-    }
-    let tf = 0, ts = 0;
-    const rows = o.items.map((l, i) => {
-      const it = BY_CODE.get(l.code) || { name: l.code, std: 0 };
-      const sk = skidOf(l.fart, it.std); tf += Number(l.fart) || 0; ts += sk;
-      return '<li class="cart-row">' +
-        '<span class="sn">' + (i + 1) + '</span>' +
-        '<div class="main"><div class="nm">' + esc(it.name) + '</div>' +
-        '<div class="qty">' + esc(l.code) + ' · <b>' + fmt(l.fart) + '</b> فارت · <b>' + skidTxt(sk) + '</b> سكيب</div></div>' +
-        '<div class="acts"><button class="iconbtn" data-edit="' + i + '">تعديل</button>' +
-        '<button class="iconbtn del" data-del="' + i + '">حذف</button></div>' +
-        '</li>';
+    const ul = $('itemList');
+    if (!list.length) { ul.innerHTML = '<li class="empty">مفيش صنف مطابق</li>'; updateBar(); show('viewShop'); return; }
+    ul.innerHTML = list.map(it => {
+      const fart = Number(o.qty[it.code]) || 0;
+      const filled = fart > 0;
+      const bal = Number(it.bal) || 0;
+      const out = bal <= 0;
+      const over = filled && bal > 0 && fart > bal;
+      return '<li class="irow' + (filled ? ' filled' : '') + (out ? ' out' : '') + '" data-code="' + esc(it.code) + '">' +
+        '<div class="imain"><div class="iname">' + esc(it.name) + '</div>' +
+        '<div class="imeta"><span class="icode">' + esc(it.code) + '</span>' +
+        (out ? '<span class="badge-out">غير متوفر</span>' : '· المتاح <b>' + fmtInt(bal) + '</b>') +
+        '</div></div>' +
+        '<div class="iqty"><div class="inputwrap">' +
+        '<input class="qin" type="text" inputmode="decimal" autocomplete="off" placeholder="—" value="' + inputValue(fart, it) + '">' +
+        '<button class="clr" tabindex="-1">×</button></div>' +
+        '<div class="conv">' + (filled ? convText(fart, it) : '') + '</div>' +
+        (over ? '<div class="over">أكبر من المتاح</div>' : '') +
+        '</div></li>';
     }).join('');
-    wrap.innerHTML =
-      '<div class="sec-title"><h2>طلبية ' + esc(curRegion) + '</h2><span class="n">' + o.items.length + ' ' + pl(o.items.length, 'صنف', 'أصناف', 'صنف') + '</span></div>' +
-      '<ul class="list" style="margin-top:0">' + rows + '</ul>' +
-      '<div class="totals"><div><div class="k">أصناف</div><div class="v">' + o.items.length + '</div></div>' +
-      '<div><div class="k">إجمالي فارت</div><div class="v">' + fmt(tf) + '</div></div>' +
-      '<div><div class="k">إجمالي سكيب</div><div class="v">' + skidTxt(ts) + '</div></div></div>' +
-      '<button class="btn ghost" id="previewBtn">معاينة ورقة الطلبية</button>';
-    $('previewBtn').onclick = () => { renderPreview([curRegion]); };
+    show('viewShop');
+    updateBar();
+  }
+  function convText(fart, it) {
+    if (!(fart > 0)) return '';
+    return unit === 'fart'
+      ? skidTxt(skidOf(fart, it.std)) + ' سكيب'
+      : fmtInt(fart) + ' فارت';
   }
 
-  /* ---------------- orders view ---------------- */
-  function renderOrders() {
-    const names = regionNamesWithOrders();
-    const body = $('ordersBody');
-    if (!names.length) {
-      body.innerHTML = '<div class="empty">مفيش طلبيات لسه.<br>اختر منطقة وابدأ الإدخال من تبويب «الطلب».</div>';
-      show('viewOrders'); return;
+  function updateBar() {
+    if (!curRegion) return;
+    const list = itemsOf(curRegion);
+    let tf = 0, ts = 0;
+    list.forEach(x => { tf += x.fart; ts += skidOf(x.fart, x.it.std); });
+    const bar = $('barTitle'), sub = $('barSub'), go = $('barGo');
+    if (!list.length) {
+      bar.textContent = 'مفيش أصناف';
+      sub.textContent = 'اكتب الكميات قدام الأصناف';
+      go.disabled = true;
+    } else {
+      bar.textContent = list.length + ' ' + pl(list.length, 'صنف', 'أصناف') + ' · ' + skidTxt(ts) + ' سكيب';
+      sub.textContent = 'الإجمالي ' + fmt(tf) + ' فارت';
+      go.disabled = false;
     }
-    let cards = '';
-    let grandF = 0, grandS = 0;
-    names.forEach(n => {
-      const o = state.regions[n];
-      let tf = 0, ts = 0;
-      const lis = o.items.map((l, i) => {
-        const it = BY_CODE.get(l.code) || { name: l.code, std: 0 };
-        const sk = skidOf(l.fart, it.std); tf += Number(l.fart) || 0; ts += sk;
-        return '<li><span class="n">' + esc(it.name) + '</span><span class="q">' + fmt(l.fart) + ' · ' + skidTxt(sk) + ' سكيب</span></li>';
-      }).join('');
-      grandF += tf; grandS += ts;
-      cards += '<div class="ordcard" data-region="' + esc(n) + '">' +
-        '<div class="hd"><div class="nm">' + esc(n) + '</div>' +
-        '<div class="sum">' + o.items.length + ' ' + pl(o.items.length, 'صنف', 'أصناف', 'صنف') + ' · ' + fmt(tf) + ' فارت</div>' +
-        '<button class="iconbtn del" data-delregion="' + esc(n) + '">حذف</button></div>' +
-        '<ul class="items">' + lis + '</ul>' +
-        '<div class="fields">' +
-        '<div><label>اسم مسؤول الشحن</label><input data-f="officer" value="' + esc(o.officer || '') + '" placeholder="—"></div>' +
-        '<div><label>اسم السائق</label><input data-f="driver" value="' + esc(o.driver || '') + '" placeholder="—"></div>' +
-        '<div><label>رقم السيارة</label><input data-f="car" value="' + esc(o.car || '') + '" placeholder="—"></div>' +
-        '<div><label>وقت الشحن</label><input data-f="time" value="' + esc(o.time || '') + '" placeholder="—"></div>' +
-        '</div></div>';
-    });
-    body.innerHTML =
-      '<div class="datebox"><label>تاريخ الطلبية</label><input type="date" id="orderDate" value="' + esc(state.date) + '"></div>' +
-      cards +
-      '<div class="totals"><div><div class="k">مناطق</div><div class="v">' + names.length + '</div></div>' +
-      '<div><div class="k">إجمالي فارت</div><div class="v">' + fmt(grandF) + '</div></div>' +
-      '<div><div class="k">إجمالي سكيب</div><div class="v">' + skidTxt(grandS) + '</div></div></div>' +
-      '<button class="btn" id="pdfBtn">حفظ / طباعة PDF</button>' +
-      '<button class="btn ghost" id="xlsBtn">تنزيل ملف Excel</button>' +
-      '<button class="btn grey" id="clearBtn">حذف كل الطلبيات</button>';
-
-    $('orderDate').onchange = e => { state.date = e.target.value || today(); save(); };
-    body.querySelectorAll('.ordcard').forEach(card => {
-      const name = card.getAttribute('data-region');
-      card.querySelectorAll('input[data-f]').forEach(inp => {
-        inp.onchange = () => {
-          const o = order(name); o[inp.getAttribute('data-f')] = inp.value.trim(); save();
-        };
-      });
-    });
-    $('pdfBtn').onclick = () => renderPreview(names);
-    $('xlsBtn').onclick = exportExcel;
-    $('clearBtn').onclick = () => {
-      if (confirm('حذف كل الطلبيات؟')) { state.regions = {}; save(); renderOrders(); renderRegionBtn(); updateBadge(); }
-    };
-    show('viewOrders');
   }
+
+  /* ---------------- row input handling ---------------- */
+  function setQty(code, raw) {
+    const it = BY_CODE.get(code);
+    if (!it || !curRegion) return;
+    const o = order(curRegion);
+    const v = parseFloat(String(raw).replace(/[^\d.]/g, ''));
+    let fart = 0;
+    if (isFinite(v) && v > 0) fart = unit === 'skid' ? v * (Number(it.std) || 0) : v;
+    fart = Math.round(fart * 100) / 100;
+    if (fart > 0) o.qty[code] = fart; else delete o.qty[code];
+    save();
+  }
+
+  $('itemList').addEventListener('input', e => {
+    const inp = e.target.closest('.qin');
+    if (!inp) return;
+    const row = inp.closest('.irow');
+    const code = row.getAttribute('data-code');
+    setQty(code, inp.value);
+    const it = BY_CODE.get(code);
+    const fart = Number(order(curRegion).qty[code]) || 0;
+    row.classList.toggle('filled', fart > 0);
+    row.querySelector('.conv').textContent = convText(fart, it);
+    const bal = Number(it.bal) || 0;
+    let overEl = row.querySelector('.over');
+    const over = fart > 0 && bal > 0 && fart > bal;
+    if (over && !overEl) {
+      overEl = document.createElement('div');
+      overEl.className = 'over';
+      overEl.textContent = 'أكبر من المتاح';
+      row.querySelector('.iqty').appendChild(overEl);
+    } else if (!over && overEl) overEl.remove();
+    updateBar();
+  });
+  $('itemList').addEventListener('click', e => {
+    const clr = e.target.closest('.clr');
+    if (!clr) return;
+    const row = clr.closest('.irow');
+    const code = row.getAttribute('data-code');
+    const inp = row.querySelector('.qin');
+    inp.value = '';
+    setQty(code, '');
+    row.classList.remove('filled');
+    row.querySelector('.conv').textContent = '';
+    const over = row.querySelector('.over');
+    if (over) over.remove();
+    updateBar();
+    inp.focus();
+  });
+  $('itemList').addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    const inp = e.target.closest('.qin');
+    if (!inp) return;
+    e.preventDefault();
+    const inputs = Array.from(document.querySelectorAll('#itemList .qin'));
+    const i = inputs.indexOf(inp);
+    if (i >= 0 && inputs[i + 1]) { inputs[i + 1].focus(); inputs[i + 1].select(); }
+    else inp.blur();
+  });
+
+  /* ---------------- unit + filter ---------------- */
+  function setUnit(u) {
+    if (u === unit) return;
+    unit = u; state.unit = u; save();
+    $('uSkid').classList.toggle('on', u === 'skid');
+    $('uFart').classList.toggle('on', u === 'fart');
+    if (curRegion) renderShop();
+  }
+  $('uSkid').onclick = () => setUnit('skid');
+  $('uFart').onclick = () => setUnit('fart');
+  $('hideZero').onclick = () => {
+    hideZero = !hideZero;
+    $('hideZero').classList.toggle('on', hideZero);
+    $('hideZero').textContent = hideZero ? 'إظهار غير المتوفر' : 'إخفاء غير المتوفر';
+    if (curRegion) renderShop();
+  };
+  $('itemSearch').addEventListener('input', e => { itemFilter = e.target.value; renderShop(); });
+  $('regionSearch').addEventListener('input', e => { regionFilter = e.target.value; renderRegions(); });
+  $('regionList').addEventListener('click', e => {
+    const btn = e.target.closest('[data-region]');
+    if (!btn) return;
+    curRegion = btn.getAttribute('data-region');
+    state.lastRegion = curRegion; save();
+    itemFilter = ''; $('itemSearch').value = '';
+    renderTop(); renderShop();
+  });
+  $('regionBtn').onclick = () => { regionFilter = ''; $('regionSearch').value = ''; renderRegions(); show('viewRegion'); };
+  $('newRegionBtn').onclick = () => { regionFilter = ''; $('regionSearch').value = ''; renderRegions(); show('viewRegion'); };
+
+  /* ---------------- review ---------------- */
+  function openReview(names) {
+    previewNames = names;
+    const one = names.length === 1 ? names[0] : null;
+    const list = one ? itemsOf(one) : [];
+    let tf = 0, ts = 0;
+    list.forEach(x => { tf += x.fart; ts += skidOf(x.fart, x.it.std); });
+    $('revTitle').textContent = one ? 'طلبية ' + one + ' اتسجلت' : 'الطلبيات (' + names.length + ' مناطق)';
+    $('revSub').textContent = one
+      ? list.length + ' ' + pl(list.length, 'صنف', 'أصناف') + ' · ' + fmt(tf) + ' فارت · ' + skidTxt(ts) + ' سكيب'
+      : 'صفحة لكل منطقة عند الطباعة';
+    const o = one ? order(one) : { officer: '', driver: '', car: '', time: '' };
+    $('fOfficer').value = o.officer || '';
+    $('fDriver').value = o.driver || '';
+    $('fCar').value = o.car || '';
+    $('fTime').value = o.time || '';
+    const fields = document.querySelector('#viewReview .fields');
+    fields.classList.toggle('hidden', !one);
+    $('paperScale').innerHTML = names.map(sheetHTML).join('');
+    show('viewReview');
+    fitPreview();
+  }
+  function fitPreview() {
+    const wrap = $('prevWrap');
+    const papers = $('paperScale').querySelectorAll('.paper');
+    if (!papers.length) return;
+    const w = 210 * 96 / 25.4;
+    const s = Math.min(1, (wrap.clientWidth - 4) / w);
+    papers.forEach(p => { p.style.zoom = s; });
+  }
+  window.addEventListener('resize', fitPreview);
+
+  function bindField(id, key) {
+    $(id).addEventListener('change', () => {
+      if (!previewNames.length) return;
+      const name = previewNames[0];
+      const o = order(name);
+      o[key] = $(id).value.trim();
+      save();
+      $('paperScale').innerHTML = previewNames.map(sheetHTML).join('');
+      fitPreview();
+    });
+  }
+  bindField('fOfficer', 'officer');
+  bindField('fDriver', 'driver');
+  bindField('fCar', 'car');
+  bindField('fTime', 'time');
+
+  $('barGo').onclick = () => {
+    if (!curRegion || !itemsOf(curRegion).length) return;
+    openReview([curRegion]);
+  };
+  $('backToEditBtn').onclick = () => { if (curRegion) renderShop(); };
+  $('pdfBtn').onclick = () => {
+    $('printRoot').innerHTML = previewNames.map(sheetHTML).join('');
+    window.print();
+  };
+  $('xlsBtn').onclick = exportExcel;
 
   /* ---------------- print sheets ---------------- */
   function sheetHTML(name) {
     const o = order(name);
     const r = REGIONS.find(x => x.name === name) || {};
+    const list = itemsOf(name);
     let tf = 0, ts = 0, nb = 0, np = 0;
-    const rows = o.items.map((l, i) => {
-      const it = BY_CODE.get(l.code) || { name: l.code, std: 0, type: 'pasta' };
-      const sk = skidOf(l.fart, it.std); tf += Number(l.fart) || 0; ts += sk;
+    const rows = list.map((x, i) => {
+      const it = x.it;
+      const sk = skidOf(x.fart, it.std); tf += x.fart; ts += sk;
       if (it.type === 'bakery') nb++; else np++;
       return '<tr><td>' + (i + 1) + '</td><td class="code">' + esc(it.code) + '</td>' +
         '<td class="nm">' + esc(it.name) + '</td>' +
-        '<td>' + fmt(l.fart) + '</td><td>' + skidTxt(sk) + '</td></tr>';
+        '<td>' + fmt(x.fart) + '</td><td>' + skidTxt(sk) + '</td></tr>';
     }).join('');
     let mix;
     if (nb && np) mix = 'يوجد في هذه الشحنة بيكري وباستا';
     else if (nb) mix = 'يوجد في هذه الشحنة بيكري فقط';
     else mix = 'يوجد في هذه الشحنة باستا فقط';
-    const counts = 'أصناف البيكري: ' + nb + ' · أصناف الباستا: ' + np + ' · الإجمالي: ' + o.items.length + ' صنف';
+    const counts = 'أصناف البيكري: ' + nb + ' · أصناف الباستا: ' + np + ' · الإجمالي: ' + list.length + ' صنف';
     const val = v => v ? esc(v) : '&nbsp;';
     return '<div class="paper">' +
       '<div class="co"><div class="cn">' + esc(D.meta.company) + '</div>' +
@@ -329,28 +426,6 @@
       '</div>';
   }
 
-  let lastSheetsHTML = '';
-  function renderPreview(names) {
-    lastSheetsHTML = names.map(sheetHTML).join('');
-    $('paperScale').innerHTML = lastSheetsHTML;
-    show('viewPreview');
-    fitPreview();
-  }
-  function fitPreview() {
-    const wrap = $('prevWrap');
-    const papers = $('paperScale').querySelectorAll('.paper');
-    if (!papers.length) return;
-    const w = 210 * 96 / 25.4;
-    const s = Math.min(1, (wrap.clientWidth - 4) / w);
-    papers.forEach(p => { p.style.zoom = s; });
-  }
-  window.addEventListener('resize', fitPreview);
-
-  function doPrint() {
-    $('printRoot').innerHTML = lastSheetsHTML;
-    window.print();
-  }
-
   /* ---------------- excel ---------------- */
   function safeName(s, used) {
     let n = String(s).replace(/[\\\/\?\*\[\]:]/g, ' ').trim().slice(0, 28) || 'منطقة';
@@ -361,46 +436,41 @@
   }
   function exportExcel() {
     if (typeof XLSX === 'undefined') { alert('تعذر تحميل مكتبة Excel'); return; }
-    const names = regionNamesWithOrders();
+    const names = previewNames.length ? previewNames : regionNamesWithOrders();
     if (!names.length) return;
     const wb = XLSX.utils.book_new();
     const used = new Set();
 
-    // summary
     const sum = [[D.meta.company], ['توزيع منتجات اليوم — ' + ddmm(state.date)], [],
     ['المنطقة', 'عدد الأصناف', 'إجمالي فارت', 'إجمالي سكيب', 'مسؤول الشحن', 'السائق', 'رقم السيارة']];
     names.forEach(n => {
-      const o = state.regions[n];
+      const list = itemsOf(n); const o = order(n);
       let tf = 0, ts = 0;
-      o.items.forEach(l => { const it = BY_CODE.get(l.code) || { std: 0 }; tf += Number(l.fart) || 0; ts += skidOf(l.fart, it.std); });
-      sum.push([n, o.items.length, tf, Number(ts.toFixed(2)), o.officer || '', o.driver || '', o.car || '']);
+      list.forEach(x => { tf += x.fart; ts += skidOf(x.fart, x.it.std); });
+      sum.push([n, list.length, tf, Number(ts.toFixed(2)), o.officer || '', o.driver || '', o.car || '']);
     });
     const wsSum = XLSX.utils.aoa_to_sheet(sum);
     wsSum['!cols'] = [{ wch: 26 }, { wch: 12 }, { wch: 13 }, { wch: 13 }, { wch: 18 }, { wch: 18 }, { wch: 14 }];
     XLSX.utils.book_append_sheet(wb, wsSum, 'ملخص');
 
-    // all lines
     const all = [[D.meta.company], ['المنطقة', 'كود الصنف', 'اسم الصنف', 'الكمية (فارت)', 'بالسكيب', 'STD', 'الرصيد المتاح']];
     names.forEach(n => {
-      state.regions[n].items.forEach(l => {
-        const it = BY_CODE.get(l.code) || { name: l.code, std: 0, bal: 0 };
-        all.push([n, l.code, it.name, Number(l.fart) || 0, Number(skidOf(l.fart, it.std).toFixed(2)), it.std, it.bal]);
+      itemsOf(n).forEach(x => {
+        all.push([n, x.it.code, x.it.name, x.fart, Number(skidOf(x.fart, x.it.std).toFixed(2)), x.it.std, x.it.bal]);
       });
     });
     const wsAll = XLSX.utils.aoa_to_sheet(all);
     wsAll['!cols'] = [{ wch: 24 }, { wch: 12 }, { wch: 52 }, { wch: 14 }, { wch: 11 }, { wch: 8 }, { wch: 14 }];
     XLSX.utils.book_append_sheet(wb, wsAll, 'كل الطلبيات');
 
-    // one sheet per region
     names.forEach(n => {
-      const o = state.regions[n];
+      const list = itemsOf(n); const o = order(n);
       const aoa = [[D.meta.company], ['المنطقة', n], ['تاريخ الشحن', ddmm(state.date), 'مسؤول الشحن', o.officer || '', 'السائق', o.driver || '', 'رقم السيارة', o.car || ''], [],
       ['ت', 'كود الصنف', 'اسم الصنف', 'الكمية (فارت)', 'بالسكيب', 'STD']];
       let tf = 0, ts = 0;
-      o.items.forEach((l, i) => {
-        const it = BY_CODE.get(l.code) || { name: l.code, std: 0 };
-        const sk = skidOf(l.fart, it.std); tf += Number(l.fart) || 0; ts += sk;
-        aoa.push([i + 1, l.code, it.name, Number(l.fart) || 0, Number(sk.toFixed(2)), it.std]);
+      list.forEach((x, i) => {
+        const sk = skidOf(x.fart, x.it.std); tf += x.fart; ts += sk;
+        aoa.push([i + 1, x.it.code, x.it.name, x.fart, Number(sk.toFixed(2)), x.it.std]);
       });
       aoa.push([], ['', '', 'الإجمالي', tf, Number(ts.toFixed(2)), '']);
       const ws = XLSX.utils.aoa_to_sheet(aoa);
@@ -411,144 +481,64 @@
     XLSX.writeFile(wb, 'طلبيات المناطق ' + state.date + '.xlsx');
   }
 
-  /* ---------------- quantity sheet ---------------- */
-  function openQty(code, editIndex) {
-    const it = BY_CODE.get(code);
-    if (!it) return;
-    const cart = order(curRegion);
-    let unit = 'fart', val = '';
-    if (typeof editIndex === 'number' && cart.items[editIndex]) {
-      val = String(cart.items[editIndex].fart);
-    } else {
-      const idx = cart.items.findIndex(l => l.code === code);
-      if (idx >= 0) { editIndex = idx; val = String(cart.items[idx].fart); }
+  /* ---------------- all orders ---------------- */
+  function renderOrders() {
+    const names = regionNamesWithOrders();
+    const body = $('ordersBody');
+    if (!names.length) {
+      body.innerHTML = '<div class="empty">مفيش طلبيات محفوظة لسه.</div>';
+      show('viewOrders'); return;
     }
-    qtyCtx = { code, unit, editIndex: (typeof editIndex === 'number' ? editIndex : null) };
-    const bal = Number(it.bal) || 0;
-    $('qName').textContent = it.name;
-    $('qMeta').innerHTML = '<span style="direction:ltr;display:inline-block">' + esc(it.code) + '</span> · STD ' + fmt(it.std) +
-      ' · المتاح <b>' + fmtInt(bal) + '</b> فارت (' + skidTxt(skidOf(bal, it.std)) + ' سكيب)';
-    $('unitFart').classList.add('on'); $('unitSkid').classList.remove('on');
-    $('qInput').value = val;
-    $('qAdd').textContent = qtyCtx.editIndex != null ? 'تحديث الكمية' : 'أضف للطلبية';
-    updateConv();
-    $('qtyBg').classList.remove('hidden');
-    setTimeout(() => { $('qInput').focus(); $('qInput').select(); }, 60);
+    let cards = '', grandF = 0, grandS = 0;
+    names.forEach(n => {
+      const list = itemsOf(n);
+      let tf = 0, ts = 0;
+      const lis = list.map(x => {
+        const sk = skidOf(x.fart, x.it.std); tf += x.fart; ts += sk;
+        return '<li><span class="n">' + esc(x.it.name) + '</span><span class="q">' + fmt(x.fart) + ' · ' + skidTxt(sk) + ' سكيب</span></li>';
+      }).join('');
+      grandF += tf; grandS += ts;
+      cards += '<div class="ordcard" data-region="' + esc(n) + '">' +
+        '<div class="hd"><div class="nm">' + esc(n) + '</div>' +
+        '<div class="pill green">' + list.length + ' ' + pl(list.length, 'صنف', 'أصناف') + ' · ' + skidTxt(ts) + ' سكيب</div></div>' +
+        '<ul class="items2">' + lis + '</ul>' +
+        '<button class="btn ghost" data-open="' + esc(n) + '" style="margin-top:10px">فتح / تصدير</button>' +
+        '<button class="btn grey" data-del="' + esc(n) + '" style="margin-top:8px">حذف الطلبية</button>' +
+        '</div>';
+    });
+    body.innerHTML =
+      '<div class="datebox"><label>تاريخ الطلبية</label><input type="date" id="orderDate" value="' + esc(state.date) + '"></div>' +
+      cards +
+      '<div class="totals"><div><div class="k">مناطق</div><div class="v">' + names.length + '</div></div>' +
+      '<div><div class="k">إجمالي فارت</div><div class="v">' + fmt(grandF) + '</div></div>' +
+      '<div><div class="k">إجمالي سكيب</div><div class="v">' + skidTxt(grandS) + '</div></div></div>' +
+      '<button class="btn" id="pdfAllBtn">حفظ / طباعة PDF (كل المناطق)</button>' +
+      '<button class="btn ghost" id="xlsAllBtn">تنزيل ملف Excel</button>';
+    $('orderDate').onchange = e => { state.date = e.target.value || today(); save(); };
+    $('pdfAllBtn').onclick = () => openReview(names);
+    $('xlsAllBtn').onclick = () => { previewNames = names; exportExcel(); };
+    body.querySelectorAll('[data-open]').forEach(b => {
+      b.onclick = () => { const n = b.getAttribute('data-open'); curRegion = n; state.lastRegion = n; save(); openReview([n]); };
+    });
+    body.querySelectorAll('[data-del]').forEach(b => {
+      b.onclick = () => {
+        const n = b.getAttribute('data-del');
+        if (confirm('حذف طلبية «' + n + '»؟')) { delete state.regions[n]; save(); renderOrders(); }
+      };
+    });
+    show('viewOrders');
   }
-  function closeQty() { $('qtyBg').classList.add('hidden'); qtyCtx = null; }
-  function currentFart() {
-    if (!qtyCtx) return 0;
-    const it = BY_CODE.get(qtyCtx.code);
-    const v = parseFloat(String($('qInput').value).replace(/,/g, '.')) || 0;
-    return qtyCtx.unit === 'fart' ? v : v * (Number(it.std) || 0);
-  }
-  function updateConv() {
-    if (!qtyCtx) return;
-    const it = BY_CODE.get(qtyCtx.code);
-    const fart = currentFart();
-    const sk = skidOf(fart, it.std);
-    $('qConv').innerHTML = qtyCtx.unit === 'fart'
-      ? 'بالسكيب: <b>' + skidTxt(sk) + '</b>'
-      : 'بالفارت: <b>' + fmt(fart) + '</b>';
-    const bal = Number(it.bal) || 0;
-    const w = $('qWarn');
-    if (bal <= 0) { w.classList.remove('hidden'); w.textContent = 'مفيش رصيد متاح لهذا الصنف في الملف (الرصيد 0).'; }
-    else if (fart > bal) { w.classList.remove('hidden'); w.textContent = 'الكمية أكبر من الرصيد المتاح (' + fmtInt(bal) + ' فارت).'; }
-    else w.classList.add('hidden');
-  }
-  function addQty() {
-    if (!qtyCtx) return;
-    const fart = currentFart();
-    if (!(fart > 0)) { $('qInput').focus(); return; }
-    const o = order(curRegion);
-    const item = { code: qtyCtx.code, fart: Math.round(fart * 100) / 100 };
-    if (qtyCtx.editIndex != null) o.items[qtyCtx.editIndex] = item;
-    else {
-      const idx = o.items.findIndex(l => l.code === item.code);
-      if (idx >= 0) o.items[idx] = item; else o.items.push(item);
-    }
-    save(); closeQty(); renderCart(); renderResults(); updateBadge();
-  }
-
-  /* ---------------- events ---------------- */
-  function updateBadge() {
-    const n = regionNamesWithOrders().length;
-    const b = $('tabBadge');
-    b.textContent = n; b.classList.toggle('hidden', !n);
-  }
-
-  $('regionSearch').addEventListener('input', e => { regionFilter = e.target.value; renderRegions(); });
-  $('regionList').addEventListener('click', e => {
-    const btn = e.target.closest('[data-region]');
-    if (!btn) return;
-    curRegion = btn.getAttribute('data-region');
-    state.lastRegion = curRegion; save();
-    renderRegionBtn(); itemFilter = ''; $('itemSearch').value = '';
-    renderOrderView();
-  });
-  $('changeRegion').onclick = () => { regionFilter = ''; $('regionSearch').value = ''; renderRegions(); show('viewRegion'); };
-  $('regionBtn').onclick = () => { regionFilter = ''; $('regionSearch').value = ''; renderRegions(); show('viewRegion'); };
-
-  $('itemSearch').addEventListener('input', e => { itemFilter = e.target.value; renderResults(); });
-
-  $('results').addEventListener('click', e => {
-    const btn = e.target.closest('[data-code]');
-    if (!btn) return;
-    openQty(btn.getAttribute('data-code'));
-  });
-
-  $('cartWrap').addEventListener('click', e => {
-    const ed = e.target.closest('[data-edit]');
-    const del = e.target.closest('[data-del]');
-    if (ed) {
-      const i = Number(ed.getAttribute('data-edit'));
-      const o = order(curRegion);
-      if (o.items[i]) openQty(o.items[i].code, i);
-    } else if (del) {
-      const i = Number(del.getAttribute('data-del'));
-      const o = order(curRegion);
-      if (o.items[i]) { o.items.splice(i, 1); save(); renderCart(); renderResults(); updateBadge(); }
-    }
-  });
-
-  $('ordersBody').addEventListener('click', e => {
-    const del = e.target.closest('[data-delregion]');
-    if (del) {
-      const n = del.getAttribute('data-delregion');
-      if (confirm('حذف طلبية «' + n + '»؟')) { delete state.regions[n]; save(); renderOrders(); updateBadge(); }
-    }
-  });
-
-  $('unitFart').onclick = () => {
-    if (!qtyCtx || qtyCtx.unit === 'fart') return;
-    const fart = currentFart();
-    qtyCtx.unit = 'fart'; $('qInput').value = fart ? String(Math.round(fart * 100) / 100) : '';
-    $('unitFart').classList.add('on'); $('unitSkid').classList.remove('on'); updateConv();
-  };
-  $('unitSkid').onclick = () => {
-    if (!qtyCtx || qtyCtx.unit === 'skid') return;
-    const fart = currentFart();
-    const it = BY_CODE.get(qtyCtx.code);
-    const sk = skidOf(fart, it.std);
-    qtyCtx.unit = 'skid'; $('qInput').value = fart ? skidTxt(sk) : '';
-    $('unitSkid').classList.add('on'); $('unitFart').classList.remove('on'); updateConv();
-  };
-  $('qInput').addEventListener('input', updateConv);
-  $('qAdd').onclick = addQty;
-  $('qCancel').onclick = closeQty;
-  $('qtyBg').addEventListener('click', e => { if (e.target === $('qtyBg')) closeQty(); });
-
-  $('tabOrder').onclick = () => { if (curRegion) renderOrderView(); else { renderRegions(); show('viewRegion'); } };
-  $('tabOrders').onclick = renderOrders;
-  $('backFromPreview').onclick = () => { renderOrders(); };
-  $('doPrint').onclick = doPrint;
+  $('allOrdersBtn').onclick = renderOrders;
+  $('allOrdersBtn2').onclick = renderOrders;
 
   /* ---------------- boot ---------------- */
   function boot() {
     $('fileDate').textContent = 'بيانات ملف ' + ddmm(D.meta.date) + ' — نسخة تجريبية';
-    renderRegionBtn();
-    updateBadge();
-    if (curRegion) { renderOrderView(); } else { renderRegions(); show('viewRegion'); }
+    $('uSkid').classList.toggle('on', unit === 'skid');
+    $('uFart').classList.toggle('on', unit === 'fart');
+    renderTop();
+    if (curRegion && REGIONS.some(r => r.name === curRegion)) renderShop();
+    else { renderRegions(); show('viewRegion'); }
   }
   boot();
 })();
