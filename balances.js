@@ -1,5 +1,7 @@
 (function () {
   'use strict';
+  var ROLE = window.Shell ? Shell.require('balances', ['entry','admin']) : '';
+  if (!ROLE) return;
 
   var D = window.DATA || { items: [] };
   var NAME_BY_CODE = {};
@@ -113,11 +115,11 @@
         var ws = wb.Sheets[wb.SheetNames[0]];
         var aoa = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null, blankrows: false });
         var parsed = parseAoa(aoa);
-        if (!parsed.rows.length) { toast('مفيش صفوف فيها كود وأرقام في الملف ده'); return; }
+        if (!parsed.rows.length) { toast('لا توجد صفوف بها كود وأرقام في هذا الملف'); return; }
         state = { fileName: file.name, importedAt: nowStamp(), sheet: wb.SheetNames[0], rows: parsed.rows };
         save(); render();
         var computed = parsed.rows.filter(function (x) { return x.computed; }).length;
-        toast('اتقرأ ' + parsed.rows.length + ' صنف من «' + file.name + '»' + (computed ? ' — ' + computed + ' صف إجماليه اتحسب تلقائي' : ''));
+        toast('اتقرأ ' + parsed.rows.length + ' صنف من «' + file.name + '»' + (computed ? ' — ' + computed + ' صف الإجماليه اتحسب تلقائي' : ''));
       } catch (err) {
         toast('مش عرفت أقرا الملف: ' + (err && err.message ? err.message : 'خطأ'));
       }
@@ -166,7 +168,7 @@
         '<td class="num"><input class="num-in" data-k="after" type="text" inputmode="decimal" value="' + (r.after || '') + '" placeholder="0"></td>' +
         '<td class="num"><input class="num-in" data-k="expected" type="text" inputmode="decimal" value="' + (r.expected || '') + '" placeholder="0"></td>' +
         '<td class="num"><input class="num-in total" data-k="total" type="text" inputmode="decimal" value="' + (r.total || '') + '" placeholder="0">' +
-        (r.computed ? '<div class="computed">محسوب تلقائي</div>' : '') + '</td>' +
+        (r.computed ? '<div class="computed">محسوب تلقائيًا</div>' : '') + '</td>' +
         '<td class="c-act"><button class="del" title="حذف الصف">×</button></td>' +
         '</tr>';
     }).join('');
@@ -215,7 +217,7 @@
       var mark = tr.querySelector('.computed');
       if (!mark) {
         var d = document.createElement('div');
-        d.className = 'computed'; d.textContent = 'محسوب تلقائي';
+        d.className = 'computed'; d.textContent = 'محسوب تلقائيًا';
         tr.querySelector('[data-k="total"]').parentNode.appendChild(d);
       }
     }
@@ -244,13 +246,13 @@
 
   $('useBtn').addEventListener('click', function () {
     save();
-    toast('الأرصدة اتحفظت — جدول الطلبيات هيشتغل عليها', 'افتح الطلبيات', function () { location.href = 'matrix.html'; });
+    toast('تم حفظ الأرصدة — سيعتمد عليها جدول الطلبيات', 'افتح الطلبيات', function () { location.href = 'matrix.html'; });
   });
 
   $('clearBtn').addEventListener('click', function () {
     if (!confirm('مسح جدول الأرصدة؟ جدول الطلبيات هيرجع لأرصدة ملف التوزيع.')) return;
     state = null; save(); render();
-    toast('اتمسح — الطلبيات هترجع لأرصدة ملف التوزيع');
+    toast('تم المسح — ستعود الطلبيات إلى أرصدة ملف التوزيع');
   });
 
   ['fileInput', 'fileInput2'].forEach(function (id) {

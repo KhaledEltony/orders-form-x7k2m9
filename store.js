@@ -10,11 +10,11 @@
   var ROLE_KEY = 'uac_role_v1';
 
   var STATUS = {
-    draft: { key: 'draft', label: 'مسودة', long: 'لسه بتتجهز', color: 'grey' },
-    confirmed: { key: 'confirmed', label: 'مستنية', long: 'مستنية التحميل', color: 'amber' },
-    loading: { key: 'loading', label: 'بتتحمل الآن', long: 'السيارة بتتحمل الآن', color: 'blue' },
-    shipped: { key: 'shipped', label: 'شحنت', long: 'اتشحنت', color: 'green' },
-    notarrived: { key: 'notarrived', label: 'ما جاتش', long: 'ما جاتش', color: 'red' }
+    draft: { key: 'draft', label: 'مسودة', long: 'قيد التجهيز', color: 'grey' },
+    confirmed: { key: 'confirmed', label: 'بانتظار التحميل', long: 'بانتظار التحميل', color: 'amber' },
+    loading: { key: 'loading', label: 'قيد التحميل الآن', long: 'قيد التحميل الآن', color: 'blue' },
+    shipped: { key: 'shipped', label: 'تم الشحن', long: 'تم الشحن', color: 'green' },
+    notarrived: { key: 'notarrived', label: 'لم تصل', long: 'لم تصل', color: 'red' }
   };
 
   function pad(n) { return String(n).padStart(2, '0'); }

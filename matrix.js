@@ -20,7 +20,7 @@
     var known = {};
     ITEMS.forEach(function (i) { known[i.code] = 1; });
     Object.keys(BAL).forEach(function (code) {
-      if (!known[code]) ITEMS.push({ code: code, name: 'صنف مش في قائمة الأصناف', bal: BAL[code], std: 0, type: 'other' });
+      if (!known[code]) ITEMS.push({ code: code, name: 'صنف غير موجود في قائمة الأصناف', bal: BAL[code], std: 0, type: 'other' });
     });
     ITEMS.forEach(function (i) { if (Object.prototype.hasOwnProperty.call(BAL, i.code)) i.bal = BAL[i.code]; });
   }
@@ -186,7 +186,7 @@
     var q = norm(regionFilter);
     var list = REGIONS.filter(function (r) { return !q || norm(r.name).indexOf(q) !== -1; });
     var grid = $('regionGrid');
-    if (!list.length) { grid.innerHTML = '<div style="grid-column:1/-1;color:#6b7a90;padding:20px;text-align:center">مفيش منطقة بالاسم ده</div>'; }
+    if (!list.length) { grid.innerHTML = '<div style="grid-column:1/-1;color:#6b7a90;padding:20px;text-align:center">لا توجد منطقة بهذا الاسم</div>'; }
     else {
       grid.innerHTML = list.map(function (r) {
         var on = state.regions.indexOf(r.name) !== -1;
@@ -201,8 +201,8 @@
       }).join('');
     }
     var c = state.regions.length;
-    $('pickCount').textContent = c ? (c + ' منطقة مختارة') : 'مفيش مناطق مختارة';
-    $('pickInfo').textContent = c ? (c + ' منطقة مختارة') : '0 منطقة مختارة';
+    $('pickCount').textContent = c ? (c + ' منطقة مختارة') : 'لا توجد مناطق مختارة';
+    $('pickInfo').textContent = c ? (c + ' منطقة مختارة') : 'لا توجد مناطق مختارة';
     $('startBtn').disabled = !c;
     $('startBtn').textContent = c ? 'ابدأ الإدخال (' + c + ')' : 'ابدأ الإدخال';
   }
@@ -218,7 +218,7 @@
   $('regionSearch').addEventListener('input', function (e) { regionFilter = e.target.value; renderPick(); });
   $('clearPick').addEventListener('click', function () {
     if (!state.regions.length) return;
-    if (!confirm('مسح اختيار المناطق؟ الكميات المكتوبة هتفضل محفوظة.')) return;
+    if (!confirm('مسح اختيار المناطق؟ الكميات المكتوبة ستبقى محفوظة.')) return;
     state.regions = []; save(); renderPick();
   });
   $('startBtn').addEventListener('click', function () {
@@ -252,13 +252,13 @@
     var rows = visibleItems();
     var table = $('matrix');
 
-    var head = '<thead><tr><th class="itemcol">الصنف</th><th class="rtotcol">إجمالي</th>' + regions.map(function (r) {
+    var head = '<thead><tr><th class="itemcol">الصنف</th><th class="rtotcol">الإجمالي</th>' + regions.map(function (r) {
       var inv = invOf(r);
       var stc = ST[stOf(r)] || ST.draft;
       return '<th data-r="' + esc(r) + '">' + esc(r) +
         '<span class="hchip ' + stc.color + '">' + stc.label + '</span>' +
         '<span class="cn" data-rcount="' + esc(r) + '">' + regionFilled(r) + ' صنف</span>' +
-        '<button class="invbtn' + (inv ? ' has' : '') + '" data-inv="' + esc(r) + '" title="' + (inv ? 'فاتورة SAP محفوظة' : 'حط لينك فاتورة SAP') + '">' +
+        '<button class="invbtn' + (inv ? ' has' : '') + '" data-inv="' + esc(r) + '" title="' + (inv ? 'فاتورة SAP محفوظة' : 'أضف رابط فاتورة SAP') + '">' +
         '<svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"/></svg>' +
         (inv ? 'فاتورة' : 'فاتورة') + '</button></th>';
     }).join('') + '</tr></thead>';
@@ -317,7 +317,7 @@
         '<span class="nm">' + esc(r) + '</span>' +
         '<span class="q">' + n + ' صنف · ' + fmt(regionTotal(r)) + '</span>' +
         '<span class="q" style="font-weight:800">' + stc.label + '</span>' +
-        (openTk ? '<span class="tkflag">تيكت</span>' : '') + act + '</span>';
+        (openTk ? '<span class="tkflag">طلب</span>' : '') + act + '</span>';
     }).join('');
     html += '<span class="grow"></span>';
     if (conf < regions.length) {
@@ -327,17 +327,17 @@
   }
 
   function confirmRegion(r) {
-    if (!regionFilled(r)) { toast('مفيش كميات في ' + r + ' — اكتب الطلب الأول'); return; }
+    if (!regionFilled(r)) { toast('لا توجد كميات في ' + r + ' — أدخل الطلب أولًا'); return; }
     setStatus(r, 'confirmed');
     renderMatrix();
-    toast('اتأكدت طلبية ' + r + ' — بقت عند الشحن');
+    toast('تم التأكيد طلبية ' + r + ' — بقت عند الشحن');
   }
   function unconfirmRegion(r) {
     var st = stOf(r);
-    if (st === 'loading' || st === 'shipped') { toast('الطلبية ' + (ST[st] || ST.draft).long + ' — مينفعش ترجع مسودة'); return; }
+    if (st === 'loading' || st === 'shipped') { toast('الطلبية ' + (ST[st] || ST.draft).long + ' — لا يمكن إرجاعها إلى مسودة'); return; }
     setStatus(r, 'draft');
     renderMatrix();
-    toast('رجعت مسودة: ' + r);
+    toast('أُرجعت إلى مسودة: ' + r);
   }
   function confirmAll() {
     var n = 0, skipped = 0;
@@ -346,7 +346,7 @@
       if (regionFilled(r)) { setStatus(r, 'confirmed'); n++; } else skipped++;
     });
     renderMatrix();
-    toast(n ? ('اتأكدت ' + n + ' منطقة' + (skipped ? (' · ' + skipped + ' من غير كميات مااتأكدتش') : '')) : 'مفيش مناطق فيها كميات تتأكد');
+    toast(n ? ('تم تأكيد ' + n + ' منطقة' + (skipped ? (' · ' + skipped + ' من دون كميات') : '')) : 'لا توجد مناطق بها كميات للتأكيد');
   }
 
   var cbar = $('confirmBar');
@@ -362,7 +362,7 @@
     });
   }
 
-  /* ---------------- تيكت تعديل بعد التأكيد ---------------- */
+  /* ---------------- طلب تعديل بعد التأكيد ---------------- */
   var tkRegion = null;
   function openTicket(r) {
     tkRegion = r;
@@ -394,7 +394,7 @@
     U.addTicket({ day: state.date, region: tkRegion, kind: $('tkKind').value, note: note, changes: changes });
     $('ticketModal').classList.add('hidden');
     renderMatrix();
-    toast('اترفع تيكت تعديل لـ ' + tkRegion + ' — مستني موافقة الأدمن');
+    toast('أُرسل طلب تعديل لـ ' + tkRegion + ' — بانتظار موافقة المدير');
     tkRegion = null;
   }
 
@@ -442,7 +442,7 @@
       Object.keys(o).forEach(function (c) { if (Number(o[c]) > 0) seen[c] = 1; });
     });
     filled = Object.keys(seen).length;
-    $('mStat').innerHTML = '<b>' + state.regions.length + '</b> منطقة · <b>' + filled + '</b> صنف متعبّى · الإجمالي <b>' + fmt(grandTotal()) + '</b> فرط';
+    $('mStat').innerHTML = '<b>' + state.regions.length + '</b> منطقة · <b>' + filled + '</b> صنف مُدخل · الإجمالي <b>' + fmt(grandTotal()) + '</b> فرط';
   }
   function refreshTotals() {
     if (typeof renderConfirmBar === 'function') { try { renderConfirmBar(); } catch (e) { } }
@@ -469,7 +469,7 @@
     if (!inp) return;
     if (inp.hasAttribute('readonly')) {
       var rr = inp.getAttribute('data-r');
-      toast('طلبية ' + rr + ' ' + (ST[stOf(rr)] || ST.draft).long + ' — مفيش تعديل مباشر');
+      toast('الطلبية ' + rr + ' ' + (ST[stOf(rr)] || ST.draft).long + ' — لا يوجد تعديل مباشر');
       return;
     }
     var r = inp.getAttribute('data-r'), code = inp.getAttribute('data-c');
@@ -699,7 +699,7 @@
     var url = normUrl($('invInput').value);
     if (url) state.inv[invRegionName] = url; else delete state.inv[invRegionName];
     save(); closeInv(); renderMatrix();
-    toast(url ? 'اتحفظ لينك فاتورة ' + invRegionName : 'اتمسح لينك فاتورة ' + invRegionName);
+    toast(url ? 'تم حفظ رابط فاتورة ' + invRegionName : 'تم مسح رابط فاتورة ' + invRegionName);
   });
   $('invOpen').addEventListener('click', function () {
     var url = normUrl($('invInput').value);
@@ -709,7 +709,7 @@
     if (!invRegionName) return;
     delete state.inv[invRegionName];
     save(); closeInv(); renderMatrix();
-    toast('اتمسح لينك فاتورة ' + invRegionName);
+    toast('تم مسح رابط فاتورة ' + invRegionName);
   });
   $('invInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('invSave').click(); });
   $('tkSend').addEventListener('click', sendTicket);
@@ -726,7 +726,7 @@
     keys.sort(function (a, b) { return a < b ? 1 : (a > b ? -1 : 0); });
     var box = $('daysList');
     if (!keys.length) {
-      box.innerHTML = '<div class="modal-empty">مفيش أيام محفوظة لسه.<br>أي كميات بتكتبها بتتحفظ بتاريخ الطلبية اللي فوق.</div>';
+      box.innerHTML = '<div class="modal-empty">لا توجد أيام محفوظة بعد.<br>أي كميات تكتبها تُحفظ بتاريخ الطلبية أعلاه.</div>';
     } else {
       box.innerHTML = keys.map(function (d) {
         var day = state.days[d];
@@ -734,7 +734,7 @@
         var isCur = d === state.date;
         return '<div class="dayrow' + (isCur ? ' on' : '') + '">' +
           '<div class="d">' + ddmm(d) + '</div>' +
-          '<div class="m"><b>' + regions + '</b> منطقة · <b>' + dayFilled(d) + '</b> صنف متعبّى · <b>' + fmt(dayTotal(d)) + '</b> فرط</div>' +
+          '<div class="m"><b>' + regions + '</b> منطقة · <b>' + dayFilled(d) + '</b> صنف مُدخل · <b>' + fmt(dayTotal(d)) + '</b> فرط</div>' +
           (isCur ? '<span class="cur">اليوم الحالي</span>' : '<button class="open" data-open="' + esc(d) + '">فتح</button>') +
           '</div>';
       }).join('');
@@ -772,7 +772,7 @@
       renderPick();
       if (!state.regions.length) showPick();
       else if (!$('matrixView').classList.contains('hidden')) renderMatrix();
-      toast('بقيت على يوم ' + ddmm(v) + (dayFilled(v) ? '' : ' — يوم جديد فاضي'));
+      toast('تم الانتقال إلى يوم ' + ddmm(v) + (dayFilled(v) ? '' : ' — يوم جديد فارغ'));
     });
     $('daysBtn').addEventListener('click', openDays);
     document.addEventListener('click', function (e) {

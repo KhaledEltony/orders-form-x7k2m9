@@ -8,36 +8,40 @@
 <title>لوحة الحالة — طلبيات المناطق</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231259c3'/><path d='M16 46V28M30 46V18M44 46V34' stroke='white' stroke-width='5' stroke-linecap='round'/></svg>">
 <link rel="stylesheet" href="ui.css">
+<script>/* theme+lang before paint */
+try{var _t=localStorage.getItem('uac_theme_v1')||'light';document.documentElement.setAttribute('data-theme',_t);
+var _l=localStorage.getItem('uac_lang_v1')||'ar';document.documentElement.lang=_l;document.documentElement.dir=(_l==='ar'?'rtl':'ltr');}catch(e){}
+</script>
 <style>
   .kpis{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-bottom:12px}
-  .kpi{background:#fff; border:1px solid var(--line); border-radius:14px; padding:11px 13px}
+  .kpi{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:11px 13px}
   .kpi .n{font-size:22px; font-weight:800; line-height:1.2}
   .kpi .l{font-size:12px; color:var(--muted); font-weight:700}
   .kpi.wait .n{color:var(--amber)} .kpi.load .n{color:var(--blue)} .kpi.ship .n{color:var(--green)} .kpi.na .n{color:var(--red)}
   .tabs{display:flex; gap:7px; overflow-x:auto; margin-bottom:12px}
-  .tab{border:1px solid var(--line); background:#fff; color:#3b4a63; border-radius:999px; padding:7px 13px; font-size:12.5px; font-weight:700; white-space:nowrap}
+  .tab{border:1px solid var(--line); background:var(--card); color:#3b4a63; border-radius:999px; padding:7px 13px; font-size:12.5px; font-weight:700; white-space:nowrap}
   .tab.on{background:var(--blue); border-color:var(--blue); color:#fff}
-  .sboard{background:#fff; border:1px solid var(--line); border-radius:14px; overflow:hidden}
+  .sboard{background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden}
   table.sb{width:100%; border-collapse:collapse; font-size:13px}
-  table.sb th{background:#fbfcfe; color:var(--muted); font-size:11.5px; font-weight:800; text-align:right; padding:9px 10px; border-bottom:1px solid var(--line); white-space:nowrap}
+  table.sb th{background:var(--card-2); color:var(--muted); font-size:11.5px; font-weight:800; text-align:right; padding:9px 10px; border-bottom:1px solid var(--line); white-space:nowrap}
   table.sb td{padding:9px 10px; border-bottom:1px solid #f1f4f9; vertical-align:middle}
   table.sb tr:last-child td{border-bottom:0}
   table.sb .rgn{font-weight:800}
   table.sb .num{font-weight:800; direction:ltr; text-align:right}
   table.sb .t{color:var(--muted); font-size:12px; white-space:nowrap}
   .invlink{display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:800; color:var(--blue-2); text-decoration:none; border:1px solid var(--blue-line); background:var(--blue-soft); border-radius:8px; padding:4px 8px}
-  .sum{display:flex; gap:14px; flex-wrap:wrap; align-items:center; margin-bottom:12px; background:#fff; border:1px solid var(--line); border-radius:14px; padding:12px 14px}
+  .sum{display:flex; gap:14px; flex-wrap:wrap; align-items:center; margin-bottom:12px; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px}
   .sum .big{font-size:20px; font-weight:800; color:var(--blue-2)}
   .sum .lbl{font-size:12px; color:var(--muted); font-weight:700}
   @media (max-width:720px){ .kpis{grid-template-columns:repeat(2,minmax(0,1fr))} table.sb .t{display:none} }
-  .tk{border:1px solid var(--line); border-radius:12px; padding:11px 13px; margin-bottom:9px; background:#fff}
+  .tk{border:1px solid var(--line); border-radius:12px; padding:11px 13px; margin-bottom:9px; background:var(--card)}
   .tk.open{border-color:#f3ddb8; background:#fffdf7}
   .tk-h{display:flex; align-items:center; gap:9px; flex-wrap:wrap; margin-bottom:6px}
   .tk-h .id{font-weight:800; color:var(--blue-2)}
   .tk-h .rgn{font-weight:800}
   .tk-h .when{font-size:12px; color:var(--muted)}
   .tk-b{font-size:12.5px; color:#3b4a63; line-height:1.6}
-  .tk-b .chg{display:inline-block; border:1px solid var(--line); background:#f8fafd; border-radius:8px; padding:3px 8px; margin:3px 4px 0 0; font-weight:700; direction:ltr}
+  .tk-b .chg{display:inline-block; border:1px solid var(--line); background:var(--card-2); border-radius:8px; padding:3px 8px; margin:3px 4px 0 0; font-weight:700; direction:ltr}
   .tk-a{display:flex; gap:8px; margin-top:9px}
 </style>
 </head>
@@ -48,7 +52,7 @@
     <div class="logo"><svg viewBox="0 0 24 24"><path d="M4 18V9M10 18V5M16 18v-6M22 18H2"/></svg></div>
     <div style="min-width:0">
       <h1>لوحة الحالة — طلبيات المناطق</h1>
-      <div class="sub" id="subline">مستنية · بتتحمل الآن · شحنت · ما جاتش</div>
+      <div class="sub" id="subline">بانتظار التحميل · قيد التحميل الآن · تم الشحن · لم تصل</div>
     </div>
   </div>
   <div class="topdate">
@@ -63,11 +67,11 @@
   <div class="kpis" id="kpis"></div>
   <div class="sum" id="sum"></div>
   <div style="display:flex; gap:8px; margin-bottom:12px; align-items:center">
-    <a class="btn" href="report.html" id="reportBtn">📄 تقرير آخر اليوم (PDF)</a>
-    <span class="muted">ملخّص التحميل والنواقص — يطلع ورقة واحدة تتطبع أو تتحفظ PDF.</span>
+    <a class="btn" href="report.html" id="reportBtn">تقرير آخر اليوم (PDF)</a>
+    <span class="muted">ملخص التحميل والنواقص — ورقة واحدة للطباعة أو الحفظ بصيغة PDF.</span>
   </div>
   <div class="card" id="tkCard" style="margin-bottom:12px">
-    <h2 style="display:flex; align-items:center; gap:8px">تيكتس التعديل <span class="muted" id="tkCount"></span></h2>
+    <h2 style="display:flex; align-items:center; gap:8px">طلبات التعديل <span class="muted" id="tkCount"></span></h2>
     <div id="tkList"></div>
   </div>
   <div class="tabs" id="tabs"></div>
@@ -75,7 +79,7 @@
     <table class="sb">
       <thead><tr>
         <th>المنطقة</th><th>أصناف</th><th>فرط</th><th>الحالة</th>
-        <th>اتأكدت</th><th>بدأ التحميل</th><th>اتشحنت</th><th>فاتورة SAP</th>
+        <th>تم التأكيد</th><th>بدأ التحميل</th><th>تم الشحن</th><th>فاتورة SAP</th>
       </tr></thead>
       <tbody id="rows"></tbody>
     </table>
@@ -84,6 +88,8 @@
 
 <div class="toast hidden" id="toast"></div>
 
+<script src="uac-en.js"></script>
+<script src="i18n.js"></script>
 <script src="store.js"></script>
 <script src="shell.js"></script>
 <script src="admin.js"></script>

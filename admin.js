@@ -1,4 +1,4 @@
-/* admin.js — لوحة حالة الطلبيات عند الأدمن */
+/* admin.js — لوحة حالة الطلبيات عند المدير النظام */
 (function () {
   'use strict';
   var U = window.UacStore, ST = U.STATUS;
@@ -26,13 +26,13 @@
   function timeOf(iso) {
     if (!iso) return '—';
     var d = new Date(iso), p = function (n) { return String(n).padStart(2, '0'); };
-    var h = d.getHours(), ap = h >= 12 ? 'م' : 'ص';
+    var h = d.getHours(), ap = h >= 12 ? (window.I18n && I18n.isEn() ? 'PM' : 'م') : (window.I18n && I18n.isEn() ? 'AM' : 'ص');
     h = h % 12; if (h === 0) h = 12;
     return p(h) + ':' + p(d.getMinutes()) + ' ' + ap;
   }
   function dayName(dstr) {
     var d = new Date(dstr + 'T00:00:00');
-    return d.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' });
+    return d.toLocaleDateString(window.I18n && I18n.isEn() ? 'en-GB' : 'ar-EG', { weekday: 'long', day: 'numeric', month: 'long' });
   }
 
   function regions() { return (U.day(date).regions || []).slice(); }
@@ -49,26 +49,26 @@
     $('subline').textContent = dayName(date) + ' · ' + rs.length + ' منطقة في اليوم';
 
     $('kpis').innerHTML =
-      '<div class="kpi wait"><div class="n">' + c.confirmed + '</div><div class="l">مستنية التحميل</div></div>' +
-      '<div class="kpi load"><div class="n">' + c.loading + '</div><div class="l">بتتحمل الآن</div></div>' +
-      '<div class="kpi ship"><div class="n">' + c.shipped + '</div><div class="l">شحنت</div></div>' +
-      '<div class="kpi na"><div class="n">' + c.notarrived + '</div><div class="l">ما جاتش</div></div>';
+      '<div class="kpi wait"><div class="n">' + c.confirmed + '</div><div class="l">بانتظار التحميل</div></div>' +
+      '<div class="kpi load"><div class="n">' + c.loading + '</div><div class="l">قيد التحميل الآن</div></div>' +
+      '<div class="kpi ship"><div class="n">' + c.shipped + '</div><div class="l">تم الشحن</div></div>' +
+      '<div class="kpi na"><div class="n">' + c.notarrived + '</div><div class="l">لم تصل</div></div>';
 
     var done = c.shipped, asked = rs.length - c.draft;
     var pct = asked ? Math.round(done / asked * 100) : 0;
     $('sum').innerHTML =
-      '<div><div class="big">' + done + ' / ' + asked + '</div><div class="lbl">مناطق اتحملت من إجمالي المؤكد</div></div>' +
+      '<div><div class="big">' + done + ' / ' + asked + '</div><div class="lbl">مناطق حُمّلت من إجمالي المؤكد</div></div>' +
       '<div><div class="big">' + pct + '%</div><div class="lbl">نسبة التنفيذ</div></div>' +
-      '<div><div class="big">' + fmt(fart.shipped) + '</div><div class="lbl">فرط اتحمل</div></div>' +
-      '<div><div class="big">' + fmt(fart.confirmed + fart.loading) + '</div><div class="lbl">فرط لسه مستني</div></div>' +
-      '<div><div class="big">' + c.draft + '</div><div class="lbl">منطقة لسه مسودة</div></div>';
+      '<div><div class="big">' + fmt(fart.shipped) + '</div><div class="lbl">فرط حُمّل</div></div>' +
+      '<div><div class="big">' + fmt(fart.confirmed + fart.loading) + '</div><div class="lbl">فرط بانتظار التحميل</div></div>' +
+      '<div><div class="big">' + c.draft + '</div><div class="lbl">منطقة مسودة</div></div>';
 
     var tabs = [{ k: 'all', l: 'الكل', n: rs.length },
       { k: 'draft', l: 'مسودة', n: c.draft },
-      { k: 'confirmed', l: 'مستنية', n: c.confirmed },
-      { k: 'loading', l: 'بتتحمل الآن', n: c.loading },
-      { k: 'shipped', l: 'شحنت', n: c.shipped },
-      { k: 'notarrived', l: 'ما جاتش', n: c.notarrived }];
+      { k: 'confirmed', l: 'بانتظار التحميل', n: c.confirmed },
+      { k: 'loading', l: 'قيد التحميل الآن', n: c.loading },
+      { k: 'shipped', l: 'تم الشحن', n: c.shipped },
+      { k: 'notarrived', l: 'لم تصل', n: c.notarrived }];
     $('tabs').innerHTML = tabs.map(function (t) {
       return '<button class="tab' + (filter === t.k ? ' on' : '') + '" data-f="' + t.k + '">' +
         t.l + ' <span style="opacity:.7">(' + t.n + ')</span></button>';
@@ -76,11 +76,11 @@
 
     var shown = rs.filter(function (r) { return filter === 'all' || U.status(date, r) === filter; });
     if (!rs.length) {
-      $('rows').innerHTML = '<tr><td colspan="8" style="text-align:center;color:#6b7a90;padding:24px">مفيش مناطق في اليوم ده.</td></tr>';
+      $('rows').innerHTML = '<tr><td colspan="8" style="text-align:center;color:#6b7a90;padding:24px">لا توجد مناطق في هذا اليوم.</td></tr>';
       return;
     }
     if (!shown.length) {
-      $('rows').innerHTML = '<tr><td colspan="8" style="text-align:center;color:#6b7a90;padding:24px">مفيش طلبيات في الحالة دي.</td></tr>';
+      $('rows').innerHTML = '<tr><td colspan="8" style="text-align:center;color:#6b7a90;padding:24px">لا توجد طلبيات في هذه الحالة.</td></tr>';
       return;
     }
     $('rows').innerHTML = shown.map(function (r) {
@@ -95,13 +95,13 @@
         '<td class="t">' + timeOf(m.confirmedAt) + '</td>' +
         '<td class="t">' + timeOf(m.loadingAt) + '</td>' +
         '<td class="t">' + timeOf(m.shippedAt) + '</td>' +
-        '<td>' + (inv ? '<a class="invlink" href="' + esc(inv) + '" target="_blank" rel="noopener">🔗 فاتورة</a>' : '<span class="t">—</span>') + '</td>' +
+        '<td>' + (inv ? '<a class="invlink" href="' + esc(inv) + '" target="_blank" rel="noopener">فاتورة</a>' : '<span class="t">—</span>') + '</td>' +
         '</tr>';
     }).join('');
   }
 
-  /* ---------------- تيكتس التعديل ---------------- */
-  var KIND = { qty: 'كمية', cancel: 'إلغاء صنف', code: 'كود غلط', other: 'تاني' };
+  /* ---------------- طلبات التعديل ---------------- */
+  var KIND = { qty: 'كمية', cancel: 'إلغاء صنف', code: 'كود خاطئ', other: 'تاني' };
   function ddmm(dstr) {
     if (!dstr) return '';
     var p = dstr.split('-');
@@ -113,7 +113,7 @@
     }).join('');
     var chip = t.status === 'open'
       ? '<span class="chip amber">مفتوح</span>'
-      : (t.status === 'approved' ? '<span class="chip green">اتنفّذ</span>' : '<span class="chip red">مرفوض</span>');
+      : (t.status === 'approved' ? '<span class="chip green">نُفّذ</span>' : '<span class="chip red">مرفوض</span>');
     var acts = t.status === 'open'
       ? '<div class="tk-a"><button class="btn sm green" data-ok="' + t.id + '">موافقة وتنفيذ</button>' +
         '<button class="btn sm red" data-no="' + t.id + '">رفض</button></div>'
@@ -130,9 +130,9 @@
   function renderTickets() {
     var open = U.tickets({ status: 'open' });
     var decided = U.tickets().filter(function (t) { return t.status !== 'open'; }).slice(0, 5);
-    $('tkCount').textContent = open.length ? ('· ' + open.length + ' مفتوح') : '· مفيش حاجة مفتوحة';
+    $('tkCount').textContent = open.length ? ('· ' + open.length + ' مفتوح') : '· لا يوجد شيء مفتوح';
     if (!open.length && !decided.length) {
-      $('tkList').innerHTML = '<div class="muted">مفيش تيكتس. أي تعديل بعد تأكيد الطلبية بيوصل هنا.</div>';
+      $('tkList').innerHTML = '<div class="muted">لا توجد طلبات. أي تعديل بعد تأكيد الطلبية يصل إلى هنا.</div>';
       return;
     }
     $('tkList').innerHTML = open.map(ticketHtml).join('') +
@@ -143,13 +143,13 @@
     if (ok) {
       var t = U.decideTicket(ok.getAttribute('data-ok'), 'approve');
       render(); renderTickets();
-      toast(t ? ('اتنفّذ التعديل على ' + t.region) : 'التيكت مش مفتوح');
+      toast(t ? ('نُفّذ التعديل على ' + t.region) : 'الطلب مش مفتوح');
       return;
     }
     if (no) {
       var t2 = U.decideTicket(no.getAttribute('data-no'), 'reject');
       renderTickets();
-      toast(t2 ? ('اترفض تيكت ' + t2.region) : 'التيكت مش مفتوح');
+      toast(t2 ? ('تم رفض الطلب: ' + t2.region) : 'الطلب غير مفتوح');
     }
   });
 

@@ -7,12 +7,17 @@
 <meta name="robots" content="noindex, nofollow">
 <title>طلبيات المناطق — جدول الإدخال</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231259c3'/><path d='M16 20h32M16 32h32M16 44h32M24 16v32M40 16v32' stroke='white' stroke-width='4' stroke-linecap='round'/></svg>">
+<script>/* theme+lang before paint */
+try{var _t=localStorage.getItem('uac_theme_v1')||'light';document.documentElement.setAttribute('data-theme',_t);
+var _l=localStorage.getItem('uac_lang_v1')||'ar';document.documentElement.lang=_l;document.documentElement.dir=(_l==='ar'?'rtl':'ltr');}catch(e){}
+</script>
 <style>
   :root{
     --blue:#1259c3; --blue-2:#0d47a1; --blue-soft:#eaf1fc; --blue-line:#cfe0fa;
     --bg:#f1f4f9; --ink:#12203a; --muted:#6b7a90; --line:#e3e8f0;
     --green:#0f7b46; --green-soft:#e8f5ee; --amber:#9a5b00; --amber-soft:#fdf3e3;
     --red:#b3261e; --radius:14px; --itemw:246px;
+    --card:#ffffff; --card-2:#fbfcfe; --hover:#f6f8fc; --chip-grey:#eef1f6;
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
@@ -23,7 +28,7 @@
 
   /* ---------- top bar ---------- */
   .topbar{
-    position:sticky; top:0; z-index:50; background:#fff; border-bottom:1px solid var(--line);
+    position:sticky; top:0; z-index:50; background:var(--card); border-bottom:1px solid var(--line);
     display:flex; align-items:center; gap:14px; padding:9px 16px; min-height:58px;
   }
   .brand{display:flex; align-items:center; gap:10px; flex:1; min-width:0}
@@ -32,13 +37,13 @@
   .brand h1{font-size:15px; margin:0; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
   .brand .sub{font-size:11px; color:var(--muted); margin-top:1px}
   .topdate{display:flex; align-items:center; gap:8px; font-size:12px; color:var(--muted); flex:none}
-  .topdate input{border:1px solid var(--line); border-radius:9px; padding:7px 9px; font-size:13px; font-weight:700; color:var(--ink); direction:ltr; background:#fff}
+  .topdate input{border:1px solid var(--line); border-radius:9px; padding:7px 9px; font-size:13px; font-weight:700; color:var(--ink); direction:ltr; background:var(--card)}
 
 
   /* ---------- shared page nav ---------- */
-  .pagenav{display:flex; align-items:center; gap:8px; padding:8px 16px; background:#fff; border-bottom:1px solid var(--line); overflow-x:auto}
-  .pn{display:flex; align-items:center; gap:6px; border:1px solid var(--line); background:#fff; color:#3b4a63; border-radius:10px; padding:8px 12px; font-size:13px; font-weight:700; text-decoration:none; white-space:nowrap; flex:none}
-  .pn:hover{background:#f7f9fc}
+  .pagenav{display:flex; align-items:center; gap:8px; padding:8px 16px; background:var(--card); border-bottom:1px solid var(--line); overflow-x:auto}
+  .pn{display:flex; align-items:center; gap:6px; border:1px solid var(--line); background:var(--card); color:#3b4a63; border-radius:10px; padding:8px 12px; font-size:13px; font-weight:700; text-decoration:none; white-space:nowrap; flex:none}
+  .pn:hover{background:var(--hover)}
   .pn.on{background:var(--blue); border-color:var(--blue); color:#fff}
   .pn svg{width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round}
 
@@ -48,23 +53,23 @@
   .pickhd p{font-size:13px; color:var(--muted); margin:0 0 12px; line-height:1.6}
   .search{
     width:100%; padding:11px 13px; border-radius:11px; border:1px solid var(--line);
-    background:#fff; color:var(--ink); outline:none; font-size:15px;
+    background:var(--card); color:var(--ink); outline:none; font-size:15px;
   }
   .search:focus{border-color:var(--blue); box-shadow:0 0 0 3px var(--blue-soft)}
   .picktools{display:flex; align-items:center; gap:10px; margin:10px 0 12px}
   .picktools #pickCount{font-size:12.5px; color:var(--muted)}
-  .linkbtn{border:1px solid var(--line); background:#fff; border-radius:9px; padding:7px 11px; font-size:12.5px; font-weight:700; color:var(--muted)}
-  .linkbtn:hover{background:#f5f8fc; color:var(--red)}
+  .linkbtn{border:1px solid var(--line); background:var(--card); border-radius:9px; padding:7px 11px; font-size:12.5px; font-weight:700; color:var(--muted)}
+  .linkbtn:hover{background:var(--hover); color:var(--red)}
   .reggrid{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px}
   .regbtn{
-    display:flex; align-items:center; gap:9px; border:1px solid var(--line); background:#fff;
+    display:flex; align-items:center; gap:9px; border:1px solid var(--line); background:var(--card);
     border-radius:12px; padding:11px 12px; text-align:right; font-size:14.5px; font-weight:700; color:var(--ink);
     min-height:56px; min-width:0;
   }
   .regbtn:hover{border-color:var(--blue-line); background:#f8fbff}
   .regbtn.on{background:var(--blue-soft); border-color:var(--blue); color:var(--blue-2)}
   .regbtn .chk{
-    width:20px; height:20px; border-radius:6px; border:1.5px solid #c8d2e0; background:#fff;
+    width:20px; height:20px; border-radius:6px; border:1.5px solid #c8d2e0; background:var(--card);
     display:flex; align-items:center; justify-content:center; font-size:13px; color:#fff; flex:none;
   }
   .regbtn.on .chk{background:var(--blue); border-color:var(--blue)}
@@ -73,7 +78,7 @@
   .regbtn .n{font-size:10.5px; background:var(--green-soft); color:var(--green); border-radius:999px; padding:2px 7px; font-weight:700; flex:none}
 
   .startbar{
-    position:fixed; left:0; right:0; bottom:0; z-index:60; background:#fff; border-top:1px solid var(--line);
+    position:fixed; left:0; right:0; bottom:0; z-index:60; background:var(--card); border-top:1px solid var(--line);
     padding:10px 16px calc(10px + env(safe-area-inset-bottom)); display:flex; align-items:center; gap:12px;
     box-shadow:0 -4px 16px rgba(18,32,58,.07);
   }
@@ -92,10 +97,10 @@
     display:flex; align-items:center; gap:10px; flex-wrap:wrap;
     padding:12px 16px 10px; max-width:100%;
   }
-  .iconbtn{border:1px solid var(--line); background:#fff; border-radius:10px; padding:9px 13px; font-size:13px; font-weight:700; color:var(--ink); flex:none}
-  .iconbtn:hover{background:#f5f8fc}
+  .iconbtn{border:1px solid var(--line); background:var(--card); border-radius:10px; padding:9px 13px; font-size:13px; font-weight:700; color:var(--ink); flex:none}
+  .iconbtn:hover{background:var(--hover)}
   .msearch{flex:1 1 240px; min-width:180px}
-  .fchip{border:1px solid var(--line); background:#fff; border-radius:10px; padding:9px 12px; font-size:12.5px; font-weight:700; color:var(--muted); flex:none}
+  .fchip{border:1px solid var(--line); background:var(--card); border-radius:10px; padding:9px 12px; font-size:12.5px; font-weight:700; color:var(--muted); flex:none}
   .fchip.on{background:var(--blue-soft); border-color:var(--blue-line); color:var(--blue-2)}
   .balsrc{font-size:11.5px; font-weight:700; color:var(--green); background:var(--green-soft); border:1px solid #cde9d9; border-radius:999px; padding:6px 11px; text-decoration:none; flex:none}
   .balsrc:hover{background:#dff1e7}
@@ -103,13 +108,13 @@
   .mstat b{color:var(--ink); font-size:13.5px}
 
   .mwrap{
-    margin:0 16px; background:#fff; border:1px solid var(--line); border-radius:var(--radius);
+    margin:0 16px; background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
     overflow:auto; max-height:calc(100vh - 200px); box-shadow:0 1px 3px rgba(18,32,58,.05);
   }
   table.matrix{border-collapse:separate; border-spacing:0; font-size:14px; table-layout:fixed; min-width:100%}
   table.matrix th, table.matrix td{border-bottom:1px solid #eef2f7; border-left:1px solid #f2f5f9}
   table.matrix thead th{
-    position:sticky; top:0; z-index:4; background:#f7f9fc; color:#43536b;
+    position:sticky; top:0; z-index:4; background:var(--hover); color:#43536b;
     font-size:11.5px; font-weight:700; padding:9px 5px; text-align:center;
     white-space:normal; word-break:break-word; line-height:1.3; vertical-align:bottom;
   }
@@ -118,17 +123,17 @@
   table.matrix thead th.rtotcol{width:84px}
   table.matrix thead th.itemcol{width:var(--itemw)}
   th.itemcol, td.itemcol{
-    position:sticky; right:0; z-index:3; background:#fff; text-align:right;
+    position:sticky; right:0; z-index:3; background:var(--card); text-align:right;
     width:var(--itemw); min-width:var(--itemw); max-width:var(--itemw); padding:8px 10px;
   }
   thead th.rtotcol, td.rtot{
-    position:sticky; right:var(--itemw); z-index:3; background:#fbfcfe;
+    position:sticky; right:var(--itemw); z-index:3; background:var(--card-2);
     text-align:center; font-weight:700; font-size:13.5px; padding:7px 6px;
     min-width:84px; max-width:84px; color:#2b3a52;
   }
-  thead th.rtotcol{z-index:6; background:#f7f9fc; color:#43536b; font-size:11.5px; font-weight:700}
+  thead th.rtotcol{z-index:6; background:var(--hover); color:#43536b; font-size:11.5px; font-weight:700}
   tfoot td.rtotblank{position:sticky; right:var(--itemw); z-index:4; background:#f4f7fb; min-width:84px; max-width:84px}
-  table.matrix thead th.itemcol{z-index:6; background:#f7f9fc}
+  table.matrix thead th.itemcol{z-index:6; background:var(--hover)}
   td.itemcol .cd{direction:ltr; display:inline-block; font-size:11px; font-weight:700; color:var(--blue); background:var(--blue-soft); border-radius:6px; padding:1px 6px}
   td.itemcol .nm{font-size:12.5px; font-weight:700; line-height:1.32; margin-top:3px}
   td.itemcol .bal{font-size:11px; color:var(--muted); margin-top:2px}
@@ -136,7 +141,7 @@
   td.cell{width:var(--cellw,94px); padding:3px 4px}
   td.cell input{
     width:calc(var(--cellw,94px) - 14px); border:1px solid #dde4ee; border-radius:8px; padding:7px 4px; font-size:15px;
-    font-weight:700; text-align:center; direction:ltr; color:var(--ink); background:#fff; outline:none;
+    font-weight:700; text-align:center; direction:ltr; color:var(--ink); background:var(--card); outline:none;
   }
   td.cell input::placeholder{color:#d3dbe6; font-weight:400}
   td.cell input:focus{border-color:var(--blue); box-shadow:0 0 0 3px var(--blue-soft)}
@@ -148,7 +153,7 @@
   tbody tr:hover td.itemcol{background:#f4f9ff}
   tbody tr:focus-within td{background:#f2f8ff}
   tbody tr:focus-within td.itemcol{background:#eaf3ff}
-  tfoot td{background:#fbfcfe; text-align:center; font-weight:700; font-size:13.5px; padding:7px 8px; min-width:80px; color:#2b3a52}
+  tfoot td{background:var(--card-2); text-align:center; font-weight:700; font-size:13.5px; padding:7px 8px; min-width:80px; color:#2b3a52}
   tfoot td, tfoot th{position:sticky; bottom:0; z-index:3; background:#f4f7fb; border-top:1px solid var(--line)}
   tfoot th.itemcol{right:0; z-index:5; background:#f4f7fb; text-align:right; font-size:12.5px; padding:9px 10px}
   tfoot th.itemcol{font-size:12px; color:#43536b}
@@ -159,25 +164,25 @@
     padding:10px 16px; border-radius:10px; font-size:13px; z-index:300; box-shadow:0 8px 24px rgba(10,20,40,.3);
   }
 
-  .daybtn{border:1px solid var(--blue-line); background:#fff; color:var(--blue-2); border-radius:9px; padding:7px 11px; font-size:12.5px; font-weight:700}
+  .daybtn{border:1px solid var(--blue-line); background:var(--card); color:var(--blue-2); border-radius:9px; padding:7px 11px; font-size:12.5px; font-weight:700}
   .invbtn{
     display:inline-flex; align-items:center; justify-content:center; gap:3px; margin:4px auto 0;
-    border:1px solid var(--line); background:#fff; color:#9aa8bc; border-radius:7px;
+    border:1px solid var(--line); background:var(--card); color:#9aa8bc; border-radius:7px;
     padding:2px 6px; font-size:10.5px; font-weight:700; line-height:1.3;
   }
-  .invbtn:hover{background:#f7f9fc; color:var(--blue-2)}
+  .invbtn:hover{background:var(--hover); color:var(--blue-2)}
   .invbtn.has{background:var(--green-soft); border-color:#cde9d9; color:var(--green)}
   .invbtn svg{width:11px; height:11px; stroke:currentColor; fill:none; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round}
   .daybtn:hover{background:var(--blue-soft)}
 
   /* ---------- modal ---------- */
   .modal{position:fixed; inset:0; z-index:100; background:rgba(15,25,45,.45); display:flex; align-items:center; justify-content:center; padding:20px}
-  .modal-card{background:#fff; border-radius:16px; box-shadow:0 20px 60px rgba(10,20,40,.3); width:100%; max-width:620px; max-height:88vh; display:flex; flex-direction:column; overflow:hidden}
+  .modal-card{background:var(--card); border-radius:16px; box-shadow:0 20px 60px rgba(10,20,40,.3); width:100%; max-width:620px; max-height:88vh; display:flex; flex-direction:column; overflow:hidden}
   .modal-hd{display:flex; align-items:center; gap:10px; padding:12px 16px; border-bottom:1px solid var(--line); flex:none}
   .modal-hd h2{font-size:16px; margin:0; flex:1}
-  .modal-hd .close{border:1px solid var(--line); background:#fff; border-radius:9px; width:32px; height:32px; font-size:18px; line-height:1; color:var(--muted)}
+  .modal-hd .close{border:1px solid var(--line); background:var(--card); border-radius:9px; width:32px; height:32px; font-size:18px; line-height:1; color:var(--muted)}
   .modal-bd{padding:12px 16px; overflow:auto}
-  .modal-bd .regsearch{width:100%; padding:11px 13px; border:1px solid var(--line); border-radius:11px; font-size:14.5px; outline:none; background:#fff}
+  .modal-bd .regsearch{width:100%; padding:11px 13px; border:1px solid var(--line); border-radius:11px; font-size:14.5px; outline:none; background:var(--card)}
   .modal-bd .regsearch:focus{border-color:var(--blue); box-shadow:0 0 0 3px var(--blue-soft)}
   .dayrow{display:flex; align-items:center; gap:10px; padding:11px 4px; border-bottom:1px dashed #eef2f7}
   .dayrow:last-child{border-bottom:none}
@@ -185,7 +190,7 @@
   .dayrow .m{font-size:12px; color:var(--muted); flex:1}
   .dayrow .m b{color:var(--ink)}
   .dayrow.on{background:#f4f9ff; border-radius:10px}
-  .dayrow .open{border:1px solid var(--blue-line); background:#fff; color:var(--blue-2); border-radius:9px; padding:7px 12px; font-size:12.5px; font-weight:700}
+  .dayrow .open{border:1px solid var(--blue-line); background:var(--card); color:var(--blue-2); border-radius:9px; padding:7px 12px; font-size:12.5px; font-weight:700}
   .dayrow .open:hover{background:var(--blue-soft)}
   .dayrow .cur{font-size:11px; font-weight:700; color:var(--green); background:var(--green-soft); border-radius:999px; padding:3px 9px}
   .modal-empty{color:var(--muted); font-size:13px; text-align:center; padding:24px 10px; line-height:1.7}
@@ -193,7 +198,7 @@
   /* ---------- shipping bar ---------- */
   .shipbar{
     display:flex; align-items:flex-end; gap:10px; flex-wrap:wrap;
-    margin:0 16px 10px; background:#fff; border:1px solid var(--line);
+    margin:0 16px 10px; background:var(--card); border:1px solid var(--line);
     border-radius:var(--radius); padding:9px 12px;
   }
   .sbnote{flex:1 1 260px; font-size:11.5px; color:var(--muted); line-height:1.5}
@@ -204,14 +209,14 @@
   }
   .btn:hover{background:var(--blue-2)}
   .btn:disabled{background:#c7d2e2; cursor:default}
-  .btn.ghost{background:#fff; color:var(--blue-2); border:1px solid var(--blue-line)}
+  .btn.ghost{background:var(--card); color:var(--blue-2); border:1px solid var(--blue-line)}
   .btn.ghost:hover{background:var(--blue-soft)}
   .btn.ghost:disabled{color:#a9b6c9; border-color:var(--line)}
 
   /* ---------- A4 order sheet ---------- */
   #printRoot{display:none}
   .paper{
-    width:210mm; min-height:297mm; background:#fff; color:#111; font-family:Arial,sans-serif;
+    width:210mm; min-height:297mm; background:var(--card); color:#111; font-family:Arial,sans-serif;
     padding:10mm 9mm; box-sizing:border-box; position:relative;
   }
   .paper .p-head{display:flex; justify-content:space-between; font-size:8pt; color:#555}
@@ -246,7 +251,7 @@
 
   @media print{
     @page{size:A4 portrait; margin:0}
-    html,body{background:#fff !important; padding:0 !important; margin:0 !important}
+    html,body{background:var(--card) !important; padding:0 !important; margin:0 !important}
     body > *{display:none !important}
     #printRoot{display:block !important}
     #printRoot .paper{page-break-after:always; break-after:page; box-shadow:none; margin:0}
@@ -283,15 +288,15 @@
   }
 
   /* ---------- confirmation strip ---------- */
-  .cbar{display:flex; align-items:center; gap:8px; padding:9px 16px; background:#fff; border-bottom:1px solid var(--line); overflow-x:auto}
+  .cbar{display:flex; align-items:center; gap:8px; padding:9px 16px; background:var(--card); border-bottom:1px solid var(--line); overflow-x:auto}
   .cbar .ttl{font-size:12px; font-weight:800; color:var(--muted); flex:none; margin-left:2px}
   .cbar .grow{flex:1}
-  .rpill{display:flex; align-items:center; gap:7px; border:1px solid var(--line); border-radius:999px; padding:5px 6px 5px 11px; font-size:12px; font-weight:700; flex:none; background:#fff; color:var(--ink)}
+  .rpill{display:flex; align-items:center; gap:7px; border:1px solid var(--line); border-radius:999px; padding:5px 6px 5px 11px; font-size:12px; font-weight:700; flex:none; background:var(--card); color:var(--ink)}
   .rpill .nm{max-width:120px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
   .rpill .q{color:var(--muted); font-weight:700; font-size:11.5px}
   .rpill.done{background:var(--green-soft); border-color:#cbe8d8; color:var(--green)}
   .rpill.load{background:var(--blue-soft); border-color:var(--blue-line); color:var(--blue-2)}
-  .rpill.ship{background:#eef1f6; border-color:#e1e6ee; color:#5b6a80}
+  .rpill.ship{background:var(--chip-grey); border-color:#e1e6ee; color:#5b6a80}
   .rpill.na{background:#fdecea; border-color:#f3cdc9; color:var(--red)}
   .rpill button{border:1px solid var(--blue); background:var(--blue); color:#fff; border-radius:999px; padding:3px 9px; font-size:11.5px; font-weight:800}
   .rpill button:hover{background:var(--blue-2)}
@@ -299,10 +304,10 @@
   .cell.locked{background:#eef2f8}
   .cell.locked input{background:transparent; color:#5b6a80; cursor:not-allowed}
   .cell.locked input:focus{box-shadow:none; border-color:var(--line)}
-  .rpill button.gh{border-color:var(--line); background:#fff; color:var(--muted)}
-  .rpill button.gh:hover{background:#f5f8fc; color:var(--red)}
+  .rpill button.gh{border-color:var(--line); background:var(--card); color:var(--muted)}
+  .rpill button.gh:hover{background:var(--hover); color:var(--red)}
   .hchip{display:inline-block; margin:2px 0 3px; border-radius:999px; padding:1px 7px; font-size:10.5px; font-weight:800; border:1px solid transparent}
-  .hchip.grey{background:#eef1f6; color:#5b6a80; border-color:#e1e6ee}
+  .hchip.grey{background:var(--chip-grey); color:#5b6a80; border-color:#e1e6ee}
   .hchip.amber{background:var(--amber-soft); color:var(--amber); border-color:#f3ddb8}
   .hchip.blue{background:var(--blue-soft); color:var(--blue-2); border-color:var(--blue-line)}
   .hchip.green{background:var(--green-soft); color:var(--green); border-color:#cbe8d8}
@@ -312,6 +317,63 @@
   .tkrow .cur{color:var(--muted); text-align:center; font-weight:700}
   .tkrow input{width:100%; padding:6px 8px; border:1px solid var(--line); border-radius:8px; text-align:center; font-weight:800; direction:ltr}
   .tkflag{display:inline-block; border-radius:999px; padding:1px 7px; font-size:10.5px; font-weight:800; background:var(--amber-soft); color:var(--amber); border:1px solid #f3ddb8}
+
+  /* ---------- dark mode ---------- */
+  html[data-theme="dark"]{
+    --bg:#0d1117; --ink:#e7eaf0; --muted:#98a2b3; --line:#242c38;
+    --card:#151b24; --card-2:#1a2230; --hover:#1f2836; --chip-grey:#232c3a;
+    --blue:#3b7be0; --blue-2:#6ea3f0; --blue-soft:#14263f; --blue-line:#22406a;
+    --green:#3fae74; --green-soft:#102a1e; --amber:#d99a2b; --amber-soft:#2a2113;
+    --red:#e2706a; color-scheme:dark;
+  }
+  html[data-theme="dark"] .topbar,
+  html[data-theme="dark"] .pagenav,
+  html[data-theme="dark"] .cbar,
+  html[data-theme="dark"] .shipbar,
+  html[data-theme="dark"] .mtoolbar{background:var(--card); border-color:var(--line)}
+  html[data-theme="dark"] .pn{background:var(--card); color:#c8d0dc; border-color:var(--line)}
+  html[data-theme="dark"] .pn.on{background:var(--blue); color:#fff}
+  html[data-theme="dark"] .regbtn,
+  html[data-theme="dark"] .fchip,
+  html[data-theme="dark"] .iconbtn,
+  html[data-theme="dark"] .daybtn,
+  html[data-theme="dark"] .linkbtn{background:var(--card); color:#c8d0dc; border-color:var(--line)}
+  html[data-theme="dark"] .search,
+  html[data-theme="dark"] .qin,
+  html[data-theme="dark"] .topdate input,
+  html[data-theme="dark"] .modal-bd .regsearch{background:var(--card-2); color:var(--ink); border-color:var(--line)}
+  html[data-theme="dark"] table.matrix th,
+  html[data-theme="dark"] table.matrix td{border-color:var(--line)}
+  html[data-theme="dark"] table.matrix thead th{background:var(--card-2); color:var(--muted)}
+  html[data-theme="dark"] table.matrix tbody td{background:var(--card)}
+  html[data-theme="dark"] table.matrix tbody tr:nth-child(even) td{background:#131922}
+  html[data-theme="dark"] table.matrix tfoot th,
+  html[data-theme="dark"] table.matrix tfoot td{background:var(--card-2); color:var(--ink)}
+  html[data-theme="dark"] .cell.on input{background:var(--blue-soft); color:var(--blue-2)}
+  html[data-theme="dark"] .cell.locked{background:#171f2a}
+  html[data-theme="dark"] .cell.locked input{background:transparent; color:#7f8b9c}
+  html[data-theme="dark"] .modal-card{background:var(--card); color:var(--ink)}
+  html[data-theme="dark"] .modal-hd, html[data-theme="dark"] .modal-ft{background:var(--card-2); border-color:var(--line)}
+  html[data-theme="dark"] .modal-x{background:var(--card-2); border-color:var(--line); color:var(--muted)}
+  html[data-theme="dark"] .toast{background:#e7eaf0; color:#0d1117}
+  html[data-theme="dark"] .tkrow{border-color:var(--line)}
+  html[data-theme="dark"] .tkrow input{background:var(--card-2); color:var(--ink); border-color:var(--line)}
+  html[data-theme="dark"] .rpill{background:var(--card); border-color:var(--line); color:var(--ink)}
+  html[data-theme="dark"] .rpill.done{background:var(--green-soft); border-color:#1d4432; color:var(--green)}
+  html[data-theme="dark"] .rpill.load{background:var(--blue-soft); border-color:var(--blue-line); color:var(--blue-2)}
+  html[data-theme="dark"] .rpill.ship{background:var(--chip-grey); color:#aab4c4}
+  html[data-theme="dark"] .rpill.na{background:#2a1716; border-color:#4a2422; color:var(--red)}
+  html[data-theme="dark"] .rpill button.gh{background:var(--card-2); color:var(--muted); border-color:var(--line)}
+  html[data-theme="dark"] .mfoot{color:var(--muted)}
+
+  /* ---------- language / theme toggles ---------- */
+  .tgl{display:inline-flex; align-items:center; gap:5px; border:1px solid var(--line); background:var(--card); color:#3b4a63; border-radius:10px; padding:7px 10px; font-size:12.5px; font-weight:700; flex:none; cursor:pointer; white-space:nowrap}
+  .tgl:hover{background:var(--hover)}
+  .tgl svg{width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:2.1; stroke-linecap:round; stroke-linejoin:round}
+  html[data-theme="dark"] .tgl{background:var(--card); color:#c8d0dc; border-color:var(--line)}
+  html[data-theme="dark"] .tgl:hover{background:var(--hover)}
+  .rpill{padding:5px 11px}
+  .rpill .hchip, th .hchip{display:inline-block}
 </style>
 </head>
 <body>
@@ -337,20 +399,20 @@
 <section id="pickView">
   <div class="pickwrap">
     <div class="pickhd">
-      <h2>١. اختار المناطق اللي هتوزّع لها النهاردة</h2>
-      <p>دوس على كل منطقة محتاجها (تقدر تختار ١٥ أو أكتر). بعدها هيظهر جدول: الأصناف في الصفوف والمناطق في الأعمدة، وتكتب الكمية بالفرط في الخانة اللي تحت المنطقة.</p>
+      <h2>١. اختر المناطق التي ستوزّع لها اليوم</h2>
+      <p>اضغط على كل منطقة تحتاجها (يمكنك اختيار 15 أو أكثر). بعد ذلك يظهر جدول: الأصناف في الصفوف والمناطق في الأعمدة، وتكتب الكمية بالفرط في الخانة تحت المنطقة.</p>
       <input id="regionSearch" class="search" placeholder="ابحث عن منطقة…" autocomplete="off">
       <div class="picktools">
         <button class="linkbtn" id="clearPick">مسح الاختيار</button>
-        <span id="pickCount">مفيش مناطق مختارة</span>
+        <span id="pickCount">لا توجد مناطق مختارة</span>
       </div>
     </div>
     <div class="reggrid" id="regionGrid"></div>
   </div>
   <div class="startbar">
     <div class="info">
-      <div class="t" id="pickInfo">0 منطقة مختارة</div>
-      <div class="s">الكميات بتتحفظ تلقائي على الجهاز</div>
+      <div class="t" id="pickInfo">لا توجد مناطق مختارة</div>
+      <div class="s">تُحفظ الكميات تلقائيًا على هذا الجهاز</div>
     </div>
     <button class="go" id="startBtn" disabled>ابدأ الإدخال</button>
   </div>
@@ -366,7 +428,7 @@
     <div class="mstat" id="mStat"></div>
   </div>
   <div class="shipbar">
-    <div class="sbnote">بلوك الشحن في الورقة بيتطبع بخانات فاضية تتكتب بالإيد (التاريخ · الوقت · مسؤول الشحن · السائق · رقم السيارة · رقم البوابة).</div>
+    <div class="sbnote">يُطبع بلوك الشحن في الورقة بخانات فارغة تُكتب يدويًا (التاريخ · الوقت · مسؤول الشحن · السائق · رقم السيارة · رقم البوابة).</div>
     <div class="sbactions">
       <button class="btn" id="pdfBtn" disabled>تصدير PDF</button>
       <button class="btn ghost" id="xlsBtn" disabled>تصدير إكسل</button>
@@ -376,7 +438,7 @@
   <div class="mwrap" id="mwrap">
     <table class="matrix" id="matrix"></table>
   </div>
-  <div class="mfoot">الكميات بالفرط بس · Enter ينزل للسطر اللي بعده · الأسهم تتنقل بين الخانات · Tab للخانة اللي جنبها · الخانة الفاضية = مفيش طلب</div>
+  <div class="mfoot">الكميات بالفرط فقط · Enter ينتقل إلى السطر التالي · الأسهم للتنقل بين الخانات · Tab للخانة المجاورة · الخانة الفارغة = لا يوجد طلب</div>
 </section>
 
 <div class="toast hidden" id="toast"></div>
@@ -390,22 +452,22 @@
     </div>
     <div class="modal-bd">
       <div style="font-size:12px; color:var(--muted); margin-bottom:10px; line-height:1.6">
-        الطلبية دي اتأكدت، فمفيش تعديل مباشر. اكتب المطلوب وابعته للأدمن — الموافقة هي اللي بتنفّذ التعديل.
+        تم تأكيد هذه الطلبية، فلا يوجد تعديل مباشر. اكتب المطلوب وأرسله إلى المدير — الموافقة هي التي تنفّذ التعديل.
       </div>
       <label style="font-size:12px; color:var(--muted); display:block; margin-bottom:5px">نوع التعديل</label>
       <select id="tkKind" class="regsearch" style="margin-bottom:10px">
         <option value="qty">زيادة / تقليل كمية</option>
         <option value="cancel">إلغاء صنف</option>
-        <option value="code">كود غلط</option>
-        <option value="other">حاجة تانية</option>
+        <option value="code">كود خاطئ</option>
+        <option value="other">أخرى</option>
       </select>
       <label style="font-size:12px; color:var(--muted); display:block; margin-bottom:5px">اكتب المطلوب</label>
-      <textarea id="tkNote" rows="2" class="regsearch" style="margin-bottom:12px" placeholder="مثال: العميل عايز يزوّد 500 فرط من FG10016 ويلغي FG30008"></textarea>
-      <div style="font-size:12px; color:var(--muted); margin-bottom:6px">الكميات المطلوبة بعد التعديل (سيب اللي مش هيتغير)</div>
+      <textarea id="tkNote" rows="2" class="regsearch" style="margin-bottom:12px" placeholder="مثال: العميل يريد زيادة 500 فرط من FG10016 وإلغاء FG30008"></textarea>
+      <div style="font-size:12px; color:var(--muted); margin-bottom:6px">الكميات المطلوبة بعد التعديل (اترك ما لن يتغير)</div>
       <div id="tkRows" style="max-height:260px; overflow:auto"></div>
     </div>
     <div class="modal-ft">
-      <button class="btn" id="tkSend">ارفع التيكت للأدمن</button>
+      <button class="btn" id="tkSend">أرسل الطلب إلى المدير</button>
       <button class="btn ghost" data-close="ticketModal">إلغاء</button>
     </div>
   </div>
@@ -418,15 +480,15 @@
       <button class="close" data-close="invModal">×</button>
     </div>
     <div class="modal-bd">
-      <label style="font-size:12px; color:var(--muted); display:block; margin-bottom:5px">لينك الفاتورة من OneDrive الشركة</label>
+      <label style="font-size:12px; color:var(--muted); display:block; margin-bottom:5px">رابط الفاتورة من OneDrive الشركة</label>
       <input id="invInput" class="regsearch" placeholder="https://…" dir="ltr" autocomplete="off">
       <div style="font-size:11.5px; color:var(--muted); margin-top:8px; line-height:1.6">
-        بيتحفظ مع اليوم والمنطقة، ويفضل موجود لما ترجع تفتح اليوم. مفيش رفع ملف — اللينك بس.
+        يُحفظ مع اليوم والمنطقة، ويبقى موجودًا عند إعادة فتح اليوم. لا يوجد رفع ملف — الرابط فقط.
       </div>
     </div>
     <div class="modal-ft">
       <button class="btn" id="invSave">حفظ</button>
-      <button class="btn ghost" id="invOpen">فتح في تاب جديد</button>
+      <button class="btn ghost" id="invOpen">فتح في تبويب جديد</button>
       <button class="btn ghost" id="invClear">مسح</button>
     </div>
   </div>
@@ -444,6 +506,8 @@
 
 <div id="printRoot"></div>
 
+<script src="uac-en.js"></script>
+<script src="i18n.js"></script>
 <script src="store.js"></script>
 <script src="shell.js"></script>
 <script src="data.js"></script>

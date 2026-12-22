@@ -25,17 +25,17 @@
   }
   function timeNow() {
     var d = new Date(), p = function (n) { return String(n).padStart(2, '0'); };
-    var h = d.getHours(), ap = h >= 12 ? 'م' : 'ص';
+    var h = d.getHours(), ap = h >= 12 ? (window.I18n && I18n.isEn() ? 'PM' : 'م') : (window.I18n && I18n.isEn() ? 'AM' : 'ص');
     h = h % 12; if (h === 0) h = 12;
     return p(h) + ':' + p(d.getMinutes()) + ' ' + ap;
   }
   function dayName(dstr) {
     var d = new Date(dstr + 'T00:00:00');
-    return d.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    return d.toLocaleDateString(window.I18n && I18n.isEn() ? 'en-GB' : 'ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   }
   function nameOf(code) {
     var it = BY[code];
-    return it && it.name ? it.name : 'صنف مش في قائمة الأصناف';
+    return it && it.name ? it.name : 'صنف غير موجود في قائمة الأصناف';
   }
 
   function build() {
@@ -74,13 +74,13 @@
       '<div class="co"><b>' + esc((D.meta && D.meta.company) || 'الشركة العربية المتحدة للصناعات الغذائية') + '</b>' +
       '<span>تقرير آخر اليوم — تحميل طلبيات المناطق</span></div>' +
       '<div class="dt"><b>' + esc(dayName(date)) + '</b>' +
-      'اتطبع: ' + timeNow() + '</div></div>';
+      'طُبع: ' + timeNow() + '</div></div>';
 
     html += '<div class="rgrid">' +
       '<div class="rbox"><div class="n">' + asked.length + '</div><div class="l">مناطق مطلوبة</div></div>' +
-      '<div class="rbox ok"><div class="n">' + full.length + '</div><div class="l">اتحملت كاملة</div></div>' +
+      '<div class="rbox ok"><div class="n">' + full.length + '</div><div class="l">حُمّلت كاملة</div></div>' +
       '<div class="rbox short"><div class="n">' + short.length + '</div><div class="l">ناقصة</div></div>' +
-      '<div class="rbox na"><div class="n">' + na.length + '</div><div class="l">ما جاتش</div></div>' +
+      '<div class="rbox na"><div class="n">' + na.length + '</div><div class="l">لم تصل</div></div>' +
       '<div class="rbox pct"><div class="n">' + pct + '%</div><div class="l">نسبة التنفيذ</div></div>' +
       '</div>';
 
@@ -97,9 +97,9 @@
       if (st === 'shipped') totGot += got;
       var note = '';
       if (st === 'shipped') note = U.shortOf(date, r).length ? ('ناقص ' + U.shortOf(date, r).length + ' صنف') : 'كاملة';
-      else if (st === 'notarrived') note = 'العربية ما جاتش';
-      else if (st === 'draft') note = 'لسه مسودة';
-      else note = 'لسه ما اتحملتش';
+      else if (st === 'notarrived') note = 'الشاحنة لم تصل';
+      else if (st === 'draft') note = 'مسودة';
+      else note = 'لم تُحمّل بعد';
       return '<tr><td>' + esc(r) + '</td><td>' + U.itemsOf(date, r).length + '</td>' +
         '<td class="num">' + fmt(want) + '</td>' +
         '<td class="num">' + (st === 'shipped' ? fmt(got) : '—') + '</td>' +
@@ -107,7 +107,7 @@
     }).join('');
 
     html += '<h3 class="sec">حالة المناطق</h3>' +
-      '<table class="r"><thead><tr><th>المنطقة</th><th>أصناف</th><th>مطلوب (فرط)</th><th>اتحمل (فرط)</th><th>الحالة</th><th>ملاحظة</th></tr></thead>' +
+      '<table class="r"><thead><tr><th>المنطقة</th><th>أصناف</th><th>مطلوب (فرط)</th><th>تم التحميل (فرط)</th><th>الحالة</th><th>ملاحظة</th></tr></thead>' +
       '<tbody>' + rows + '<tr class="tot"><td>الإجمالي</td><td></td><td class="num">' + fmt(totWant) + '</td><td class="num">' + fmt(totGot) + '</td><td></td><td></td></tr></tbody></table>';
 
     /* النواقص */
@@ -119,35 +119,35 @@
             '<td class="num">' + fmt(x.want - x.got) + '</td></tr>';
         }).join('');
       }).join('');
-      html += '<h3 class="sec">النواقص (الكميات اللي اتحملت أقل من المطلوب)</h3>' +
-        '<table class="r"><thead><tr><th>المنطقة</th><th>الكود</th><th>الصنف</th><th>مطلوب</th><th>اتحمل</th><th>الناقص</th></tr></thead><tbody>' + sh + '</tbody></table>';
+      html += '<h3 class="sec">النواقص (الكميات التي حُمّلت أقل من المطلوب)</h3>' +
+        '<table class="r"><thead><tr><th>المنطقة</th><th>الكود</th><th>الصنف</th><th>مطلوب</th><th>تم التحميل</th><th>الناقص</th></tr></thead><tbody>' + sh + '</tbody></table>';
     }
 
-    /* أصناف ناقصة في أكتر من منطقة */
-    html += '<h3 class="sec">أصناف ناقصة في أكتر من منطقة</h3>';
+    /* أصناف ناقصة في أكثر من منطقة */
+    html += '<h3 class="sec">أصناف ناقصة في أكثر من منطقة</h3>';
     if (multi.length) {
-      html += '<table class="r"><thead><tr><th>الكود</th><th>الصنف</th><th>عدد المناطق الناقصة فيها</th><th>إجمالي الناقص (فرط)</th></tr></thead><tbody>' +
+      html += '<table class="r"><thead><tr><th>الكود</th><th>الصنف</th><th>عدد المناطق الناقصة فيها</th><th>الإجمالي الناقص (فرط)</th></tr></thead><tbody>' +
         multi.map(function (c) {
           return '<tr><td>' + esc(c) + '</td><td>' + esc(nameOf(c)) + '</td>' +
             '<td class="num">' + codeRegions[c] + '</td><td class="num">' + fmt(codeShort[c]) + '</td></tr>';
         }).join('') + '</tbody></table>';
     } else {
-      html += '<div class="muted">مفيش صنف ناقص في أكتر من منطقة.</div>';
+      html += '<div class="muted">لا يوجد صنف ناقص في أكثر من منطقة.</div>';
     }
 
     if (na.length) {
-      html += '<h3 class="sec">مناطق ما جاتش</h3><div>' + na.map(function (r) {
+      html += '<h3 class="sec">مناطق لم تصل</h3><div>' + na.map(function (r) {
         return '<span class="chip red" style="margin:2px 4px 2px 0">' + esc(r) + '</span>';
       }).join('') + '</div>';
     }
     if (pending.length) {
-      html += '<h3 class="sec">مناطق لسه ما اتحملتش</h3><div>' + pending.map(function (r) {
+      html += '<h3 class="sec">مناطق لم تُحمّل بعد</h3><div>' + pending.map(function (r) {
         var st = ST[U.status(date, r)] || ST.draft;
         return '<span class="chip ' + st.color + '" style="margin:2px 4px 2px 0">' + esc(r) + ' — ' + st.label + '</span>';
       }).join('') + '</div>';
     }
     if (draft.length) {
-      html += '<h3 class="sec">مناطق لسه مسودة (ما اتأكدتش)</h3><div>' + draft.map(function (r) {
+      html += '<h3 class="sec">مناطق مسودة (لم تُؤكَّد)</h3><div>' + draft.map(function (r) {
         return '<span class="chip grey" style="margin:2px 4px 2px 0">' + esc(r) + '</span>';
       }).join('') + '</div>';
     }

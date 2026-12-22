@@ -30,13 +30,13 @@
   function timeOf(iso) {
     if (!iso) return '';
     var d = new Date(iso), p = function (n) { return String(n).padStart(2, '0'); };
-    var h = d.getHours(), ap = h >= 12 ? 'م' : 'ص';
+    var h = d.getHours(), ap = h >= 12 ? (window.I18n && I18n.isEn() ? 'PM' : 'م') : (window.I18n && I18n.isEn() ? 'AM' : 'ص');
     h = h % 12; if (h === 0) h = 12;
     return p(h) + ':' + p(d.getMinutes()) + ' ' + ap;
   }
   function dayName(dstr) {
     var d = new Date(dstr + 'T00:00:00');
-    return d.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' });
+    return d.toLocaleDateString(window.I18n && I18n.isEn() ? 'en-GB' : 'ar-EG', { weekday: 'long', day: 'numeric', month: 'long' });
   }
 
   function regionsOf() {
@@ -55,10 +55,10 @@
     var rs = regionsOf(), c = { draft: 0, confirmed: 0, loading: 0, shipped: 0, notarrived: 0 };
     rs.forEach(function (r) { c[U.status(date, r)] = (c[U.status(date, r)] || 0) + 1; });
     $('kpis').innerHTML =
-      '<div class="kpi wait"><div class="n">' + c.confirmed + '</div><div class="l">مستنية التحميل</div></div>' +
-      '<div class="kpi load"><div class="n">' + c.loading + '</div><div class="l">بتتحمل الآن</div></div>' +
-      '<div class="kpi ship"><div class="n">' + c.shipped + '</div><div class="l">شحنت</div></div>' +
-      '<div class="kpi na"><div class="n">' + c.notarrived + '</div><div class="l">ما جاتش</div></div>';
+      '<div class="kpi wait"><div class="n">' + c.confirmed + '</div><div class="l">بانتظار التحميل</div></div>' +
+      '<div class="kpi load"><div class="n">' + c.loading + '</div><div class="l">قيد التحميل الآن</div></div>' +
+      '<div class="kpi ship"><div class="n">' + c.shipped + '</div><div class="l">تم الشحن</div></div>' +
+      '<div class="kpi na"><div class="n">' + c.notarrived + '</div><div class="l">لم تصل</div></div>';
     $('subline').textContent = dayName(date) + ' · ' + rs.length + ' منطقة في اليوم';
   }
 
@@ -66,9 +66,9 @@
     var rs = regionsOf(), c = { all: rs.length };
     rs.forEach(function (r) { var s = U.status(date, r); c[s] = (c[s] || 0) + 1; });
     var tabs = [
-      { k: 'all', l: 'الكل' }, { k: 'confirmed', l: 'مستنية' },
-      { k: 'loading', l: 'بتتحمل الآن' }, { k: 'shipped', l: 'شحنت' },
-      { k: 'notarrived', l: 'ما جاتش' }, { k: 'draft', l: 'في انتظار التأكيد' }
+      { k: 'all', l: 'الكل' }, { k: 'confirmed', l: 'بانتظار التحميل' },
+      { k: 'loading', l: 'قيد التحميل الآن' }, { k: 'shipped', l: 'تم الشحن' },
+      { k: 'notarrived', l: 'لم تصل' }, { k: 'draft', l: 'بانتظار التأكيد' }
     ];
     $('tabs').innerHTML = tabs.map(function (t) {
       return '<button class="tab' + (filter === t.k ? ' on' : '') + '" data-f="' + t.k + '">' +
@@ -89,14 +89,14 @@
       '<div class="tot">' + items.length + ' صنف · ' + fmt(tot) + ' فرط</div></div>' +
       '<div class="sp"></div>' +
       '<span class="chip ' + stc.color + '">' + stc.label + '</span>' +
-      (st === 'confirmed' && m.confirmedAt ? '<span class="tot">اتأكدت ' + timeOf(m.confirmedAt) + '</span>' : '') +
+      (st === 'confirmed' && m.confirmedAt ? '<span class="tot">تم التأكيد ' + timeOf(m.confirmedAt) + '</span>' : '') +
       (st === 'loading' && m.loadingAt ? '<span class="tot">بدأ التحميل ' + timeOf(m.loadingAt) + '</span>' : '') +
-      (st === 'shipped' && m.shippedAt ? '<span class="tot">اتشحنت ' + timeOf(m.shippedAt) + '</span>' : '') +
+      (st === 'shipped' && m.shippedAt ? '<span class="tot">تم الشحن ' + timeOf(m.shippedAt) + '</span>' : '') +
       '</div>';
 
     if (st === 'draft') {
       return '<div class="ocard" data-region="' + esc(r) + '">' + hd +
-        '<div class="waitbox">⏳ في انتظار التأكيد من مسؤول الطلبيات — مش هيظهر فيها كميات قبل كده.</div></div>';
+        '<div class="waitbox">بانتظار التأكيد من مسؤول الطلبيات — مش هيظهر فيها كميات قبل كده.</div></div>';
     }
 
     var rows = '<div class="oline head"><div class="cd">الكود</div><div>الصنف</div><div class="qy">فرط</div><div class="sk">بالسكيب</div></div>' +
@@ -111,20 +111,20 @@
 
     var act = '';
     if (st === 'confirmed') {
-      act = '<button class="btn sm" data-load="' + esc(r) + '">السيارة بتتحمل الآن</button>' +
+      act = '<button class="btn sm" data-load="' + esc(r) + '">الشاحنة قيد التحميل الآن</button>' +
         '<button class="btn sm green" data-ship="' + esc(r) + '">تم الشحن</button>' +
-        '<button class="btn sm red" data-na="' + esc(r) + '">ما جاتش</button>';
+        '<button class="btn sm red" data-na="' + esc(r) + '">لم تصل</button>';
     } else if (st === 'loading') {
       act = '<button class="btn sm green" data-ship="' + esc(r) + '">تم الشحن</button>' +
-        '<button class="btn sm red" data-na="' + esc(r) + '">ما جاتش</button>' +
-        '<button class="btn sm ghost" data-back="' + esc(r) + '">رجّع مستنية</button>';
+        '<button class="btn sm red" data-na="' + esc(r) + '">لم تصل</button>' +
+        '<button class="btn sm ghost" data-back="' + esc(r) + '">إرجاع إلى الانتظار</button>';
     } else if (st === 'shipped') {
       act = (inv
-        ? '<a class="invlink" href="' + esc(inv) + '" target="_blank" rel="noopener">🔗 فاتورة SAP</a>'
-        : '<button class="btn sm ghost" data-inv="' + esc(r) + '">حط لينك فاتورة SAP</button>') +
-        '<button class="btn sm ghost" data-back="' + esc(r) + '">رجّع مستنية</button>';
+        ? '<a class="invlink" href="' + esc(inv) + '" target="_blank" rel="noopener">فاتورة SAP</a>'
+        : '<button class="btn sm ghost" data-inv="' + esc(r) + '">أضف رابط فاتورة SAP</button>') +
+        '<button class="btn sm ghost" data-back="' + esc(r) + '">إرجاع إلى الانتظار</button>';
     } else if (st === 'notarrived') {
-      act = '<button class="btn sm ghost" data-back="' + esc(r) + '">رجّع مستنية</button>';
+      act = '<button class="btn sm ghost" data-back="' + esc(r) + '">إرجاع إلى الانتظار</button>';
     }
 
     return '<div class="ocard" data-region="' + esc(r) + '">' + hd +
@@ -136,11 +136,11 @@
     var rs = regionsOf();
     var shown = rs.filter(function (r) { return filter === 'all' || U.status(date, r) === filter; });
     if (!rs.length) {
-      $('list').innerHTML = '<div class="empty">مفيش مناطق في اليوم ده. مسؤول الطلبيات بيختار المناطق من «جدول الطلبيات».</div>';
+      $('list').innerHTML = '<div class="empty">لا توجد مناطق في هذا اليوم. يختار مسؤول الطلبيات المناطق من «جدول الطلبيات».</div>';
       return;
     }
     if (!shown.length) {
-      $('list').innerHTML = '<div class="empty">مفيش طلبيات في الحالة دي.</div>';
+      $('list').innerHTML = '<div class="empty">لا توجد طلبيات في هذه الحالة.</div>';
       return;
     }
     /* المؤكدة واللي بتتحمل الأول */
@@ -189,7 +189,7 @@
     var short = U.shortOf(date, shipRegion).length;
     closeShipModal();
     renderAll();
-    toast(short ? ('اتشحنت ' + shipRegion + ' — ناقص ' + short + ' صنف') : ('اتشحنت ' + shipRegion + ' كاملة ✓'));
+    toast(short ? ('تم الشحن ' + shipRegion + ' — ناقص ' + short + ' صنف') : ('تم الشحن ' + shipRegion + ' كاملة ✓'));
   });
   $('smCancel').addEventListener('click', closeShipModal);
   $('smClose').addEventListener('click', closeShipModal);
@@ -201,35 +201,35 @@
       var r1 = b.getAttribute('data-load');
       U.setStatus(date, r1, 'loading');
       renderAll();
-      toast('السيارة بتتحمل الآن: ' + r1);
+      toast('الشاحنة قيد التحميل الآن: ' + r1);
       return;
     }
     if ((b = e.target.closest('[data-ship]'))) { openShipModal(b.getAttribute('data-ship')); return; }
     if ((b = e.target.closest('[data-na]'))) {
       var r3 = b.getAttribute('data-na');
-      if (!confirm('تعلّم «' + r3 + '» إنها ما جاتش؟')) return;
+      if (!confirm('تعلّم «' + r3 + '» إنها لم تصل؟')) return;
       U.setStatus(date, r3, 'notarrived');
       renderAll();
-      toast('اتعلمت إن ' + r3 + ' ما جاتش');
+      toast('تم تعليم ' + r3 + ' كـ«لم تصل»');
       return;
     }
     if ((b = e.target.closest('[data-back]'))) {
       var r4 = b.getAttribute('data-back');
-      if (!confirm('ترجّع «' + r4 + '» لحالة «مستنية»؟')) return;
+      if (!confirm('ترجّع «' + r4 + '» لحالة «بانتظار التحميل»؟')) return;
       U.setStatus(date, r4, 'confirmed');
       renderAll();
-      toast('رجعت مستنية: ' + r4);
+      toast('أُرجعت إلى الانتظار: ' + r4);
       return;
     }
     if ((b = e.target.closest('[data-inv]'))) {
       var r5 = b.getAttribute('data-inv');
-      var url = prompt('لينك فاتورة SAP لمنطقة ' + r5 + ':');
+      var url = prompt('رابط فاتورة SAP لمنطقة ' + r5 + ':');
       if (url == null) return;
       url = String(url).trim();
       if (url && !/^https?:\/\//i.test(url)) url = 'https://' + url;
       U.setInv(date, r5, url);
       renderAll();
-      toast(url ? ('اتحفظ لينك فاتورة ' + r5) : ('اتمسح لينك فاتورة ' + r5));
+      toast(url ? ('تم حفظ رابط فاتورة ' + r5) : ('تم مسح رابط فاتورة ' + r5));
       return;
     }
   });

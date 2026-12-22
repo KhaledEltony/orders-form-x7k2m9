@@ -8,17 +8,17 @@
   var ROLES = [
     {
       id: 'entry', name: 'إدخال الطلبيات',
-      desc: 'يجهّز طلبيات المناطق ويعدّلها براحته، وبعد التأكيد مفيش تعديل مباشر.',
+      desc: 'يجهّز طلبيات المناطق ويعدّلها بحرية، وبعد التأكيد لا يوجد تعديل مباشر.',
       icon: '<path d="M4 5h16M4 12h10M4 19h7"/>'
     },
     {
       id: 'ship', name: 'تأكيد الشحن',
-      desc: 'يشوف الطلبيات المؤكدة بس، يعلّم السيارة اللي بتتحمل، ويأكد الشحن.',
+      desc: 'يرى الطلبيات المؤكدة فقط، ويحدّد الشاحنة قيد التحميل، ويؤكد الشحن.',
       icon: '<path d="M3 7h11v8H3zM14 10h4l3 3v2h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/>'
     },
     {
-      id: 'admin', name: 'أدمن',
-      desc: 'يشوف كل حاجة: حالة الطلبيات، تيكتس التعديل، وتقرير آخر اليوم.',
+      id: 'admin', name: 'مدير النظام',
+      desc: 'يرى كل شيء: حالة الطلبيات وطلبات التعديل وتقرير آخر اليوم.',
       icon: '<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/>'
     }
   ];
@@ -52,9 +52,11 @@
       html += '<div class="rolechip">الدور: <b>' + roleName(role) + '</b>' +
         '<button type="button" id="switchRole">تبديل</button></div>';
     }
+    if (window.I18n) html += I18n.toggleHtml();
     el.innerHTML = html;
     var sw = document.getElementById('switchRole');
     if (sw) sw.addEventListener('click', function () { showChooser(); });
+    if (window.I18n) I18n.wireToggles();
   }
 
   function showChooser() {
@@ -64,14 +66,17 @@
     div.className = 'chooser';
     div.id = 'roleChooser';
     div.innerHTML = '<div class="chooser-in">' +
-      '<h2>اختار دورك</h2>' +
-      '<p class="sub">كل دور بيشوف الشغل اللي يخصه بس. الاختيار بيتحفظ على الجهاز ده، وتقدر تبدّله في أي وقت من فوق.</p>' +
+      '<h2>اختر دورك</h2>' +
+      '<p class="sub">كل دور يرى العمل الخاص به فقط. يُحفظ الاختيار على هذا الجهاز، ويمكنك تغييره في أي وقت من الأعلى.</p>' +
       '<div class="rolegrid">' + ROLES.map(function (r) {
         return '<button type="button" class="rolecard" data-role="' + r.id + '">' +
           '<div class="ic"><svg viewBox="0 0 24 24">' + r.icon + '</svg></div>' +
           '<b>' + r.name + '</b><span>' + r.desc + '</span></button>';
-      }).join('') + '</div></div>';
+      }).join('') + '</div>' +
+      (window.I18n ? '<div style="display:flex; gap:8px; justify-content:center; margin-top:16px">' + I18n.toggleHtml() + '</div>' : '') +
+      '</div>';
     document.body.appendChild(div);
+    if (window.I18n) I18n.wireToggles();
     div.addEventListener('click', function (e) {
       var b = e.target.closest('[data-role]');
       if (!b) return;
@@ -103,8 +108,8 @@
         else { document.body.appendChild(w); }
       }
       if (w) {
-        w.innerHTML = '<div class="empty" style="margin-top:20px">الصفحة دي مش ضمن دور «' + roleName(role) +
-          '».<br><br><button class="btn" id="goHome">روح لصفحتك</button></div>';
+        w.innerHTML = '<div class="empty" style="margin-top:20px">هذه الصفحة ليست ضمن دور «' + roleName(role) +
+          '».<br><br><button class="btn" id="goHome">اذهب إلى صفحتك</button></div>';
         var g = document.getElementById('goHome');
         if (g) g.addEventListener('click', function () {
           var first = PAGES.filter(function (p) { return p.roles.indexOf(role) !== -1; })[0];
