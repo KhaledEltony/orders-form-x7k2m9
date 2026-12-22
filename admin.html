@@ -66,9 +66,9 @@ var _l=localStorage.getItem('uac_lang_v1')||'ar';document.documentElement.lang=_
 <div class="wrap">
   <div class="kpis" id="kpis"></div>
   <div class="sum" id="sum"></div>
-  <div style="display:flex; gap:8px; margin-bottom:12px; align-items:center">
-    <a class="btn" href="report.html" id="reportBtn">تقرير آخر اليوم (PDF)</a>
-    <span class="muted">ملخص التحميل والنواقص — ورقة واحدة للطباعة أو الحفظ بصيغة PDF.</span>
+  <div style="display:flex; gap:10px; margin-bottom:12px; align-items:center; flex-wrap:wrap">
+    <a class="btn" href="report.html" id="reportBtn" style="flex:none;white-space:nowrap">تقرير آخر اليوم (PDF)</a>
+    <span class="muted" style="flex:1;min-width:200px">ملخص التحميل والنواقص — ورقة واحدة للطباعة أو الحفظ بصيغة PDF.</span>
   </div>
   <div class="card" id="auCard" style="margin-bottom:12px">
     <h2 style="display:flex;align-items:center;gap:8px">سجل التعديلات <span class="muted" id="auCount"></span>
