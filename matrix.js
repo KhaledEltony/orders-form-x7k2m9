@@ -29,22 +29,60 @@
   var STORE = 'uac_grid_v1';
 
   var state = load();
+  bindDay();
   var regionFilter = '', itemFilter = '', showAll = false;
 
   /* ---------------- state ---------------- */
   function load() {
+    var def = { date: (D.meta && D.meta.date) || today(), days: {}, regions: [], qty: {} };
     try {
       var raw = localStorage.getItem(STORE);
       if (raw) {
         var s = JSON.parse(raw);
-        if (s && typeof s === 'object' && Array.isArray(s.regions)) {
-          if (!s.qty) s.qty = {};
-          if (!s.date) s.date = (D.meta && D.meta.date) || today();
-          return s;
+        if (s && typeof s === 'object') {
+          if (s.days && typeof s.days === 'object') {
+            if (!s.date) s.date = (D.meta && D.meta.date) || today();
+            return s;
+          }
+          if (Array.isArray(s.regions)) {
+            var d = s.date || def.date;
+            def.date = d;
+            def.days[d] = { regions: s.regions, qty: s.qty || {} };
+            return def;
+          }
         }
       }
     } catch (e) { }
-    return { date: (D.meta && D.meta.date) || today(), regions: [], qty: {} };
+    return def;
+  }
+  function ensureDay(dstr) {
+    if (!state.days[dstr]) state.days[dstr] = { regions: [], qty: {} };
+    var d = state.days[dstr];
+    if (!Array.isArray(d.regions)) d.regions = [];
+    if (!d.qty) d.qty = {};
+    return d;
+  }
+  function bindDay() {
+    var d = ensureDay(state.date);
+    state.regions = d.regions;
+    state.qty = d.qty;
+  }
+  function dayFilled(dstr) {
+    var day = state.days[dstr];
+    if (!day || !day.qty) return 0;
+    var n = 0;
+    Object.keys(day.qty).forEach(function (r) {
+      Object.keys(day.qty[r] || {}).forEach(function (c) { if (Number(day.qty[r][c]) > 0) n++; });
+    });
+    return n;
+  }
+  function dayTotal(dstr) {
+    var day = state.days[dstr], t = 0;
+    if (!day || !day.qty) return 0;
+    Object.keys(day.qty).forEach(function (r) {
+      Object.keys(day.qty[r] || {}).forEach(function (c) { t += Number(day.qty[r][c]) || 0; });
+    });
+    return t;
   }
   function save() {
     try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { }
@@ -512,6 +550,40 @@
     });
   }
 
+  /* ---------------- archive (days) ---------------- */
+  function openDays() {
+    var keys = Object.keys(state.days).filter(function (d) { return dayFilled(d) > 0; });
+    keys.sort(function (a, b) { return a < b ? 1 : (a > b ? -1 : 0); });
+    var box = $('daysList');
+    if (!keys.length) {
+      box.innerHTML = '<div class="modal-empty">مفيش أيام محفوظة لسه.<br>أي كميات بتكتبها بتتحفظ بتاريخ الطلبية اللي فوق.</div>';
+    } else {
+      box.innerHTML = keys.map(function (d) {
+        var day = state.days[d];
+        var regions = (day.regions || []).length;
+        var isCur = d === state.date;
+        return '<div class="dayrow' + (isCur ? ' on' : '') + '">' +
+          '<div class="d">' + ddmm(d) + '</div>' +
+          '<div class="m"><b>' + regions + '</b> منطقة · <b>' + dayFilled(d) + '</b> صنف متعبّى · <b>' + fmt(dayTotal(d)) + '</b> فرط</div>' +
+          (isCur ? '<span class="cur">اليوم الحالي</span>' : '<button class="open" data-open="' + esc(d) + '">فتح</button>') +
+          '</div>';
+      }).join('');
+    }
+    $('daysModal').classList.remove('hidden');
+    box.querySelectorAll('[data-open]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var d = b.getAttribute('data-open');
+        state.date = d; bindDay(); save();
+        $('orderDate').value = d;
+        $('daysModal').classList.add('hidden');
+        renderPick();
+        if (!state.regions.length) showPick();
+        else if (!$('matrixView').classList.contains('hidden')) renderMatrix();
+        toast('فتحت يوم ' + ddmm(d));
+      });
+    });
+  }
+
   /* ---------------- boot ---------------- */
   function boot() {
     $('fileDate').textContent = 'بيانات ملف ' + ddmm(D.meta.date) + ' — نسخة تجريبية';
@@ -521,7 +593,27 @@
       bs.classList.remove('hidden');
     }
     $('orderDate').value = state.date;
-    $('orderDate').addEventListener('change', function (e) { state.date = e.target.value || today(); save(); });
+    $('orderDate').addEventListener('change', function (e) {
+      var v = e.target.value || today();
+      if (v === state.date) return;
+      state.date = v; bindDay(); save();
+      $('orderDate').value = v;
+      regionFilter = ''; itemFilter = '';
+      renderPick();
+      if (!state.regions.length) showPick();
+      else if (!$('matrixView').classList.contains('hidden')) renderMatrix();
+      toast('بقيت على يوم ' + ddmm(v) + (dayFilled(v) ? '' : ' — يوم جديد فاضي'));
+    });
+    $('daysBtn').addEventListener('click', openDays);
+    document.addEventListener('click', function (e) {
+      var c = e.target.closest('[data-close]');
+      if (c) $(c.getAttribute('data-close')).classList.add('hidden');
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        ['daysModal'].forEach(function (id) { if (!$(id).classList.contains('hidden')) $(id).classList.add('hidden'); });
+      }
+    });
     $('pdfBtn').addEventListener('click', doPrint);
     $('xlsBtn').addEventListener('click', exportExcel);
     refreshExportBtns();
