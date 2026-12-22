@@ -34,6 +34,14 @@
   .topdate{display:flex; align-items:center; gap:8px; font-size:12px; color:var(--muted); flex:none}
   .topdate input{border:1px solid var(--line); border-radius:9px; padding:7px 9px; font-size:13px; font-weight:700; color:var(--ink); direction:ltr; background:#fff}
 
+
+  /* ---------- shared page nav ---------- */
+  .pagenav{display:flex; align-items:center; gap:8px; padding:8px 16px; background:#fff; border-bottom:1px solid var(--line); overflow-x:auto}
+  .pn{display:flex; align-items:center; gap:6px; border:1px solid var(--line); background:#fff; color:#3b4a63; border-radius:10px; padding:8px 12px; font-size:13px; font-weight:700; text-decoration:none; white-space:nowrap; flex:none}
+  .pn:hover{background:#f7f9fc}
+  .pn.on{background:var(--blue); border-color:var(--blue); color:#fff}
+  .pn svg{width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round}
+
   /* ---------- pick screen ---------- */
   .pickwrap{max-width:1100px; margin:0 auto; padding:16px 16px 96px}
   .pickhd h2{font-size:18px; margin:0 0 4px}
@@ -224,6 +232,8 @@
     .topbar{position:static; min-height:0; padding:9px 12px; flex-direction:column; align-items:stretch; gap:7px}
     .brand h1{font-size:14px}
     .topdate{justify-content:flex-start}
+    .pagenav{padding:7px 12px; gap:6px}
+    .pn{padding:7px 10px; font-size:12px}
     .mtoolbar{padding:10px 12px 8px; gap:8px}
     .msearch{flex:1 1 100%}
     .mstat{margin-right:0; flex:1 1 100%}
@@ -256,6 +266,18 @@
     <input type="date" id="orderDate">
   </div>
 </header>
+
+<nav class="pagenav">
+  <a class="pn" href="https://khaledeltony.github.io/morning-brief/">
+    <svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>الرئيسية
+  </a>
+  <a class="pn on" href="matrix.html">
+    <svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16M9 3v18M15 3v18"/></svg>جدول الطلبيات
+  </a>
+  <a class="pn" href="balances.html">
+    <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 20h16"/></svg>رفع ملف الأرصدة
+  </a>
+</nav>
 
 <!-- 1) region pick -->
 <section id="pickView">
