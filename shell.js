@@ -42,7 +42,7 @@
     if (!el) return;
     currentPage = activeId;
     var role = UacStore.role();
-    var html = '<a class="pn" href="https://khaledeltony.github.io/morning-brief/">' +
+    var html = '<a class="pn" href="index.html">' +
       '<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>الرئيسية</a>';
     PAGES.forEach(function (p) {
       if (role && p.roles.indexOf(role) === -1) return;
