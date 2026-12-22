@@ -4,6 +4,31 @@
   var D = window.DATA || { meta: {}, regions: [], items: [] };
   var ITEMS = D.items, REGIONS = D.regions;
 
+  /* ---- عملاء/مناطق جديدة يضيفها المستخدم بنفسه (محفوظة على الجهاز) ---- */
+  var EXTRA_KEY = 'uac_regions_extra_v1';
+  function loadExtras() {
+    try {
+      var raw = localStorage.getItem(EXTRA_KEY);
+      if (!raw) return [];
+      var a = JSON.parse(raw);
+      return Array.isArray(a) ? a.filter(function (x) { return x && x.name; }) : [];
+    } catch (e) { return []; }
+  }
+  function saveExtras(a) {
+    try { localStorage.setItem(EXTRA_KEY, JSON.stringify(a)); } catch (e) { }
+  }
+  var EXTRAS = loadExtras();
+  (function () {
+    var seen = {};
+    REGIONS.forEach(function (r) { seen[String(r.name).trim()] = 1; });
+    EXTRAS.forEach(function (x) {
+      var nm = String(x.name).trim();
+      if (!nm || seen[nm]) return;
+      seen[nm] = 1;
+      REGIONS.push({ id: 'x-' + nm, name: nm, phone: '', load: '', extra: true, addedAt: x.at || null });
+    });
+  })();
+
   /* ---- balances file (if uploaded) overrides the lab balance ---- */
   var BAL = null, BALINFO = null;
   (function () {
@@ -193,7 +218,7 @@
         var n = Object.keys(state.qty[r.name] || {}).filter(function (c) { return Number(state.qty[r.name][c]) > 0; }).length;
         return '<button class="regbtn' + (on ? ' on' : '') + '" data-r="' + esc(r.name) + '">' +
           '<span class="chk">' + (on ? '✓' : '') + '</span>' +
-          '<span class="nm">' + esc(r.name) +
+          '<span class="nm">' + esc(r.name) + (r.extra ? '<span class="newtag">جديد</span>' : '') +
           (r.phone ? '<span class="mt">☎ ' + esc(r.phone) + '</span>' : '') +
           '</span>' +
           (n ? '<span class="n">' + n + '</span>' : '') +
@@ -216,6 +241,36 @@
     save(); renderPick();
   });
   $('regionSearch').addEventListener('input', function (e) { regionFilter = e.target.value; renderPick(); });
+
+  /* ---- إضافة عميل/منطقة جديدة ---- */
+  function addRegion() {
+    var inp = $('newRegionName');
+    if (!inp) return;
+    var name = String(inp.value || '').replace(/\s+/g, ' ').trim();
+    if (!name) { toast('اكتب اسم العميل أو المنطقة أولًا'); inp.focus(); return; }
+    var key = norm(name);
+    var dup = REGIONS.filter(function (r) { return norm(r.name) === key; })[0];
+    if (dup) {
+      toast('هذا الاسم موجود بالفعل في القائمة');
+      if (state.regions.indexOf(dup.name) === -1) { state.regions.push(dup.name); save(); renderPick(); }
+      inp.value = '';
+      return;
+    }
+    var rec = { name: name, at: new Date().toISOString() };
+    EXTRAS.push(rec); saveExtras(EXTRAS);
+    REGIONS.push({ id: 'x-' + name, name: name, phone: '', load: '', extra: true, addedAt: rec.at });
+    if (state.regions.indexOf(name) === -1) state.regions.push(name);
+    save();
+    inp.value = '';
+    regionFilter = '';
+    var rs = $('regionSearch'); if (rs) rs.value = '';
+    renderPick();
+    toast('تمت إضافة العميل / المنطقة الجديدة واختيارها');
+  }
+  var addBtn = $('addRegionBtn');
+  if (addBtn) addBtn.addEventListener('click', addRegion);
+  var newInp = $('newRegionName');
+  if (newInp) newInp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addRegion(); } });
   $('clearPick').addEventListener('click', function () {
     if (!state.regions.length) return;
     if (!confirm('مسح اختيار المناطق؟ الكميات المكتوبة ستبقى محفوظة.')) return;

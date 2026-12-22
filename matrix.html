@@ -57,6 +57,11 @@ var _l=localStorage.getItem('uac_lang_v1')||'ar';document.documentElement.lang=_
   }
   .search:focus{border-color:var(--blue); box-shadow:0 0 0 3px var(--blue-soft)}
   .picktools{display:flex; align-items:center; gap:10px; margin:10px 0 12px}
+  .newreg{display:flex; gap:8px; align-items:center; margin:10px 0 0}
+  .newreg .search{flex:1}
+  .addreg{border:1px solid var(--blue); background:var(--blue); color:#fff; border-radius:11px; padding:11px 14px; font-size:13.5px; font-weight:800; white-space:nowrap}
+  .addreg:hover{background:var(--blue-2); border-color:var(--blue-2)}
+  .newtag{display:inline-block; border:1px solid #cbe8d8; background:var(--green-soft); color:var(--green); border-radius:999px; padding:1px 7px; font-size:10.5px; font-weight:800; margin-inline-start:6px; vertical-align:middle}
   .picktools #pickCount{font-size:12.5px; color:var(--muted)}
   .linkbtn{border:1px solid var(--line); background:var(--card); border-radius:9px; padding:7px 11px; font-size:12.5px; font-weight:700; color:var(--muted)}
   .linkbtn:hover{background:var(--hover); color:var(--red)}
@@ -402,6 +407,10 @@ var _l=localStorage.getItem('uac_lang_v1')||'ar';document.documentElement.lang=_
       <h2>١. اختر المناطق التي ستوزّع لها اليوم</h2>
       <p>اضغط على كل منطقة تحتاجها (يمكنك اختيار 15 أو أكثر). بعد ذلك يظهر جدول: الأصناف في الصفوف والمناطق في الأعمدة، وتكتب الكمية بالفرط في الخانة تحت المنطقة.</p>
       <input id="regionSearch" class="search" placeholder="ابحث عن منطقة…" autocomplete="off">
+      <div class="newreg">
+        <input id="newRegionName" class="search" placeholder="اسم عميل أو منطقة جديدة…" autocomplete="off" maxlength="60">
+        <button class="addreg" id="addRegionBtn" type="button">+ إضافة عميل / منطقة جديدة</button>
+      </div>
       <div class="picktools">
         <button class="linkbtn" id="clearPick">مسح الاختيار</button>
         <span id="pickCount">لا توجد مناطق مختارة</span>

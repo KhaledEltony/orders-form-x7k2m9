@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1259c3">
+<meta name="robots" content="noindex, nofollow">
+<title>تأكيد الطلبيات — واحدة واحدة</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231259c3'/><path d='M18 34l9 9 19-21' stroke='white' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<script>/* theme+lang before paint */
+try{var _t=localStorage.getItem('uac_theme_v1')||'light';document.documentElement.setAttribute('data-theme',_t);
+var _l=localStorage.getItem('uac_lang_v1')||'ar';document.documentElement.lang=_l;document.documentElement.dir=(_l==='ar'?'rtl':'ltr');}catch(e){}
+</script>
+<link rel="stylesheet" href="ui.css">
+<style>
+  .cz{max-width:1000px; margin:0 auto; padding:12px 14px 150px}
+  .cztop{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px}
+  .cztop .prog{flex:1; min-width:180px}
+  .cztop .prog .t{font-size:13px; font-weight:800; margin-bottom:5px}
+  .cztop .prog .bar{height:9px; border-radius:999px; background:var(--chip-grey); overflow:hidden}
+  .cztop .prog .bar i{display:block; height:100%; background:var(--blue); border-radius:999px; transition:width .25s}
+  .lockbar{display:flex; align-items:center; gap:10px; flex-wrap:wrap; border:1px solid #cbe8d8; background:var(--green-soft); color:var(--green); border-radius:12px; padding:10px 13px; font-size:13px; font-weight:800; margin-bottom:10px}
+  .lockbar.warn{border-color:#f3ddb8; background:var(--amber-soft); color:var(--amber)}
+  .lockbar .sp{flex:1}
+
+  .ordhd{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px}
+  .ordhd .nm{font-size:24px; font-weight:800; line-height:1.2}
+  .ordhd .no{font-size:12px; font-weight:800; color:var(--muted)}
+  .ordhd .sp{flex:1}
+
+  table.cz-t{width:100%; border-collapse:collapse; font-size:14px}
+  table.cz-t th{background:var(--card-2); color:var(--muted); font-size:11.5px; font-weight:800; text-align:right; padding:9px 10px; border-bottom:1px solid var(--line); white-space:nowrap}
+  table.cz-t td{padding:7px 10px; border-bottom:1px solid var(--line); vertical-align:middle}
+  table.cz-t tr:last-child td{border-bottom:0}
+  table.cz-t .it{font-weight:700; line-height:1.35}
+  table.cz-t .cd{display:block; font-size:11.5px; color:var(--muted); font-weight:700; direction:ltr}
+  table.cz-t .num{font-weight:800; direction:ltr; text-align:center; font-variant-numeric:tabular-nums}
+  table.cz-t .sk{font-weight:800; direction:ltr; text-align:center; font-variant-numeric:tabular-nums}
+  table.cz-t .sk small{display:block; font-size:10.5px; color:var(--muted); font-weight:700}
+  .qin{width:96px; padding:8px 9px; border:1px solid var(--line); border-radius:9px; font-size:16px; font-weight:800; text-align:center; direction:ltr; background:var(--card); color:var(--ink); outline:none; font-variant-numeric:tabular-nums}
+  .qin:focus{border-color:var(--blue); box-shadow:0 0 0 3px var(--blue-soft)}
+  .qin:disabled{background:var(--card-2); color:var(--muted)}
+  .czfoot{display:flex; align-items:center; gap:16px; flex-wrap:wrap; margin-top:10px; padding-top:10px; border-top:1px solid var(--line)}
+  .czfoot .k{font-size:12px; color:var(--muted); font-weight:700}
+  .czfoot .v{font-size:17px; font-weight:800; color:var(--blue-2)}
+
+  .czbar{position:fixed; left:0; right:0; bottom:0; z-index:60; background:var(--card); border-top:1px solid var(--line); padding:9px 12px; display:flex; gap:8px; align-items:center; box-shadow:0 -6px 18px rgba(18,32,58,.06)}
+  .czbar .inner{max-width:1000px; margin:0 auto; display:flex; gap:8px; align-items:center; width:100%}
+  .czbar .grow{flex:1}
+  .czbar .btn{flex:none}
+  .czbar .btn.ok{flex:1; justify-content:center; font-size:15px; padding:12px 14px}
+
+  .rvw{width:100%; border-collapse:collapse; font-size:13px}
+  .rvw th{background:var(--card-2); color:var(--muted); font-size:11px; font-weight:800; text-align:right; padding:7px 8px; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:2}
+  .rvw td{padding:7px 8px; border-bottom:1px solid var(--line); white-space:nowrap}
+  .rvw td.nm{font-weight:800; white-space:normal}
+  .rvw td.num{text-align:center; font-weight:800; direction:ltr; font-variant-numeric:tabular-nums}
+  .rvw tr.na td{color:var(--muted)}
+  .rvw tr.sum td{background:var(--card-2); font-weight:800}
+  .toast{bottom:104px; pointer-events:none}
+  .rvwscroll{max-height:52vh; overflow:auto; border:1px solid var(--line); border-radius:12px}
+  @media (max-width:640px){
+    table.cz-t th:nth-child(1){width:auto}
+    .qin{width:78px; font-size:15px}
+    .ordhd .nm{font-size:20px}
+    .cz{ padding-bottom:160px }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo"><svg viewBox="0 0 24 24"><path d="M5 13l5 5L19 7"/></svg></div>
+    <div style="min-width:0">
+      <h1>تأكيد الطلبيات — واحدة واحدة</h1>
+      <div class="sub" id="subline">راجع كل طلبية وعدّل كمياتها ثم أكّدها، وفي الآخر راجع الكل وأقفل التأكيد.</div>
+    </div>
+  </div>
+  <div class="topdate">
+    <label for="dayInput">اليوم</label>
+    <input type="date" id="dayInput">
+  </div>
+</header>
+
+<nav class="pagenav" id="pagenav"></nav>
+
+<div class="cz" id="cz">
+
+  <div id="lockZone"></div>
+
+  <div class="cztop" id="cztop"></div>
+
+  <div class="card" id="orderCard"></div>
+
+</div>
+
+<div class="czbar" id="czbar"></div>
+
+<div class="toast hidden" id="toast"></div>
+
+<script src="uac-en.js"></script>
+<script src="i18n.js"></script>
+<script src="data.js"></script>
+<script src="store.js"></script>
+<script src="shell.js"></script>
+<script src="confirm.js"></script>
+</body>
+</html>

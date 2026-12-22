@@ -6,6 +6,24 @@
    ============================================================ */
 (function () {
   var KEY = 'uac_store_v2';
+  /* المشروع (الموديول). التطبيق الحالي بيشتغل على «العبور» بس،
+     لكن كل يوم/طلبية محفوظة بتحمل اسمها عشان نضيف موديول جديد بعدين
+     (البيع المباشر · أي مشروع تاني) من غير إعادة بناء الصفحات. */
+  var MODULE_KEY = 'uac_module_v1';
+  var MODULES = [
+    { id: 'ubour', name: 'العبور' },
+    { id: 'direct', name: 'البيع المباشر' }
+  ];
+  var DEFAULT_MODULE = 'العبور';
+  function moduleName() {
+    try { return localStorage.getItem(MODULE_KEY) || DEFAULT_MODULE; } catch (e) { return DEFAULT_MODULE; }
+  }
+  function setModule(n) {
+    try { localStorage.setItem(MODULE_KEY, n || DEFAULT_MODULE); } catch (e) { }
+    var s = get(); s.module = n || DEFAULT_MODULE;
+    Object.keys(s.days || {}).forEach(function (k) { s.days[k].module = n || DEFAULT_MODULE; });
+    save();
+  }
   var OLD = 'uac_grid_v1';          // نسخة قديمة — بتهاجر مرة واحدة
   var ROLE_KEY = 'uac_role_v1';
 
@@ -25,7 +43,7 @@
   function nowISO() { return new Date().toISOString(); }
 
   function blankDay() {
-    return { regions: [], qty: {}, inv: {}, status: {}, meta: {}, ship: {} };
+    return { module: moduleName(), regions: [], qty: {}, inv: {}, status: {}, meta: {}, ship: {} };
   }
   function normDay(d) {
     d = d || {};
@@ -35,12 +53,13 @@
     d.status = (d.status && typeof d.status === 'object') ? d.status : {};
     d.meta = (d.meta && typeof d.meta === 'object') ? d.meta : {};
     d.ship = (d.ship && typeof d.ship === 'object') ? d.ship : {};
+    if (!d.module) d.module = DEFAULT_MODULE;   /* الأيام القديمة = العبور */
     return d;
   }
 
   /* ---------- migration from the old flat/grid shape ---------- */
   function migrate() {
-    var out = { version: 2, date: today(), days: {}, tickets: [], seq: 1 };
+    var out = { version: 2, date: today(), module: DEFAULT_MODULE, days: {}, tickets: [], seq: 1 };
     try {
       var raw = localStorage.getItem(OLD);
       if (raw) {
@@ -71,6 +90,7 @@
           S.version = 2;
           S.tickets = Array.isArray(S.tickets) ? S.tickets : [];
           S.seq = S.seq || 1;
+          if (!S.module) S.module = DEFAULT_MODULE;
           if (!S.date) S.date = today();
           Object.keys(S.days).forEach(function (k) { S.days[k] = normDay(S.days[k]); });
           return S;
@@ -264,6 +284,7 @@
     invOf: invOf, setInv: setInv,
     shipQty: shipQty, setShipQty: setShipQty, loadedOf: loadedOf, shortOf: shortOf,
     tickets: tickets, addTicket: addTicket, decideTicket: decideTicket,
-    role: role, setRole: setRole
+    role: role, setRole: setRole,
+    MODULES: MODULES, moduleName: moduleName, setModule: setModule
   };
 })();

@@ -25,6 +25,7 @@
 
   var PAGES = [
     { id: 'matrix', href: 'matrix.html', label: 'جدول الطلبيات', roles: ['entry', 'admin'], icon: '<path d="M4 5h16M4 12h16M4 19h16M9 3v18M15 3v18"/>' },
+    { id: 'confirm', href: 'confirm.html', label: 'تأكيد الطلبيات (واحد واحد)', roles: ['entry', 'admin'], icon: '<path d="M5 13l4 4L19 7"/>' },
     { id: 'shipping', href: 'shipping.html', label: 'تأكيد الشحن', roles: ['ship', 'admin'], icon: '<path d="M3 7h11v8H3zM14 10h4l3 3v2h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/>' },
     { id: 'admin', href: 'admin.html', label: 'لوحة الحالة', roles: ['admin'], icon: '<path d="M4 18V9M10 18V5M16 18v-6M22 18H2"/>' },
     { id: 'report', href: 'report.html', label: 'تقرير آخر اليوم', roles: ['admin'], icon: '<path d="M7 3h7l4 4v14H7zM14 3v5h5M10 12h6M10 16h6"/>' },
