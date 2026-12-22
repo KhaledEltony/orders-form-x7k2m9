@@ -89,6 +89,8 @@
   .msearch{flex:1 1 240px; min-width:180px}
   .fchip{border:1px solid var(--line); background:#fff; border-radius:10px; padding:9px 12px; font-size:12.5px; font-weight:700; color:var(--muted); flex:none}
   .fchip.on{background:var(--blue-soft); border-color:var(--blue-line); color:var(--blue-2)}
+  .balsrc{font-size:11.5px; font-weight:700; color:var(--green); background:var(--green-soft); border:1px solid #cde9d9; border-radius:999px; padding:6px 11px; text-decoration:none; flex:none}
+  .balsrc:hover{background:#dff1e7}
   .mstat{font-size:12.5px; color:var(--muted); flex:none; margin-right:auto}
   .mstat b{color:var(--ink); font-size:13.5px}
 
@@ -284,6 +286,7 @@
     <button class="iconbtn" id="backBtn">‹ تغيير المناطق</button>
     <div class="msearch"><input id="itemSearch" class="search" placeholder="ابحث عن صنف بالكود أو بكلمتين من الاسم…" autocomplete="off"></div>
     <button class="fchip" id="showAllBtn">إظهار كل الأصناف</button>
+    <a class="balsrc hidden" id="balSrc" href="balances.html"></a>
     <div class="mstat" id="mStat"></div>
   </div>
   <div class="shipbar">

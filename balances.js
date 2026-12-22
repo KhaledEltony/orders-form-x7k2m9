@@ -1,0 +1,267 @@
+(function () {
+  'use strict';
+
+  var D = window.DATA || { items: [] };
+  var NAME_BY_CODE = {};
+  (D.items || []).forEach(function (it) { NAME_BY_CODE[it.code] = it.name; });
+
+  var STORE = 'uac_balances_v1';
+  var state = load();          // {fileName, importedAt, rows:[{code,after,expected,total,computed}]}
+  var search = '';
+  var lastDeleted = null;
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORE);
+      if (raw) {
+        var s = JSON.parse(raw);
+        if (s && Array.isArray(s.rows)) return s;
+      }
+    } catch (e) { }
+    return null;
+  }
+  function save() {
+    try {
+      if (state) localStorage.setItem(STORE, JSON.stringify(state));
+      else localStorage.removeItem(STORE);
+    } catch (e) { }
+  }
+  function today() {
+    var d = new Date(), p = function (n) { return String(n).padStart(2, '0'); };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+  function nowStamp() {
+    var d = new Date(), p = function (n) { return String(n).padStart(2, '0'); };
+    return p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
+  /* ---------- numbers ---------- */
+  var AR = '٠١٢٣٤٥٦٧٨٩', FA = '۰۱۲۳۴۵۶۷۸۹';
+  function toNum(v) {
+    if (v === null || v === undefined || v === '') return null;
+    if (typeof v === 'number') return isFinite(v) ? v : null;
+    var s = String(v).replace(/[٠-٩]/g, function (c) { return String(AR.indexOf(c)); })
+      .replace(/[۰-۹]/g, function (c) { return String(FA.indexOf(c)); })
+      .replace(/[,\u066C\u060C\s]/g, '')
+      .replace(/[^\d.\-]/g, '');
+    if (!s.length) return null;
+    var n = parseFloat(s);
+    return isFinite(n) ? n : null;
+  }
+  var nf = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
+  function fmt(n) { return nf.format(Number(n) || 0); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  var norm = function (s) {
+    return String(s || '').toLowerCase()
+      .replace(/[\u064B-\u0652\u0670\u0640\u06D6-\u06ED]/g, '')
+      .replace(/[أإآٱ]/g, 'ا').replace(/[ىئ]/g, 'ي').replace(/ة/g, 'ه')
+      .replace(/ؤ/g, 'و').replace(/گ/g, 'ك')
+      .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  };
+
+  /* ---------- parse the uploaded workbook ---------- */
+  function parseAoa(aoa) {
+    var hIdx = -1, cols = {};
+    for (var i = 0; i < Math.min(aoa.length, 15); i++) {
+      var row = aoa[i] || [];
+      var found = {};
+      row.forEach(function (cell, j) {
+        var h = norm(cell);
+        if (!h) return;
+        if (found.code === undefined && (h.indexOf('كود') !== -1 || h === 'code' || h.indexOf('item code') !== -1)) found.code = j;
+        else if (found.after === undefined && h.indexOf('بعد') !== -1) found.after = j;
+        else if (found.expected === undefined && h.indexOf('متوقع') !== -1) found.expected = j;
+        else if (found.total === undefined && (h.indexOf('اجمالي') !== -1 || h === 'total' || h.indexOf('الاجمالي') !== -1)) found.total = j;
+      });
+      if (found.code !== undefined) { hIdx = i; cols = found; break; }
+    }
+    if (hIdx === -1) { hIdx = -1; cols = { code: 0, after: 1, expected: 2, total: 3 }; }
+
+    var rows = [], seen = {};
+    for (var r = hIdx + 1; r < aoa.length; r++) {
+      var line = aoa[r] || [];
+      var codeRaw = line[cols.code];
+      if (codeRaw === null || codeRaw === undefined) continue;
+      var code = String(codeRaw).replace(/\s+/g, '').trim();
+      if (!code) continue;
+      var after = toNum(line[cols.after]);
+      var expected = toNum(line[cols.expected]);
+      var total = cols.total !== undefined ? toNum(line[cols.total]) : null;
+      if (after === null && expected === null && total === null) continue;
+      after = after || 0; expected = expected || 0;
+      var computed = false;
+      if (total === null || (total === 0 && (after || expected))) {
+        total = after + expected; computed = true;
+      }
+      if (seen[code]) { seen[code].after += after; seen[code].expected += expected; seen[code].total += total; continue; }
+      var rec = { code: code, after: after, expected: expected, total: total, computed: computed };
+      seen[code] = rec; rows.push(rec);
+    }
+    return { rows: rows, header: cols, hasHeader: hIdx >= 0 };
+  }
+
+  function handleFile(file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function (e) {
+      try {
+        var wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+        var ws = wb.Sheets[wb.SheetNames[0]];
+        var aoa = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null, blankrows: false });
+        var parsed = parseAoa(aoa);
+        if (!parsed.rows.length) { toast('مفيش صفوف فيها كود وأرقام في الملف ده'); return; }
+        state = { fileName: file.name, importedAt: nowStamp(), sheet: wb.SheetNames[0], rows: parsed.rows };
+        save(); render();
+        var computed = parsed.rows.filter(function (x) { return x.computed; }).length;
+        toast('اتقرأ ' + parsed.rows.length + ' صنف من «' + file.name + '»' + (computed ? ' — ' + computed + ' صف إجماليه اتحسب تلقائي' : ''));
+      } catch (err) {
+        toast('مش عرفت أقرا الملف: ' + (err && err.message ? err.message : 'خطأ'));
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  /* ---------- render ---------- */
+  var $ = function (id) { return document.getElementById(id); };
+  var toastTimer = null, toastAction = null;
+  function toast(msg, actionLabel, action) {
+    var el = $('toast');
+    el.innerHTML = '<span>' + esc(msg) + '</span>' + (actionLabel ? '<button id="toastAct">' + esc(actionLabel) + '</button>' : '');
+    el.classList.remove('hidden');
+    if (actionLabel) { $('toastAct').onclick = function () { action(); el.classList.add('hidden'); }; }
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.add('hidden'); }, actionLabel ? 7000 : 2600);
+  }
+
+  function visibleRows() {
+    var q = norm(search);
+    if (!q) return state.rows;
+    return state.rows.filter(function (r) {
+      return norm(r.code).indexOf(q) !== -1 || norm(NAME_BY_CODE[r.code] || '').indexOf(q) !== -1;
+    });
+  }
+
+  function render() {
+    if (!state || !state.rows || !state.rows.length) {
+      $('emptyView').classList.remove('hidden');
+      $('tableView').classList.add('hidden');
+      $('loadSavedBtn').style.display = 'none';
+      $('fileInfo').textContent = 'ملف الأرصدة اللي الطلبيات بتشتغل عليه';
+      return;
+    }
+    $('emptyView').classList.add('hidden');
+    $('tableView').classList.remove('hidden');
+    $('fileInfo').textContent = 'ملف: ' + state.fileName + ' · آخر تحديث ' + (state.importedAt || '');
+
+    var rows = visibleRows();
+    $('rows').innerHTML = rows.map(function (r) {
+      var name = NAME_BY_CODE[r.code] || 'كود غير موجود في قائمة الأصناف';
+      return '<tr data-code="' + esc(r.code) + '">' +
+        '<td class="c-code"><span>' + esc(r.code) + '</span></td>' +
+        '<td class="c-name">' + esc(name) + '</td>' +
+        '<td class="num"><input class="num-in" data-k="after" type="text" inputmode="decimal" value="' + (r.after || '') + '" placeholder="0"></td>' +
+        '<td class="num"><input class="num-in" data-k="expected" type="text" inputmode="decimal" value="' + (r.expected || '') + '" placeholder="0"></td>' +
+        '<td class="num"><input class="num-in total" data-k="total" type="text" inputmode="decimal" value="' + (r.total || '') + '" placeholder="0">' +
+        (r.computed ? '<div class="computed">محسوب تلقائي</div>' : '') + '</td>' +
+        '<td class="c-act"><button class="del" title="حذف الصف">×</button></td>' +
+        '</tr>';
+    }).join('');
+
+    refreshTotals();
+  }
+
+  function refreshTotals() {
+    var tA = 0, tE = 0, tT = 0, computed = 0;
+    state.rows.forEach(function (r) {
+      tA += Number(r.after) || 0; tE += Number(r.expected) || 0; tT += Number(r.total) || 0;
+      if (r.computed) computed++;
+    });
+    $('cCount').textContent = fmt(state.rows.length);
+    $('cTotal').textContent = fmt(tT);
+    $('cComputed').textContent = fmt(computed);
+    $('cComputedChip').style.display = computed ? '' : 'none';
+    $('fAfter').textContent = fmt(tA);
+    $('fExpected').textContent = fmt(tE);
+    $('fTotal').textContent = fmt(tT);
+  }
+
+  /* ---------- editing ---------- */
+  function rowOf(code) {
+    for (var i = 0; i < state.rows.length; i++) if (state.rows[i].code === code) return state.rows[i];
+    return null;
+  }
+
+  $('rows').addEventListener('input', function (e) {
+    var inp = e.target.closest('.num-in');
+    if (!inp) return;
+    var tr = inp.closest('tr');
+    var rec = rowOf(tr.getAttribute('data-code'));
+    if (!rec) return;
+    var k = inp.getAttribute('data-k');
+    var v = toNum(inp.value);
+    if (v === null) v = 0;
+    if (k === 'total') {
+      rec.total = v; rec.computed = false;
+    } else {
+      rec[k] = v;
+      rec.total = (Number(rec.after) || 0) + (Number(rec.expected) || 0);
+      rec.computed = true;
+      var tot = tr.querySelector('[data-k="total"]');
+      if (tot) tot.value = rec.total ? String(rec.total) : '';
+      var mark = tr.querySelector('.computed');
+      if (!mark) {
+        var d = document.createElement('div');
+        d.className = 'computed'; d.textContent = 'محسوب تلقائي';
+        tr.querySelector('[data-k="total"]').parentNode.appendChild(d);
+      }
+    }
+    save(); refreshTotals();
+  });
+
+  $('rows').addEventListener('click', function (e) {
+    var b = e.target.closest('.del');
+    if (!b) return;
+    var tr = b.closest('tr');
+    var code = tr.getAttribute('data-code');
+    var idx = -1;
+    for (var i = 0; i < state.rows.length; i++) if (state.rows[i].code === code) { idx = i; break; }
+    if (idx < 0) return;
+    lastDeleted = { row: state.rows[idx], idx: idx };
+    state.rows.splice(idx, 1);
+    save(); render();
+    toast('اتشال الصنف ' + code, 'تراجع', function () {
+      if (!lastDeleted) return;
+      state.rows.splice(lastDeleted.idx, 0, lastDeleted.row);
+      lastDeleted = null; save(); render();
+    });
+  });
+
+  $('rowSearch').addEventListener('input', function (e) { search = e.target.value; render(); });
+
+  $('useBtn').addEventListener('click', function () {
+    save();
+    toast('الأرصدة اتحفظت — جدول الطلبيات هيشتغل عليها', 'افتح الطلبيات', function () { location.href = 'matrix.html'; });
+  });
+
+  $('clearBtn').addEventListener('click', function () {
+    if (!confirm('مسح جدول الأرصدة؟ جدول الطلبيات هيرجع لأرصدة ملف التوزيع.')) return;
+    state = null; save(); render();
+    toast('اتمسح — الطلبيات هترجع لأرصدة ملف التوزيع');
+  });
+
+  ['fileInput', 'fileInput2'].forEach(function (id) {
+    var el = $(id);
+    if (el) el.addEventListener('change', function (e) {
+      handleFile(e.target.files && e.target.files[0]);
+      e.target.value = '';
+    });
+  });
+
+  /* ---------- boot ---------- */
+  if (state && state.rows && state.rows.length) render();
+  else { state = null; render(); }
+})();

@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1259c3">
+<meta name="robots" content="noindex, nofollow">
+<title>أرصدة المعمل</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231259c3'/><path d='M20 42V24M32 42V18M44 42V30' stroke='white' stroke-width='5' stroke-linecap='round'/></svg>">
+<style>
+  :root{
+    --blue:#1259c3; --blue-2:#0d47a1; --blue-soft:#eaf1fc; --blue-line:#cfe0fa;
+    --bg:#f1f4f9; --ink:#12203a; --muted:#6b7a90; --line:#e3e8f0;
+    --green:#0f7b46; --green-soft:#e8f5ee; --amber:#9a5b00; --amber-soft:#fdf3e3;
+    --red:#b3261e; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg); color:var(--ink); font-family:Arial,"Segoe UI",Tahoma,sans-serif; font-size:15px; line-height:1.5}
+  button{font-family:inherit; font-size:inherit; cursor:pointer}
+  input{font-family:inherit}
+  .hidden{display:none !important}
+
+  .topbar{
+    position:sticky; top:0; z-index:50; background:#fff; border-bottom:1px solid var(--line);
+    display:flex; align-items:center; gap:14px; padding:9px 16px; min-height:58px;
+  }
+  .brand{display:flex; align-items:center; gap:10px; flex:1; min-width:0}
+  .logo{width:34px; height:34px; border-radius:10px; background:var(--blue); display:flex; align-items:center; justify-content:center; flex:none}
+  .logo svg{width:19px; height:19px; stroke:#fff; fill:none; stroke-width:2.4; stroke-linecap:round}
+  .brand h1{font-size:15px; margin:0; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .brand .sub{font-size:11px; color:var(--muted); margin-top:1px}
+  .navlink{border:1px solid var(--blue-line); background:#fff; color:var(--blue-2); border-radius:10px; padding:8px 13px; font-size:13px; font-weight:700; text-decoration:none; flex:none}
+
+  main{max-width:1240px; margin:0 auto; padding:16px}
+  .emptycard{
+    background:#fff; border:1px dashed var(--line); border-radius:var(--radius);
+    padding:34px 20px; text-align:center; max-width:620px; margin:30px auto;
+  }
+  .emptycard h2{margin:0 0 6px; font-size:18px}
+  .emptycard p{margin:0 0 18px; font-size:13px; color:var(--muted); line-height:1.7}
+  .btn{
+    border:none; border-radius:11px; padding:12px 18px; font-size:14.5px; font-weight:700;
+    background:var(--blue); color:#fff; box-shadow:0 2px 8px rgba(18,89,195,.2); display:inline-block;
+  }
+  .btn:hover{background:var(--blue-2)}
+  .btn:disabled{background:#c7d2e2; box-shadow:none; cursor:default}
+  .btn.ghost{background:#fff; color:var(--blue-2); border:1px solid var(--blue-line); box-shadow:none}
+  .btn.ghost:hover{background:var(--blue-soft)}
+  .btn.small{padding:9px 13px; font-size:12.5px}
+
+  .toolbar{display:flex; align-items:center; gap:10px; flex-wrap:wrap; background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:10px 12px; margin-bottom:12px}
+  .search{flex:1 1 220px; padding:10px 12px; border:1px solid var(--line); border-radius:10px; font-size:14px; outline:none}
+  .search:focus{border-color:var(--blue); box-shadow:0 0 0 3px var(--blue-soft)}
+  .chips{display:flex; gap:8px; flex-wrap:wrap}
+  .chip{background:#f6f8fc; border:1px solid var(--line); border-radius:999px; padding:6px 12px; font-size:12px; color:var(--muted)}
+  .chip b{color:var(--ink); font-size:13px}
+  .chip.green{background:var(--green-soft); border-color:#cde9d9; color:var(--green)}
+  .chip.amber{background:var(--amber-soft); border-color:#f2e0c2; color:var(--amber)}
+
+  .tablewrap{background:#fff; border:1px solid var(--line); border-radius:var(--radius); overflow:auto; max-height:calc(100vh - 260px); box-shadow:0 1px 3px rgba(18,32,58,.05)}
+  table{width:100%; border-collapse:separate; border-spacing:0; font-size:14px}
+  thead th{position:sticky; top:0; z-index:4; background:#f7f9fc; text-align:right; font-size:11.5px; font-weight:700; color:var(--muted); padding:10px; border-bottom:1px solid var(--line); white-space:nowrap}
+  tbody td{padding:6px 10px; border-bottom:1px solid #eef2f7; vertical-align:middle}
+  tbody tr:hover td{background:#f8fbff}
+  td.c-code{width:120px}
+  td.c-code span{direction:ltr; display:inline-block; font-weight:700; color:var(--blue); font-size:12.5px; background:var(--blue-soft); border-radius:6px; padding:1px 6px}
+  td.c-name{min-width:240px; font-weight:700; line-height:1.35}
+  td.num{width:170px}
+  td.num input{
+    width:100%; text-align:center; font-size:15px; font-weight:700; padding:8px 6px; direction:ltr;
+    border:1px solid #dde4ee; border-radius:9px; outline:none; background:#fff; color:var(--ink);
+  }
+  td.num input:focus{border-color:var(--blue); box-shadow:0 0 0 3px var(--blue-soft)}
+  td.num input.total{background:#f3f9ff; border-color:var(--blue-line); color:var(--blue-2)}
+  td.num input::-webkit-outer-spin-button,td.num input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  td.c-act{width:56px; text-align:center}
+  td.c-act button{border:none; background:#f2f5fa; color:#8b98ab; width:26px; height:26px; border-radius:50%; font-size:15px; line-height:1; padding:0}
+  td.c-act button:hover{background:#fbe6e4; color:var(--red)}
+  tfoot td{position:sticky; bottom:0; background:#f4f7fb; border-top:1px solid var(--line); font-weight:700; padding:9px 10px}
+  .computed{font-size:10px; color:var(--amber); font-weight:700; margin-top:2px; text-align:center}
+
+  .toast{
+    position:fixed; bottom:22px; left:50%; transform:translateX(-50%); background:#12203a; color:#fff;
+    padding:10px 14px; border-radius:10px; font-size:13px; z-index:300; display:flex; align-items:center; gap:12px;
+    box-shadow:0 8px 24px rgba(10,20,40,.3);
+  }
+  .toast button{background:rgba(255,255,255,.16); border:none; color:#fff; border-radius:8px; padding:5px 10px; font-size:12px; font-weight:700}
+
+  @media (max-width:760px){
+    .topbar{position:static; flex-wrap:wrap; min-height:0; padding:9px 12px; gap:8px}
+    main{padding:10px}
+    .tablewrap{max-height:none}
+    td.c-name{min-width:150px; font-size:12.5px}
+    td.num{width:110px}
+    td.c-code{width:92px}
+    .chips{width:100%}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo"><svg viewBox="0 0 24 24"><path d="M5 19V11M12 19V5M19 19V14"/></svg></div>
+    <div style="min-width:0">
+      <h1>أرصدة المعمل</h1>
+      <div class="sub" id="fileInfo">ملف الأرصدة اللي الطلبيات بتشتغل عليه</div>
+    </div>
+  </div>
+  <a class="navlink" href="matrix.html">جدول الطلبيات ←</a>
+</header>
+
+<main>
+  <section id="emptyView">
+    <div class="emptycard">
+      <h2>ارفع ملف الأرصدة</h2>
+      <p>الأعمدة: <b>كود</b> · <b>رصيد بعد التحميل</b> · <b>رصيد متوقع</b> · <b>إجمالي</b><br>
+      لو عمود «إجمالي» مش موجود أو ناقص في صف، هيتحسب (رصيد بعد التحميل + رصيد متوقع).</p>
+      <label class="btn" for="fileInput">اختيار ملف Excel</label>
+      <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" style="display:none">
+      <div style="margin-top:14px"><button class="btn ghost small" id="loadSavedBtn" style="display:none">افتح الأرصدة المحفوظة</button></div>
+    </div>
+  </section>
+
+  <section id="tableView" class="hidden">
+    <div class="toolbar">
+      <input id="rowSearch" class="search" placeholder="ابحث بالكود أو اسم الصنف…" autocomplete="off">
+      <div class="chips">
+        <span class="chip">أصناف <b id="cCount">0</b></span>
+        <span class="chip green">إجمالي الأرصدة <b id="cTotal">0</b></span>
+        <span class="chip amber" id="cComputedChip">محسوب تلقائي <b id="cComputed">0</b></span>
+      </div>
+      <button class="btn small" id="useBtn">استخدام في الطلبيات</button>
+      <label class="btn ghost small" for="fileInput2">رفع ملف تاني</label>
+      <input type="file" id="fileInput2" accept=".xlsx,.xls,.csv" style="display:none">
+      <button class="btn ghost small" id="clearBtn">مسح الجدول</button>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr>
+          <th class="c-code">الكود</th>
+          <th>اسم الصنف</th>
+          <th class="num">رصيد بعد التحميل</th>
+          <th class="num">رصيد متوقع</th>
+          <th class="num">الإجمالي</th>
+          <th class="c-act"></th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+        <tfoot><tr>
+          <td colspan="2">إجمالي الأرصدة</td>
+          <td class="num" id="fAfter">0</td>
+          <td class="num" id="fExpected">0</td>
+          <td class="num" id="fTotal">0</td>
+          <td></td>
+        </tr></tfoot>
+      </table>
+    </div>
+  </section>
+</main>
+
+<div class="toast hidden" id="toast"></div>
+
+<script src="data.js"></script>
+<script src="xlsx.full.min.js"></script>
+<script src="balances.js"></script>
+</body>
+</html>

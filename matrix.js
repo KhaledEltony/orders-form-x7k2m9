@@ -3,6 +3,28 @@
 
   var D = window.DATA || { meta: {}, regions: [], items: [] };
   var ITEMS = D.items, REGIONS = D.regions;
+
+  /* ---- balances file (if uploaded) overrides the lab balance ---- */
+  var BAL = null, BALINFO = null;
+  (function () {
+    try {
+      var raw = localStorage.getItem('uac_balances_v1');
+      if (!raw) return;
+      var b = JSON.parse(raw);
+      if (!b || !Array.isArray(b.rows) || !b.rows.length) return;
+      BAL = {}; BALINFO = b;
+      b.rows.forEach(function (r) { BAL[r.code] = Number(r.total) || 0; });
+    } catch (e) { }
+  })();
+  if (BAL) {
+    var known = {};
+    ITEMS.forEach(function (i) { known[i.code] = 1; });
+    Object.keys(BAL).forEach(function (code) {
+      if (!known[code]) ITEMS.push({ code: code, name: 'صنف مش في قائمة الأصناف', bal: BAL[code], std: 0, type: 'other' });
+    });
+    ITEMS.forEach(function (i) { if (Object.prototype.hasOwnProperty.call(BAL, i.code)) i.bal = BAL[i.code]; });
+  }
+
   var BY_CODE = new Map(ITEMS.map(function (i) { return [i.code, i]; }));
   var STORE = 'uac_grid_v1';
 
@@ -493,6 +515,11 @@
   /* ---------------- boot ---------------- */
   function boot() {
     $('fileDate').textContent = 'بيانات ملف ' + ddmm(D.meta.date) + ' — نسخة تجريبية';
+    if (BALINFO) {
+      var bs = $('balSrc');
+      bs.textContent = 'الرصيد من: ' + (BALINFO.fileName || 'ملف الأرصدة') + ' · تعديل';
+      bs.classList.remove('hidden');
+    }
     $('orderDate').value = state.date;
     $('orderDate').addEventListener('change', function (e) { state.date = e.target.value || today(); save(); });
     $('pdfBtn').addEventListener('click', doPrint);
