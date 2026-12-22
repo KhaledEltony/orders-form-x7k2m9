@@ -404,14 +404,14 @@
       '<div class="p-mix">' + mix + '</div>' +
       '<div class="p-counts">' + counts + '</div>' +
       '<div class="p-ship">' +
-      '<div><span class="k">تاريخ الشحن</span><span class="v">' + ddmm(state.date) + '</span></div>' +
-      '<div><span class="k">وقت الشحن</span><span class="v">' + val(ship.time) + '</span></div>' +
-      '<div><span class="k">اسم مسؤول الشحن</span><span class="v">' + val(ship.officer) + '</span></div>' +
-      '<div><span class="k">اسم السائق</span><span class="v">' + val(ship.driver) + '</span></div>' +
-      '<div><span class="k">رقم السيارة</span><span class="v">' + val(ship.car) + '</span></div>' +
-      '<div><span class="k">عدد الاسكيب</span><span class="v">' + skidTxt(st.skid) + '</span></div>' +
+      '<div><span class="k">تاريخ الشحن</span><span class="v">&nbsp;</span></div>' +
+      '<div><span class="k">وقت الشحن</span><span class="v">&nbsp;</span></div>' +
+      '<div><span class="k">اسم مسؤول الشحن</span><span class="v">&nbsp;</span></div>' +
+      '<div><span class="k">اسم السائق</span><span class="v">&nbsp;</span></div>' +
+      '<div><span class="k">رقم السيارة</span><span class="v">&nbsp;</span></div>' +
+      '<div><span class="k">رقم البوابة</span><span class="v">&nbsp;</span></div>' +
       '</div>' +
-      '<div class="p-skidrow"><span class="k">نوع الاسكيب:</span> بلاستك ( ) &nbsp;—&nbsp; خشب ( ) &nbsp;—&nbsp; بوابة رقم ( )</div>' +
+      '<div class="p-skidrow"><span class="k">نوع الاسكيب:</span> بلاستك ( ) &nbsp;—&nbsp; خشب ( )</div>' +
       '<table class="p-table"><thead><tr>' +
       '<th style="width:7%">ت</th><th style="width:16%">كود الصنف</th><th>وصف الصنف</th>' +
       '<th style="width:15%">طلب العميل (فرط)</th><th style="width:13%">بالسكيب</th>' +
@@ -459,8 +459,8 @@
       var aoa = [
         [D.meta.company],
         ['المنطقة', n],
-        ['تاريخ الشحن', ddmm(state.date), 'وقت الشحن', ship.time || ''],
-        ['مسؤول الشحن', ship.officer || '', 'السائق', ship.driver || '', 'رقم السيارة', ship.car || ''],
+        ['تاريخ الشحن', '', 'وقت الشحن', ''],
+        ['مسؤول الشحن', '', 'السائق', '', 'رقم السيارة', '', 'رقم البوابة', ''],
         [],
         ['ت', 'كود الصنف', 'وصف الصنف', 'طلب العميل (فرط)', 'بالسكيب', 'الكمية المشحونة']
       ];
@@ -495,7 +495,6 @@
     $('fileDate').textContent = 'بيانات ملف ' + ddmm(D.meta.date) + ' — نسخة تجريبية';
     $('orderDate').value = state.date;
     $('orderDate').addEventListener('change', function (e) { state.date = e.target.value || today(); save(); });
-    bindShipFields();
     $('pdfBtn').addEventListener('click', doPrint);
     $('xlsBtn').addEventListener('click', exportExcel);
     refreshExportBtns();
