@@ -15,6 +15,14 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
+  var toastTimer = null;
+  function toast(msg) {
+    var el = $('toast');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.add('hidden'); }, 2400);
+  }
   function timeOf(iso) {
     if (!iso) return '—';
     var d = new Date(iso), p = function (n) { return String(n).padStart(2, '0'); };
@@ -92,6 +100,59 @@
     }).join('');
   }
 
+  /* ---------------- تيكتس التعديل ---------------- */
+  var KIND = { qty: 'كمية', cancel: 'إلغاء صنف', code: 'كود غلط', other: 'تاني' };
+  function ddmm(dstr) {
+    if (!dstr) return '';
+    var p = dstr.split('-');
+    return p[2] + '/' + p[1];
+  }
+  function ticketHtml(t) {
+    var chg = (t.changes || []).map(function (c) {
+      return '<span class="chg">' + esc(c.code) + ': ' + fmt(c.from) + ' → ' + fmt(c.to) + '</span>';
+    }).join('');
+    var chip = t.status === 'open'
+      ? '<span class="chip amber">مفتوح</span>'
+      : (t.status === 'approved' ? '<span class="chip green">اتنفّذ</span>' : '<span class="chip red">مرفوض</span>');
+    var acts = t.status === 'open'
+      ? '<div class="tk-a"><button class="btn sm green" data-ok="' + t.id + '">موافقة وتنفيذ</button>' +
+        '<button class="btn sm red" data-no="' + t.id + '">رفض</button></div>'
+      : '';
+    return '<div class="tk ' + (t.status === 'open' ? 'open' : '') + '">' +
+      '<div class="tk-h"><span class="id">#' + esc(t.id) + '</span>' +
+      '<span class="rgn">' + esc(t.region) + '</span>' +
+      '<span class="when">يوم ' + ddmm(t.day) + ' · ' + timeOf(t.at) + ' · ' + esc(KIND[t.kind] || t.kind) + '</span>' +
+      chip + '</div>' +
+      (t.note ? '<div class="tk-b">' + esc(t.note) + '</div>' : '') +
+      (chg ? '<div class="tk-b">' + chg + '</div>' : '') +
+      acts + '</div>';
+  }
+  function renderTickets() {
+    var open = U.tickets({ status: 'open' });
+    var decided = U.tickets().filter(function (t) { return t.status !== 'open'; }).slice(0, 5);
+    $('tkCount').textContent = open.length ? ('· ' + open.length + ' مفتوح') : '· مفيش حاجة مفتوحة';
+    if (!open.length && !decided.length) {
+      $('tkList').innerHTML = '<div class="muted">مفيش تيكتس. أي تعديل بعد تأكيد الطلبية بيوصل هنا.</div>';
+      return;
+    }
+    $('tkList').innerHTML = open.map(ticketHtml).join('') +
+      (decided.length ? '<div class="muted" style="margin:10px 0 6px">آخر القرارات</div>' + decided.map(ticketHtml).join('') : '');
+  }
+  $('tkList').addEventListener('click', function (e) {
+    var ok = e.target.closest('[data-ok]'), no = e.target.closest('[data-no]');
+    if (ok) {
+      var t = U.decideTicket(ok.getAttribute('data-ok'), 'approve');
+      render(); renderTickets();
+      toast(t ? ('اتنفّذ التعديل على ' + t.region) : 'التيكت مش مفتوح');
+      return;
+    }
+    if (no) {
+      var t2 = U.decideTicket(no.getAttribute('data-no'), 'reject');
+      renderTickets();
+      toast(t2 ? ('اترفض تيكت ' + t2.region) : 'التيكت مش مفتوح');
+    }
+  });
+
   $('tabs').addEventListener('click', function (e) {
     var t = e.target.closest('[data-f]');
     if (!t) return;
@@ -105,8 +166,9 @@
     if (!dayInput.value) return;
     date = dayInput.value;
     U.get().date = date; U.save();
-    render();
+    render(); renderTickets();
   });
 
   render();
+  renderTickets();
 })();

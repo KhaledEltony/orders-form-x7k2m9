@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>تقرير آخر اليوم — طلبيات المناطق</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231259c3'/><path d='M18 46V26M32 46V18M46 46V32' stroke='white' stroke-width='5' stroke-linecap='round'/></svg>">
+<link rel="stylesheet" href="ui.css">
+<style>
+  .report{max-width:900px; margin:0 auto; background:#fff; padding:22px 24px 30px; border-radius:14px; border:1px solid var(--line)}
+  .rhead{display:flex; align-items:flex-start; gap:12px; border-bottom:2px solid var(--blue); padding-bottom:12px; margin-bottom:14px}
+  .rhead .co{flex:1}
+  .rhead .co b{display:block; font-size:17px}
+  .rhead .co span{font-size:12px; color:var(--muted)}
+  .rhead .dt{text-align:left; font-size:12px; color:var(--muted); line-height:1.7}
+  .rhead .dt b{color:var(--ink); font-size:14px; display:block}
+  .rgrid{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:9px; margin-bottom:16px}
+  .rbox{border:1px solid var(--line); border-radius:11px; padding:10px 11px; background:#fbfcfe}
+  .rbox .n{font-size:21px; font-weight:800; line-height:1.2}
+  .rbox .l{font-size:11.5px; color:var(--muted); font-weight:700}
+  .rbox.ok .n{color:var(--green)} .rbox.short .n{color:var(--amber)} .rbox.na .n{color:var(--red)} .rbox.pct .n{color:var(--blue-2)}
+  h3.sec{font-size:14px; margin:16px 0 8px; padding-bottom:5px; border-bottom:1px solid var(--line)}
+  table.r{width:100%; border-collapse:collapse; font-size:12.5px}
+  table.r th{background:#f4f7fc; color:#3b4a63; text-align:right; padding:7px 8px; border:1px solid var(--line); font-size:11.5px; font-weight:800}
+  table.r td{padding:6px 8px; border:1px solid var(--line)}
+  table.r td.num{font-weight:800; direction:ltr; text-align:right}
+  table.r tr.tot td{background:#f8fafd; font-weight:800}
+  .rfoot{margin-top:16px; display:flex; gap:24px; font-size:12px; color:var(--muted)}
+  .rfoot .sign{flex:1; border-top:1px dashed #b9c4d4; padding-top:6px}
+  .pbar{max-width:900px; margin:0 auto 12px; display:flex; gap:8px; align-items:center}
+  @media print{
+    body{background:#fff}
+    .pbar,.pagenav,.topbar{display:none !important}
+    .report{border:0; border-radius:0; max-width:none; padding:0; margin:0}
+    @page{size:A4; margin:12mm}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo"><svg viewBox="0 0 24 24"><path d="M4 18V9M10 18V5M16 18v-6M22 18H2"/></svg></div>
+    <div style="min-width:0">
+      <h1>تقرير آخر اليوم</h1>
+      <div class="sub" id="subline">ملخّص التحميل والنواقص</div>
+    </div>
+  </div>
+  <div class="topdate">
+    <label for="dayInput">اليوم</label>
+    <input type="date" id="dayInput">
+  </div>
+</header>
+
+<nav class="pagenav" id="pagenav"></nav>
+
+<div class="wrap">
+  <div class="pbar">
+    <button class="btn" id="printBtn">طباعة / حفظ PDF</button>
+    <span class="muted">من نافذة الطباعة اختار «حفظ كـ PDF» — أو صوّر الشاشة زي ما تحب.</span>
+  </div>
+  <div class="report" id="report"></div>
+</div>
+
+<script src="store.js"></script>
+<script src="shell.js"></script>
+<script src="data.js"></script>
+<script src="report.js"></script>
+</body>
+</html>

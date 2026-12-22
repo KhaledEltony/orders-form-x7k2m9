@@ -304,13 +304,20 @@
     html += regions.map(function (r) {
       var st = stOf(r), stc = ST[st] || ST.draft, n = regionFilled(r);
       var act = '';
-      if (st === 'draft') act = '<button type="button" data-cf="' + esc(r) + '">تأكيد</button>';
-      else if (st === 'confirmed') act = '<button type="button" class="gh" data-uc="' + esc(r) + '">تراجع</button>';
-      else act = '<span class="lock">مقفولة</span>';
+      if (st === 'draft') {
+        act = '<button type="button" data-cf="' + esc(r) + '">تأكيد</button>';
+      } else {
+        if (st === 'confirmed') act = '<button type="button" class="gh" data-uc="' + esc(r) + '">تراجع</button>';
+        act += '<button type="button" class="gh" data-tk="' + esc(r) + '">طلب تعديل</button>';
+      }
+      var openTk = U.tickets({ status: 'open' }).filter(function (t) {
+        return t.day === state.date && t.region === r;
+      }).length;
       return '<span class="rpill ' + PILL[st] + '">' +
         '<span class="nm">' + esc(r) + '</span>' +
         '<span class="q">' + n + ' صنف · ' + fmt(regionTotal(r)) + '</span>' +
-        '<span class="q" style="font-weight:800">' + stc.label + '</span>' + act + '</span>';
+        '<span class="q" style="font-weight:800">' + stc.label + '</span>' +
+        (openTk ? '<span class="tkflag">تيكت</span>' : '') + act + '</span>';
     }).join('');
     html += '<span class="grow"></span>';
     if (conf < regions.length) {
@@ -349,8 +356,46 @@
       if (b) { confirmRegion(b.getAttribute('data-cf')); return; }
       var u = e.target.closest('[data-uc]');
       if (u) { unconfirmRegion(u.getAttribute('data-uc')); return; }
+      var k = e.target.closest('[data-tk]');
+      if (k) { openTicket(k.getAttribute('data-tk')); return; }
       if (e.target.closest('#confirmAllBtn')) confirmAll();
     });
+  }
+
+  /* ---------------- تيكت تعديل بعد التأكيد ---------------- */
+  var tkRegion = null;
+  function openTicket(r) {
+    tkRegion = r;
+    $('tkRegion').textContent = r;
+    $('tkKind').value = 'qty';
+    $('tkNote').value = '';
+    var list = regionItems(r);
+    $('tkRows').innerHTML = list.map(function (x) {
+      return '<div class="tkrow" data-code="' + esc(x.it.code) + '" data-cur="' + x.fart + '">' +
+        '<div class="cd">' + esc(x.it.code) + '</div>' +
+        '<div style="color:#3b4a63">' + esc(x.it.name) + '</div>' +
+        '<div class="cur">' + fmt(x.fart) + '</div>' +
+        '<input type="text" inputmode="decimal" value="' + x.fart + '">' +
+        '</div>';
+    }).join('');
+    $('ticketModal').classList.remove('hidden');
+  }
+  function sendTicket() {
+    if (!tkRegion) return;
+    var changes = [];
+    Array.prototype.forEach.call($('tkRows').querySelectorAll('.tkrow'), function (row) {
+      var code = row.getAttribute('data-code'), cur = Number(row.getAttribute('data-cur')) || 0;
+      var v = parseFloat(String(row.querySelector('input').value).replace(/[^\d.]/g, ''));
+      var n = isFinite(v) ? v : 0;
+      if (Math.round(n * 100) !== Math.round(cur * 100)) changes.push({ code: code, from: cur, to: n });
+    });
+    var note = $('tkNote').value.trim();
+    if (!changes.length && !note) { toast('اكتب المطلوب أو غيّر كمية الأول'); return; }
+    U.addTicket({ day: state.date, region: tkRegion, kind: $('tkKind').value, note: note, changes: changes });
+    $('ticketModal').classList.add('hidden');
+    renderMatrix();
+    toast('اترفع تيكت تعديل لـ ' + tkRegion + ' — مستني موافقة الأدمن');
+    tkRegion = null;
   }
 
   function fitCells() {
@@ -667,6 +712,7 @@
     toast('اتمسح لينك فاتورة ' + invRegionName);
   });
   $('invInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('invSave').click(); });
+  $('tkSend').addEventListener('click', sendTicket);
 
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-inv]');
@@ -735,7 +781,7 @@
     });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
-        ['daysModal', 'invModal'].forEach(function (id) { if (!$(id).classList.contains('hidden')) $(id).classList.add('hidden'); });
+        ['daysModal', 'invModal', 'ticketModal'].forEach(function (id) { if (!$(id).classList.contains('hidden')) $(id).classList.add('hidden'); });
       }
     });
     $('pdfBtn').addEventListener('click', doPrint);

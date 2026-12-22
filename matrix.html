@@ -296,7 +296,8 @@
   .rpill button{border:1px solid var(--blue); background:var(--blue); color:#fff; border-radius:999px; padding:3px 9px; font-size:11.5px; font-weight:800}
   .rpill button:hover{background:var(--blue-2)}
   .rpill .lock{font-size:11.5px; font-weight:800}
-  .cell.locked input{background:#f4f6fa; color:#5b6a80; cursor:not-allowed}
+  .cell.locked{background:#eef2f8}
+  .cell.locked input{background:transparent; color:#5b6a80; cursor:not-allowed}
   .cell.locked input:focus{box-shadow:none; border-color:var(--line)}
   .rpill button.gh{border-color:var(--line); background:#fff; color:var(--muted)}
   .rpill button.gh:hover{background:#f5f8fc; color:var(--red)}
@@ -306,6 +307,11 @@
   .hchip.blue{background:var(--blue-soft); color:var(--blue-2); border-color:var(--blue-line)}
   .hchip.green{background:var(--green-soft); color:var(--green); border-color:#cbe8d8}
   .hchip.red{background:#fdecea; color:var(--red); border-color:#f3cdc9}
+  .tkrow{display:grid; grid-template-columns:78px 1fr 84px 84px; gap:7px; align-items:center; padding:5px 0; font-size:12.5px; border-bottom:1px dashed #eef1f6}
+  .tkrow .cd{font-weight:800; direction:ltr; color:var(--blue-2)}
+  .tkrow .cur{color:var(--muted); text-align:center; font-weight:700}
+  .tkrow input{width:100%; padding:6px 8px; border:1px solid var(--line); border-radius:8px; text-align:center; font-weight:800; direction:ltr}
+  .tkflag{display:inline-block; border-radius:999px; padding:1px 7px; font-size:10.5px; font-weight:800; background:var(--amber-soft); color:var(--amber); border:1px solid #f3ddb8}
 </style>
 </head>
 <body>
@@ -374,6 +380,36 @@
 </section>
 
 <div class="toast hidden" id="toast"></div>
+
+
+<div class="modal hidden" id="ticketModal">
+  <div class="modal-card" style="max-width:620px">
+    <div class="modal-hd">
+      <h2>طلب تعديل — <span id="tkRegion"></span></h2>
+      <button class="close" data-close="ticketModal">×</button>
+    </div>
+    <div class="modal-bd">
+      <div style="font-size:12px; color:var(--muted); margin-bottom:10px; line-height:1.6">
+        الطلبية دي اتأكدت، فمفيش تعديل مباشر. اكتب المطلوب وابعته للأدمن — الموافقة هي اللي بتنفّذ التعديل.
+      </div>
+      <label style="font-size:12px; color:var(--muted); display:block; margin-bottom:5px">نوع التعديل</label>
+      <select id="tkKind" class="regsearch" style="margin-bottom:10px">
+        <option value="qty">زيادة / تقليل كمية</option>
+        <option value="cancel">إلغاء صنف</option>
+        <option value="code">كود غلط</option>
+        <option value="other">حاجة تانية</option>
+      </select>
+      <label style="font-size:12px; color:var(--muted); display:block; margin-bottom:5px">اكتب المطلوب</label>
+      <textarea id="tkNote" rows="2" class="regsearch" style="margin-bottom:12px" placeholder="مثال: العميل عايز يزوّد 500 فرط من FG10016 ويلغي FG30008"></textarea>
+      <div style="font-size:12px; color:var(--muted); margin-bottom:6px">الكميات المطلوبة بعد التعديل (سيب اللي مش هيتغير)</div>
+      <div id="tkRows" style="max-height:260px; overflow:auto"></div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn" id="tkSend">ارفع التيكت للأدمن</button>
+      <button class="btn ghost" data-close="ticketModal">إلغاء</button>
+    </div>
+  </div>
+</div>
 
 <div class="modal hidden" id="invModal">
   <div class="modal-card" style="max-width:540px">
