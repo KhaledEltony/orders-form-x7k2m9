@@ -5,311 +5,117 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1259c3">
 <meta name="robots" content="noindex, nofollow">
-<title>طلبيات المناطق</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231259c3'/><path d='M18 22h28M18 32h20M18 42h24' stroke='white' stroke-width='5' stroke-linecap='round'/></svg>">
+<title>طلبيات المناطق — مشروع العبور</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231259c3'/><path d='M18 46V26M32 46V18M46 46V32' stroke='white' stroke-width='5' stroke-linecap='round'/></svg>">
 <style>
   :root{
-    --blue:#1259c3; --blue-2:#0d47a1; --blue-soft:#eaf1fc; --blue-line:#cfe0fa;
-    --bg:#f4f6fa; --card:#fff; --ink:#12203a; --muted:#6b7a90; --line:#e4e9f0;
-    --green:#0f7b46; --green-soft:#e8f5ee; --amber:#9a5b00; --amber-soft:#fdf3e3;
-    --red:#b3261e; --radius:14px;
+    --blue:#1259c3; --blue-2:#0d47a1; --blue-soft:#eaf2ff; --blue-line:#c9dcfb;
+    --ink:#0f1724; --muted:#6b7a90; --bg:#f4f7fc; --card:#fff; --line:#dde5ef;
+    --green:#12864a; --green-soft:#eafaf1; --amber:#b26a00; --amber-soft:#fff7e8;
   }
-  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
-  html,body{margin:0;padding:0}
-  body{
-    background:var(--bg); color:var(--ink);
-    font-family:Arial, "Segoe UI", Tahoma, sans-serif;
-    font-size:16px; line-height:1.5;
-    padding-bottom:calc(96px + env(safe-area-inset-bottom));
+  @media (prefers-color-scheme: dark){
+    :root{ --ink:#e8eef8; --muted:#93a2b8; --bg:#0d1218; --card:#151c25; --line:#243040;
+           --blue-soft:#16233a; --blue-line:#22406b; --green-soft:#12241a; --amber-soft:#241c12; }
   }
-  button{font-family:inherit; font-size:inherit; cursor:pointer}
-  input{font-family:inherit}
-  .hidden{display:none !important}
-
-  /* ---------- top bar ---------- */
-  .topbar{
-    position:sticky; top:0; z-index:30; background:#fff;
-    border-bottom:1px solid var(--line); padding:9px 12px;
-    display:flex; align-items:center; gap:8px;
-  }
-  .topbar h1{font-size:16px; margin:0; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-  .topbar .sub{font-size:11px; color:var(--muted); margin-top:1px}
-  .topbar .grow{flex:1; min-width:0}
-  .iconbtn{
-    border:1px solid var(--line); background:#fff; border-radius:10px; height:38px; padding:0 12px;
-    display:flex; align-items:center; justify-content:center; gap:4px; color:var(--ink); flex:none;
-    font-size:13px; font-weight:700;
-  }
-  .iconbtn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-  .chipbtn{
-    background:var(--blue-soft); color:var(--blue-2); border:1px solid var(--blue-line);
-    border-radius:999px; padding:9px 13px; font-size:13px; font-weight:700;
-    max-width:44vw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:none;
-  }
-
-  main{padding:10px 10px 8px; max-width:620px; margin:0 auto}
-  .view{display:block}
-
-  .hint{font-size:13px; color:var(--muted); margin:2px 2px 10px}
-  .search{
-    width:100%; padding:13px 14px; border-radius:12px; border:1px solid var(--line);
-    background:#fff; color:var(--ink); outline:none; font-size:16px;
-    box-shadow:0 1px 2px rgba(18,32,58,.04);
-  }
-  .search:focus{border-color:var(--blue); box-shadow:0 0 0 3px var(--blue-soft)}
-
-  /* ---------- region list ---------- */
-  .list{list-style:none; margin:10px 0 0; padding:0; display:flex; flex-direction:column; gap:8px}
-  .row{
-    background:#fff; border:1px solid var(--line); border-radius:14px;
-    padding:13px 14px; display:flex; align-items:center; gap:10px; width:100%;
-    text-align:right; color:inherit;
-  }
-  .row:active{background:#f7f9fc}
-  .row .main{flex:1; min-width:0}
-  .row .nm{font-size:15px; font-weight:700}
-  .row .mt{font-size:12px; color:var(--muted); margin-top:2px}
-  .chev{color:#c3ccd9; font-size:22px; line-height:1; flex:none; padding-left:2px}
-  .pill{font-size:11px; font-weight:700; border-radius:999px; padding:5px 9px; background:#f1f4f8; color:var(--muted); white-space:nowrap}
-  .pill.blue{background:var(--blue-soft); color:var(--blue-2)}
-  .pill.green{background:var(--green-soft); color:var(--green)}
-
-  /* ---------- controls ---------- */
-  .searchbar{position:sticky; top:57px; z-index:20; background:var(--bg); padding:2px 0 8px}
-  .controls{display:flex; align-items:center; gap:8px; margin:8px 0 4px}
-  .useg{display:flex; background:#e9eef6; border-radius:11px; padding:3px; flex:none}
-  .useg button{border:none; background:none; padding:9px 16px; border-radius:9px; font-size:13px; font-weight:700; color:var(--muted)}
-  .useg button.on{background:#fff; color:var(--blue-2); box-shadow:0 1px 3px rgba(18,32,58,.14)}
-  .fchip{
-    flex:1; border:1px solid var(--line); background:#fff; border-radius:11px; padding:10px 10px;
-    font-size:12px; font-weight:700; color:var(--muted); text-align:center;
-  }
-  .fchip.on{background:var(--blue-soft); border-color:var(--blue-line); color:var(--blue-2)}
-  .countline{font-size:12px; color:var(--muted); margin:4px 2px 8px}
-
-  /* ---------- item rows ---------- */
-  .items{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px}
-  .irow{
-    background:#fff; border:1px solid var(--line); border-radius:14px;
-    padding:9px 10px; display:flex; align-items:center; gap:10px;
-    box-shadow:0 1px 2px rgba(18,32,58,.04);
-  }
-  .irow.filled{border-color:var(--blue-line); background:#fbfdff}
-  .irow.out .iname{color:#41506a}
-  .imain{flex:1; min-width:0}
-  .iname{font-size:14px; font-weight:700; line-height:1.35; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
-  .imeta{font-size:11.5px; color:var(--muted); margin-top:3px; display:flex; align-items:center; gap:6px; flex-wrap:wrap}
-  .icode{font-weight:700; color:var(--blue); direction:ltr}
-  .imeta b{color:var(--green)}
-  .badge-out{font-size:10.5px; font-weight:700; color:var(--amber); background:var(--amber-soft); border-radius:7px; padding:2px 7px}
-  .iqty{width:112px; flex:none; text-align:center}
-  .inputwrap{position:relative}
-  .qin{
-    width:100%; font-size:22px; font-weight:700; text-align:center; padding:9px 20px 9px 8px;
-    border:1px solid #d7dee8; border-radius:11px; direction:ltr; color:var(--ink); background:#fff; outline:none;
-  }
-  .qin:focus{border-color:var(--blue); box-shadow:0 0 0 3px var(--blue-soft)}
-  .qin::placeholder{color:#cfd8e4; font-weight:400; font-size:15px; letter-spacing:1px}
-  .fields input::placeholder{color:#cfd8e4; font-weight:400}
-  .qin::-webkit-outer-spin-button,.qin::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-  .qin{-moz-appearance:textfield; appearance:textfield}
-  .clr{
-    position:absolute; top:50%; transform:translateY(-50%); left:4px; width:22px; height:22px;
-    border:none; background:#eef2f8; color:#7b8aa0; border-radius:50%; font-size:14px; line-height:1;
-    display:none; align-items:center; justify-content:center; padding:0;
-  }
-  .filled .clr{display:flex}
-  .conv{font-size:11px; color:var(--blue-2); margin-top:3px; min-height:14px; font-weight:700; direction:rtl}
-  .over{color:var(--amber); font-size:10.5px; font-weight:700; margin-top:2px}
-
-  /* ---------- bottom bar ---------- */
-  .bottombar{
-    position:fixed; left:0; right:0; bottom:0; z-index:40;
-    background:#fff; border-top:1px solid var(--line);
-    padding:10px 12px calc(10px + env(safe-area-inset-bottom));
-    display:flex; align-items:center; gap:10px;
-    box-shadow:0 -4px 16px rgba(18,32,58,.07);
-  }
-  .bottombar .info{flex:1; min-width:0}
-  .bottombar .t{font-size:14px; font-weight:700}
-  .bottombar .s{font-size:11.5px; color:var(--muted); margin-top:1px}
-  .bottombar .go{
-    border:none; background:var(--blue); color:#fff; border-radius:12px; padding:14px 22px;
-    font-size:16px; font-weight:700; box-shadow:0 2px 8px rgba(18,89,195,.25);
-  }
-  .bottombar .go:disabled{background:#c7d2e2; box-shadow:none}
-
-  /* ---------- buttons ---------- */
-  .btn{
-    width:100%; border:none; border-radius:12px; padding:15px 16px; font-size:16px;
-    font-weight:700; background:var(--blue); color:#fff; margin-top:12px;
-    box-shadow:0 2px 8px rgba(18,89,195,.22);
-  }
-  .btn:active{background:var(--blue-2)}
-  .btn.ghost{background:#fff; color:var(--blue-2); border:1px solid var(--blue-line); box-shadow:none}
-  .btn.grey{background:#fff; color:var(--red); border:1px solid #f0d5d2; box-shadow:none; font-weight:700}
-  .btn:disabled{opacity:.45}
-  .empty{
-    text-align:center; color:var(--muted); font-size:14px; padding:28px 14px;
-    background:#fff; border:1px dashed var(--line); border-radius:var(--radius);
-  }
-
-  /* ---------- review ---------- */
-  .okhead{text-align:center; margin:4px 0 12px}
-  .okhead .tick{
-    width:50px; height:50px; border-radius:50%; background:var(--green-soft); color:var(--green);
-    display:flex; align-items:center; justify-content:center; margin:0 auto 8px; font-size:25px; font-weight:700;
-  }
-  .okhead h2{margin:0; font-size:18px}
-  .okhead p{margin:4px 0 0; font-size:13px; color:var(--muted)}
-  .fields{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:12px 0 0}
-  .fields label{font-size:11px; color:var(--muted); display:block; margin-bottom:3px}
-  .fields input{padding:10px; border:1px solid var(--line); border-radius:10px; font-size:14px; width:100%}
-  .prevhint{font-size:12px; color:var(--muted); margin:14px 2px 8px}
-  .prevwrap{overflow:hidden}
-  .paper{
-    width:210mm; min-height:297mm; background:#fff; padding:12mm 11mm;
-    box-sizing:border-box; color:#111; font-family:Arial, sans-serif;
-    box-shadow:0 2px 14px rgba(18,32,58,.14); margin:0 auto 14px; position:relative;
-  }
-  .paper .co{text-align:center; padding-bottom:8px; margin-bottom:6px}
-  .paper .co .cn{font-size:19px; font-weight:700; text-decoration:underline; text-underline-offset:4px}
-  .paper .co .cs{font-size:10.5px; color:#555; margin-top:3px}
-  .paper .meta{display:flex; justify-content:space-between; align-items:flex-start; font-size:9.5px; color:#555; margin-top:6px}
-  .paper .meta .side{text-align:left; font-size:9px; border:1px solid #bbb; border-radius:3px; padding:2px 6px}
-  .paper .rgname{text-align:center; font-size:24px; font-weight:700; margin:10px 0 2px}
-  .paper .mix{text-align:center; font-size:12.5px; color:#1259c3; text-decoration:underline; text-underline-offset:3px; margin-bottom:4px}
-  .paper .counts{text-align:center; font-size:10.5px; color:#444; margin-bottom:14px}
-  .paper .ship{display:grid; grid-template-columns:repeat(3,1fr); gap:12px 16px; font-size:10.5px; margin-bottom:18px}
-  .paper .ship .f{display:flex; flex-direction:column; justify-content:flex-end}
-  .paper .ship .f .k{font-size:9px; color:#555; display:block; margin-bottom:2px}
-  .paper .ship .f .v{border-bottom:1px solid #333; min-height:17px; padding-bottom:2px; line-height:1.35}
-  .paper table{width:100%; border-collapse:collapse; font-size:11px}
-  .paper th,.paper td{border:1px solid #333; padding:5px 6px; text-align:center}
-  .paper th{background:#eef3fb; font-size:10.5px; font-weight:700}
-  .paper td.nm{text-align:right; font-size:10.5px; line-height:1.35}
-  .paper td.code{direction:ltr; font-size:10px}
-  .paper tr.tot td{background:#f6f8fb; font-weight:700}
-  .paper .foot{
-    position:absolute; bottom:10mm; left:11mm; right:11mm; text-align:center;
-    font-size:8.5px; color:#777; border-top:1px solid #ddd; padding-top:6px;
-  }
-
-  /* ---------- orders list ---------- */
-  .ordcard{background:#fff; border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin-bottom:10px}
-  .ordcard .hd{display:flex; align-items:center; gap:8px}
-  .ordcard .hd .nm{font-size:15px; font-weight:700; flex:1; min-width:0}
-  .ordcard .items2{margin:8px 0 0; padding:0; list-style:none; border-top:1px dashed var(--line)}
-  .ordcard .items2 li{display:flex; gap:8px; padding:6px 0; border-bottom:1px dashed #eef2f7; font-size:12.5px}
-  .ordcard .items2 li .n{flex:1; min-width:0; color:#2b3a52}
-  .ordcard .items2 li .q{white-space:nowrap; color:var(--muted); direction:ltr}
-  .datebox{display:flex; align-items:center; gap:10px; background:#fff; border:1px solid var(--line); border-radius:14px; padding:10px 14px; margin-bottom:12px}
-  .datebox label{font-size:13px; color:var(--muted)}
-  .datebox input{flex:1; border:none; padding:6px 0; font-size:15px; font-weight:700; text-align:left; direction:ltr; outline:none}
-  .totals{
-    background:#fff; border:1px solid var(--line); border-radius:14px;
-    padding:12px 14px; margin-top:12px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; text-align:center;
-  }
-  .totals .k{font-size:11px; color:var(--muted)}
-  .totals .v{font-size:17px; font-weight:700}
-
-  #printRoot{display:none}
-  @media print{
-    @page{size:A4 portrait; margin:0}
-    html,body{background:#fff !important; padding:0 !important; margin:0 !important}
-    body > *{display:none !important}
-    #printRoot{display:block !important}
-    #printRoot .paper{box-shadow:none; margin:0; width:210mm; min-height:297mm; page-break-after:always; break-after:page; padding:12mm 11mm}
-    #printRoot .paper:last-child{page-break-after:auto; break-after:auto}
-  }
-</style>
-<style id="portalHomeBtn">
-.phb{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;height:38px;padding:0 13px;border-radius:19px;border:1px solid var(--line);background:#fff;color:var(--ink);font-family:inherit;font-size:13px;font-weight:700;line-height:1;text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:transparent}
-.phb svg{width:17px;height:17px;flex:0 0 auto;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.phb:active{opacity:.65}
-@media(max-width:380px){.phb{padding:0 10px;gap:4px}.phb span{font-size:12px}}
-
+  *{box-sizing:border-box}
+  body{margin:0; font-family:Arial, "Segoe UI", Tahoma, sans-serif; background:var(--bg); color:var(--ink); line-height:1.7}
+  .top{background:var(--blue); color:#fff; padding:20px 18px 22px}
+  .top .in{max-width:860px; margin:0 auto; display:flex; align-items:center; gap:13px}
+  .logo{width:46px; height:46px; border-radius:13px; background:rgba(255,255,255,.16); display:flex; align-items:center; justify-content:center; flex:none}
+  .logo svg{width:26px; height:26px; stroke:#fff; fill:none; stroke-width:2.3; stroke-linecap:round}
+  .top h1{margin:0; font-size:20px; letter-spacing:.2px}
+  .top .sub{font-size:12.5px; opacity:.9}
+  .wrap{max-width:860px; margin:0 auto; padding:16px 14px 34px}
+  .hint{background:var(--blue-soft); border:1px solid var(--blue-line); color:var(--blue-2); border-radius:12px; padding:10px 13px; font-size:12.5px; font-weight:700; margin-bottom:14px}
+  .step{display:flex; align-items:center; gap:13px; background:var(--card); border:1px solid var(--line); border-radius:15px; padding:14px 15px; margin-bottom:10px; text-decoration:none; color:inherit; transition:.15s}
+  .step:hover{border-color:var(--blue); transform:translateY(-1px)}
+  .n{width:36px; height:36px; border-radius:11px; background:var(--blue-soft); color:var(--blue-2); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:16px; flex:none}
+  .step .tx{flex:1; min-width:0}
+  .step .t{font-size:15px; font-weight:800; margin-bottom:2px}
+  .step .d{font-size:12.5px; color:var(--muted)}
+  .step .go{color:var(--blue-2); font-weight:800; font-size:12.5px; flex:none}
+  .step.opt{opacity:.96}
+  .sep{font-size:12px; font-weight:800; color:var(--muted); margin:16px 4px 8px}
+  .foot{margin-top:18px; font-size:11.5px; color:var(--muted); text-align:center; line-height:1.9}
+  .chip{display:inline-block; border:1px solid var(--line); background:var(--card); border-radius:999px; padding:3px 9px; font-size:11px; font-weight:700; color:var(--muted); margin:0 2px}
+  .chip.g{color:var(--green); border-color:#bfe4cd; background:var(--green-soft)}
+  .chip.a{color:var(--amber); border-color:#f0d9be; background:var(--amber-soft)}
 </style>
 </head>
 <body>
 
-<header class="topbar">
-  <button class="iconbtn hidden" id="newRegionBtn" aria-label="منطقة تانية">
-    <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>منطقة</span>
-  </button>
-  <div class="grow">
-    <h1 id="pageTitle">طلبيات المناطق</h1>
-    <div class="sub" id="fileDate">توزيع منتجات اليوم</div>
+<header class="top">
+  <div class="in">
+    <div class="logo"><svg viewBox="0 0 24 24"><path d="M4 18V9M10 18V5M16 18v-6M22 18H2"/></svg></div>
+    <div>
+      <h1>طلبيات المناطق — مشروع العبور</h1>
+      <div class="sub">الشركة العربية المتحدة للصناعات الغذائية · إدارة المخازن</div>
+    </div>
   </div>
-  <button class="chipbtn" id="regionBtn">اختر المنطقة</button>
-  <a class="phb" href="https://khaledeltony.github.io/morning-brief/" title="الصفحة الرئيسية" aria-label="الصفحة الرئيسية"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"></path></svg><span>الرئيسية</span></a>
 </header>
 
-<main>
-  <!-- 1. regions -->
-  <section id="viewRegion" class="view">
-    <div class="hint">اختر المنطقة، بعدين اكتب الكميات قدام الأصناف اللي محتاجها بس.</div>
-    <input id="regionSearch" class="search" placeholder="ابحث عن منطقة…" autocomplete="off">
-    <ul id="regionList" class="list"></ul>
-    <button class="btn ghost hidden" id="allOrdersBtn" style="margin-top:14px">كل الطلبيات المحفوظة</button>
-  </section>
+<div class="wrap">
+  <div class="hint">اتبع الخطوات بالترتيب من فوق لتحت. كل صفحة فيها شريط تنقّل في الأعلى، وزرار «الرئيسية» يرجّعك هنا في أي وقت.</div>
 
-  <!-- 2. the one entry screen -->
-  <section id="viewShop" class="view hidden">
-    <div class="searchbar">
-      <input id="itemSearch" class="search" placeholder="ابحث بكود الصنف أو كلمتين من الاسم…" autocomplete="off">
-      <div class="controls">
-        <div class="useg">
-          <button id="uSkid" data-u="skid">سكيب</button>
-          <button id="uFart" data-u="fart" class="on">فارت</button>
-        </div>
-        <button class="fchip" id="hideZero">إخفاء غير المتوفر</button>
-      </div>
-      <div class="countline" id="searchHint"></div>
+  <a class="step" href="balances.html">
+    <div class="n">١</div>
+    <div class="tx"><div class="t">رفع ملف الأرصدة</div><div class="d">ترفع ملف الأرصدة، فيبقى الرصيد المتاح ظاهرًا جانب كل صنف في الجدول.</div></div>
+    <div class="go">ابدأ ›</div>
+  </a>
+
+  <a class="step" href="matrix.html">
+    <div class="n">٢</div>
+    <div class="tx"><div class="t">جدول الطلبيات (الإدخال)</div><div class="d">اختيار المناطق، ثم إدخال الكميات بالفرط — أو بالإدخال السريع: كود · Tab · كمية · Enter. وفيه بحث يصفّي الأصناف على المطابق فقط.</div></div>
+    <div class="go">افتح ›</div>
+  </a>
+
+  <a class="step" href="confirm.html">
+    <div class="n">٣</div>
+    <div class="tx"><div class="t">تأكيد الطلبيات (واحد واحد)</div><div class="d">مراجعة كل طلبية وتأكيدها، وفي الآخر مراجعة شاملة وإقفال الدفعة.</div></div>
+    <div class="go">افتح ›</div>
+  </a>
+
+  <a class="step" href="shipping.html">
+    <div class="n">٤</div>
+    <div class="tx"><div class="t">تأكيد الشحن</div><div class="d">الطلبيات المؤكدة فقط: تحميل، ثم تأكيد الشحن مع اسم المسؤول والمساعد ورقم البوابة ووقتي وصول السيارة وانتهاء الشحن.</div></div>
+    <div class="go">افتح ›</div>
+  </a>
+
+  <a class="step" href="admin.html">
+    <div class="n">٥</div>
+    <div class="tx"><div class="t">لوحة الحالة</div><div class="d">حالة كل طلبية لحظة بلحظة، وطلبات التعديل، وسجل التعديلات (مين غيّر إيه وامتى).</div></div>
+    <div class="go">افتح ›</div>
+  </a>
+
+  <a class="step" href="report.html">
+    <div class="n">٦</div>
+    <div class="tx"><div class="t">تقرير آخر اليوم</div><div class="d">ملخص التحميل والنواقص — للطباعة أو الحفظ PDF. ولما التحميل يخلص يظهر شريط «التحميل خلص» والإرسال يدوي منك.</div></div>
+    <div class="go">افتح ›</div>
+  </a>
+
+  <div class="sep">ملاحظات</div>
+  <div class="step opt" style="cursor:default">
+    <div class="n" style="background:var(--green-soft); color:var(--green)">✓</div>
+    <div class="tx">
+      <div class="t">الحفظ والإشعارات</div>
+      <div class="d">كل إدخال يُحفظ أولًا بأول على الجهاز، ويُسجَّل في سجل التعديلات. الإشعارات بين الأدوار داخل التطبيق فقط — لا يوجد أي إرسال تلقائي لأي شخص.</div>
     </div>
-    <ul class="items" id="itemList"></ul>
-  </section>
-
-  <!-- 3. review -->
-  <section id="viewReview" class="view hidden">
-    <div class="okhead">
-      <div class="tick">✓</div>
-      <h2 id="revTitle">الطلبية اتسجلت</h2>
-      <p id="revSub"></p>
-    </div>
-    <div class="fields">
-      <div><label>اسم مسؤول الشحن</label><input id="fOfficer" placeholder="—"></div>
-      <div><label>اسم السائق</label><input id="fDriver" placeholder="—"></div>
-      <div><label>رقم السيارة</label><input id="fCar" placeholder="—"></div>
-      <div><label>وقت الشحن</label><input id="fTime" placeholder="—"></div>
-    </div>
-    <div class="prevhint">معاينة ورقة الطلبية (A4 — صفحة لكل منطقة عند الطباعة):</div>
-    <div class="prevwrap" id="prevWrap"><div id="paperScale"></div></div>
-    <button class="btn" id="pdfBtn">حفظ / طباعة PDF</button>
-    <button class="btn ghost" id="xlsBtn">تنزيل ملف Excel</button>
-    <button class="btn ghost" id="backToEditBtn">تعديل الطلبية</button>
-    <button class="btn ghost" id="allOrdersBtn2">كل الطلبيات</button>
-  </section>
-
-  <!-- 4. all orders -->
-  <section id="viewOrders" class="view hidden">
-    <div id="ordersBody"></div>
-  </section>
-</main>
-
-<!-- fixed bottom bar -->
-<div class="bottombar" id="bottomBar">
-  <div class="info">
-    <div class="t" id="barTitle">مفيش أصناف</div>
-    <div class="s" id="barSub">اكتب الكميات قدام الأصناف</div>
   </div>
-  <button class="go" id="barGo" disabled>تم</button>
+  <div class="step opt" style="cursor:default">
+    <div class="n" style="background:var(--amber-soft); color:var(--amber)">!</div>
+    <div class="tx">
+      <div class="t">حاليًا: كل جهاز على حدة</div>
+      <div class="d">قاعدة البيانات المشتركة بين الأجهزة لم تُفعّل بعد، فكل جهاز يحفظ شغله لنفسه. الشارة أعلى الصفحات تقول «بيانات هذا الجهاز فقط» حتى يتم الربط.</div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span class="chip g">نسخة التجربة</span>
+    <span class="chip a">مشروع العبور فقط</span>
+    <span class="chip">عربي فصحى · English · وضع ليلي</span>
+    <div style="margin-top:8px">التصميم والمتابعة: خالد التوني</div>
+  </div>
 </div>
 
-<div id="printRoot"></div>
-
-<script src="data.js"></script>
-<script src="xlsx.full.min.js"></script>
-<script src="app.js"></script>
 </body>
 </html>
