@@ -193,9 +193,11 @@
   function hasAnyQty(code) {
     return state.regions.some(function (r) { return Number((state.qty[r] || {})[code]) > 0; });
   }
+  function filtering() { return String(itemFilter || '').trim().length > 0; }
   function visibleItems() {
     var list = searchItems(itemFilter);
-    if (!showAll) {
+    /* لو بيدوّر: كل المطابق يظهر حتى لو رصيده صفر، عشان ما يقولش «مفيش» وهو موجود */
+    if (!showAll && !filtering()) {
       list = list.filter(function (it) { return (Number(it.bal) || 0) > 0 || hasAnyQty(it.code); });
     }
     return list;
@@ -302,6 +304,10 @@
   }
   $('backBtn').addEventListener('click', showPick);
   $('itemSearch').addEventListener('input', function (e) { itemFilter = e.target.value; renderMatrix(); });
+  $('itemSearch').addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { e.target.value = ''; itemFilter = ''; renderMatrix(); }
+    if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); }
+  });
   $('showAllBtn').addEventListener('click', function () {
     showAll = !showAll;
     $('showAllBtn').classList.toggle('on', showAll);
@@ -325,6 +331,15 @@
         (inv ? 'فاتورة' : 'فاتورة') + '</button></th>';
     }).join('') + '</tr></thead>';
 
+    if (!rows.length) {
+      table.innerHTML = head + '<tbody><tr><td class="itemcol" colspan="' + (regions.length + 2) + '" style="padding:18px;text-align:center;color:#6b7a90">' +
+        'لا يوجد صنف مطابق لـ«' + esc(String(itemFilter).trim()) + '» — جرّب جزء من الكلمة أو الكود.' +
+        '<br><br><button type="button" class="btn sm ghost" id="mClear2">مسح البحث</button></td></tr></tbody>';
+      var c2 = $('mClear2');
+      if (c2) c2.addEventListener('click', function () { itemFilter = ''; $('itemSearch').value = ''; renderMatrix(); });
+      updateStats();
+      return;
+    }
     var body = '<tbody>' + rows.map(function (it) {
       var cells = regions.map(function (r) {
         var v = Number((state.qty[r] || {})[it.code]) || 0;
@@ -504,7 +519,16 @@
       Object.keys(o).forEach(function (c) { if (Number(o[c]) > 0) seen[c] = 1; });
     });
     filled = Object.keys(seen).length;
-    $('mStat').innerHTML = '<b>' + state.regions.length + '</b> منطقة · <b>' + filled + '</b> صنف مُدخل · الإجمالي <b>' + fmt(grandTotal()) + '</b> فرط';
+    var extra = '';
+    if (filtering()) {
+      extra = ' · <span class="mfnd"><b>' + visibleItems().length + '</b> صنف مطابق «' + esc(String(itemFilter).trim()) + '»' +
+        ' <button type="button" class="mfclear" id="mClear">مسح</button></span>';
+    }
+    $('mStat').innerHTML = '<b>' + state.regions.length + '</b> منطقة · <b>' + filled + '</b> صنف مُدخل · الإجمالي <b>' + fmt(grandTotal()) + '</b> فرط' + extra;
+    var cl = $('mClear');
+    if (cl) cl.addEventListener('click', function () {
+      itemFilter = ''; $('itemSearch').value = ''; renderMatrix();
+    });
   }
   function refreshTotals() {
     if (typeof renderConfirmBar === 'function') { try { renderConfirmBar(); } catch (e) { } }
