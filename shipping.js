@@ -212,10 +212,11 @@
     U.setMeta(date, shipRegion, 'shipEnd', String($('smEnd').value || '').trim());
     try { if (officer) localStorage.setItem('uac_last_officer_v1', officer); } catch (e) { }
     U.setStatus(date, shipRegion, 'shipped');
-    var short = U.shortOf(date, shipRegion).length;
+    var rgn = shipRegion;
+    var short = U.shortOf(date, rgn).length;
     closeShipModal();
     renderAll();
-    toast(short ? ('تم الشحن ' + shipRegion + ' — ناقص ' + short + ' صنف') : ('تم الشحن ' + shipRegion + ' كاملة ✓'));
+    toast(short ? ('تم الشحن ' + rgn + ' — ناقص ' + short + ' صنف') : ('تم الشحن ' + rgn + ' كاملة ✓'));
   });
   $('smCancel').addEventListener('click', closeShipModal);
   $('smClose').addEventListener('click', closeShipModal);
