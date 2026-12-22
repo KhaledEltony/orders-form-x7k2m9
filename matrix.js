@@ -26,41 +26,18 @@
   }
 
   var BY_CODE = new Map(ITEMS.map(function (i) { return [i.code, i]; }));
-  var STORE = 'uac_grid_v1';
+  var U = window.UacStore;
+  var ST = U.STATUS;
+  var ROLE = window.Shell ? Shell.require('matrix', ['entry', 'admin']) : U.role();
+  if (!ROLE) return;
 
-  var state = load();
-  bindDay();
+  var state = U.get();
   var regionFilter = '', itemFilter = '', showAll = false;
 
-  /* ---------------- state ---------------- */
-  function load() {
-    var def = { date: (D.meta && D.meta.date) || today(), days: {}, regions: [], qty: {} };
-    try {
-      var raw = localStorage.getItem(STORE);
-      if (raw) {
-        var s = JSON.parse(raw);
-        if (s && typeof s === 'object') {
-          if (s.days && typeof s.days === 'object') {
-            if (!s.date) s.date = (D.meta && D.meta.date) || today();
-            return s;
-          }
-          if (Array.isArray(s.regions)) {
-            var d = s.date || def.date;
-            def.date = d;
-            def.days[d] = { regions: s.regions, qty: s.qty || {} };
-            return def;
-          }
-        }
-      }
-    } catch (e) { }
-    return def;
-  }
+  /* ---------------- state (التخزين كله في store.js) ---------------- */
   function ensureDay(dstr) {
-    if (!state.days[dstr]) state.days[dstr] = { regions: [], qty: {} };
-    var d = state.days[dstr];
-    if (!Array.isArray(d.regions)) d.regions = [];
-    if (!d.qty) d.qty = {};
-    if (!d.inv || typeof d.inv !== 'object') d.inv = {};
+    var d = U.day(dstr);
+    state.days[dstr] = d;
     return d;
   }
   function bindDay() {
@@ -68,8 +45,31 @@
     state.regions = d.regions;
     state.qty = d.qty;
     state.inv = d.inv;
+    state.status = d.status;
+    state.meta = d.meta;
+  }
+  bindDay();
+
+  function save() {
+    var d = ensureDay(state.date);
+    d.regions = state.regions;
+    d.qty = state.qty;
+    d.inv = state.inv;
+    U.save();
   }
   function invOf(r) { return (state.inv && state.inv[r]) || ''; }
+  function stOf(r) { return (state.status && state.status[r]) || 'draft'; }
+  function isLocked(r) { return stOf(r) !== 'draft'; }
+  function setStatus(r, st) {
+    var d = ensureDay(state.date);
+    d.status[r] = st;
+    if (!d.meta[r]) d.meta[r] = {};
+    var stamp = U.nowISO();
+    if (st === 'confirmed') d.meta[r].confirmedAt = stamp;
+    if (st === 'draft') { d.meta[r].confirmedAt = null; }
+    state.status = d.status; state.meta = d.meta;
+    U.save();
+  }
   function dayFilled(dstr) {
     var day = state.days[dstr];
     if (!day || !day.qty) return 0;
@@ -86,9 +86,6 @@
       Object.keys(day.qty[r] || {}).forEach(function (c) { t += Number(day.qty[r][c]) || 0; });
     });
     return t;
-  }
-  function save() {
-    try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { }
   }
   function today() {
     var d = new Date(), p = function (n) { return String(n).padStart(2, '0'); };
@@ -257,7 +254,9 @@
 
     var head = '<thead><tr><th class="itemcol">الصنف</th><th class="rtotcol">إجمالي</th>' + regions.map(function (r) {
       var inv = invOf(r);
+      var stc = ST[stOf(r)] || ST.draft;
       return '<th data-r="' + esc(r) + '">' + esc(r) +
+        '<span class="hchip ' + stc.color + '">' + stc.label + '</span>' +
         '<span class="cn" data-rcount="' + esc(r) + '">' + regionFilled(r) + ' صنف</span>' +
         '<button class="invbtn' + (inv ? ' has' : '') + '" data-inv="' + esc(r) + '" title="' + (inv ? 'فاتورة SAP محفوظة' : 'حط لينك فاتورة SAP') + '">' +
         '<svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"/></svg>' +
@@ -267,8 +266,10 @@
     var body = '<tbody>' + rows.map(function (it) {
       var cells = regions.map(function (r) {
         var v = Number((state.qty[r] || {})[it.code]) || 0;
-        return '<td class="cell' + (v > 0 ? ' on' : '') + '"><input class="qin" type="text" inputmode="decimal" autocomplete="off"' +
-          ' data-r="' + esc(r) + '" data-c="' + esc(it.code) + '" value="' + (v > 0 ? v : '') + '" placeholder="—"></td>';
+        var lk = isLocked(r);
+        return '<td class="cell' + (v > 0 ? ' on' : '') + (lk ? ' locked' : '') + '"><input class="qin" type="text" inputmode="decimal" autocomplete="off"' +
+          ' data-r="' + esc(r) + '" data-c="' + esc(it.code) + '" value="' + (v > 0 ? v : '') + '" placeholder="—"' +
+          (lk ? ' readonly tabindex="-1"' : '') + '></td>';
       }).join('');
       var bal = Number(it.bal) || 0;
       return '<tr data-code="' + esc(it.code) + '">' +
@@ -287,6 +288,69 @@
     table.innerHTML = head + body + foot;
     fitCells();
     updateStats();
+    renderConfirmBar();
+  }
+
+  /* ---------------- تأكيد الطلبيات ---------------- */
+  var PILL = { draft: '', confirmed: 'done', loading: 'load', shipped: 'ship', notarrived: 'na' };
+  function renderConfirmBar() {
+    var bar = $('confirmBar');
+    if (!bar) return;
+    var regions = state.regions;
+    if (!regions.length) { bar.innerHTML = ''; return; }
+    var conf = 0;
+    regions.forEach(function (r) { if (stOf(r) !== 'draft') conf++; });
+    var html = '<span class="ttl">تأكيد الطلبيات ' + conf + ' / ' + regions.length + '</span>';
+    html += regions.map(function (r) {
+      var st = stOf(r), stc = ST[st] || ST.draft, n = regionFilled(r);
+      var act = '';
+      if (st === 'draft') act = '<button type="button" data-cf="' + esc(r) + '">تأكيد</button>';
+      else if (st === 'confirmed') act = '<button type="button" class="gh" data-uc="' + esc(r) + '">تراجع</button>';
+      else act = '<span class="lock">مقفولة</span>';
+      return '<span class="rpill ' + PILL[st] + '">' +
+        '<span class="nm">' + esc(r) + '</span>' +
+        '<span class="q">' + n + ' صنف · ' + fmt(regionTotal(r)) + '</span>' +
+        '<span class="q" style="font-weight:800">' + stc.label + '</span>' + act + '</span>';
+    }).join('');
+    html += '<span class="grow"></span>';
+    if (conf < regions.length) {
+      html += '<button type="button" class="btn sm" id="confirmAllBtn" style="flex:none">تأكيد كل المناطق</button>';
+    }
+    bar.innerHTML = html;
+  }
+
+  function confirmRegion(r) {
+    if (!regionFilled(r)) { toast('مفيش كميات في ' + r + ' — اكتب الطلب الأول'); return; }
+    setStatus(r, 'confirmed');
+    renderMatrix();
+    toast('اتأكدت طلبية ' + r + ' — بقت عند الشحن');
+  }
+  function unconfirmRegion(r) {
+    var st = stOf(r);
+    if (st === 'loading' || st === 'shipped') { toast('الطلبية ' + (ST[st] || ST.draft).long + ' — مينفعش ترجع مسودة'); return; }
+    setStatus(r, 'draft');
+    renderMatrix();
+    toast('رجعت مسودة: ' + r);
+  }
+  function confirmAll() {
+    var n = 0, skipped = 0;
+    state.regions.forEach(function (r) {
+      if (stOf(r) !== 'draft') return;
+      if (regionFilled(r)) { setStatus(r, 'confirmed'); n++; } else skipped++;
+    });
+    renderMatrix();
+    toast(n ? ('اتأكدت ' + n + ' منطقة' + (skipped ? (' · ' + skipped + ' من غير كميات مااتأكدتش') : '')) : 'مفيش مناطق فيها كميات تتأكد');
+  }
+
+  var cbar = $('confirmBar');
+  if (cbar) {
+    cbar.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-cf]');
+      if (b) { confirmRegion(b.getAttribute('data-cf')); return; }
+      var u = e.target.closest('[data-uc]');
+      if (u) { unconfirmRegion(u.getAttribute('data-uc')); return; }
+      if (e.target.closest('#confirmAllBtn')) confirmAll();
+    });
   }
 
   function fitCells() {
@@ -336,6 +400,7 @@
     $('mStat').innerHTML = '<b>' + state.regions.length + '</b> منطقة · <b>' + filled + '</b> صنف متعبّى · الإجمالي <b>' + fmt(grandTotal()) + '</b> فرط';
   }
   function refreshTotals() {
+    if (typeof renderConfirmBar === 'function') { try { renderConfirmBar(); } catch (e) { } }
     state.regions.forEach(function (r) {
       var col = document.querySelector('[data-coltot="' + cssEsc(r) + '"]');
       if (col) col.textContent = fmt(regionTotal(r));
@@ -357,6 +422,11 @@
   table.addEventListener('input', function (e) {
     var inp = e.target.closest('.qin');
     if (!inp) return;
+    if (inp.hasAttribute('readonly')) {
+      var rr = inp.getAttribute('data-r');
+      toast('طلبية ' + rr + ' ' + (ST[stOf(rr)] || ST.draft).long + ' — مفيش تعديل مباشر');
+      return;
+    }
     var r = inp.getAttribute('data-r'), code = inp.getAttribute('data-c');
     var raw = String(inp.value).replace(/[^\d.]/g, '');
     var v = parseFloat(raw);

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1259c3">
+<meta name="robots" content="noindex, nofollow">
+<title>تأكيد الشحن — طلبيات المناطق</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231259c3'/><path d='M12 22h22v16H12zM34 28h9l7 7v3H34z' fill='none' stroke='white' stroke-width='4' stroke-linejoin='round'/><circle cx='21' cy='44' r='4' fill='white'/><circle cx='44' cy='44' r='4' fill='white'/></svg>">
+<link rel="stylesheet" href="ui.css">
+<style>
+  .kpis{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-bottom:12px}
+  .kpi{background:#fff; border:1px solid var(--line); border-radius:14px; padding:11px 13px}
+  .kpi .n{font-size:22px; font-weight:800; line-height:1.2}
+  .kpi .l{font-size:12px; color:var(--muted); font-weight:700}
+  .kpi.wait .n{color:var(--amber)} .kpi.load .n{color:var(--blue)} .kpi.ship .n{color:var(--green)} .kpi.na .n{color:var(--red)}
+  .tabs{display:flex; gap:7px; overflow-x:auto; margin-bottom:12px}
+  .tab{border:1px solid var(--line); background:#fff; color:#3b4a63; border-radius:999px; padding:7px 13px; font-size:12.5px; font-weight:700; white-space:nowrap}
+  .tab.on{background:var(--blue); border-color:var(--blue); color:#fff}
+  .ocard{background:#fff; border:1px solid var(--line); border-radius:14px; margin-bottom:11px; overflow:hidden}
+  .ohd{display:flex; align-items:center; gap:10px; padding:11px 14px; border-bottom:1px solid var(--line); background:#fbfcfe}
+  .ohd .rgn{font-size:15.5px; font-weight:800}
+  .ohd .tot{font-size:12.5px; color:var(--muted); font-weight:700}
+  .ohd .sp{flex:1}
+  .obd{padding:11px 14px}
+  .oline{display:grid; grid-template-columns:86px 1fr 90px 70px; gap:8px; font-size:12.5px; padding:5px 0; border-bottom:1px dashed #eef1f6}
+  .oline:last-child{border-bottom:0}
+  .oline .cd{font-weight:800; color:var(--blue-2); direction:ltr; text-align:right}
+  .oline .qy{font-weight:800; text-align:left; direction:ltr}
+  .oline .sk{color:var(--muted); text-align:left; direction:ltr}
+  .oline.head{color:var(--muted); font-weight:700; font-size:11.5px; border-bottom:1px solid var(--line)}
+  .oact{display:flex; gap:8px; flex-wrap:wrap; padding:10px 14px; border-top:1px solid var(--line); background:#fbfcfe}
+  .waitbox{padding:14px; font-size:13px; color:var(--muted); display:flex; align-items:center; gap:8px}
+  .invlink{display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:800; color:var(--blue-2); text-decoration:none; border:1px solid var(--blue-line); background:var(--blue-soft); border-radius:9px; padding:6px 10px}
+  .qrow{display:grid; grid-template-columns:80px 1fr 96px; gap:8px; align-items:center; padding:5px 0; font-size:12.5px}
+  .qrow input{width:100%; padding:7px 9px; border:1px solid var(--line); border-radius:9px; text-align:center; font-weight:800; direction:ltr}
+  .qrow .nm2{color:#3b4a63}
+  .qhint{font-size:12px; color:var(--muted); margin:0 0 10px}
+  @media (max-width:720px){
+    .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .oline{grid-template-columns:70px 1fr 70px}
+    .oline .sk{display:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo"><svg viewBox="0 0 24 24"><path d="M3 7h11v8H3zM14 10h4l3 3v2h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg></div>
+    <div style="min-width:0">
+      <h1>تأكيد الشحن — طلبيات المناطق</h1>
+      <div class="sub" id="subline">بتشوف الطلبيات المؤكدة بس</div>
+    </div>
+  </div>
+  <div class="topdate">
+    <label for="dayInput">اليوم</label>
+    <input type="date" id="dayInput">
+  </div>
+</header>
+
+<nav class="pagenav" id="pagenav"></nav>
+
+<div class="wrap">
+  <div class="kpis" id="kpis"></div>
+  <div class="tabs" id="tabs"></div>
+  <div id="list"></div>
+</div>
+
+<div class="toast hidden" id="toast"></div>
+
+<!-- modal: تم الشحن -->
+<div class="modal hidden" id="shipModal">
+  <div class="modal-card" style="max-width:600px">
+    <div class="modal-hd">
+      <h2>تم الشحن — <span id="smRegion"></span></h2>
+      <button class="modal-x" id="smClose">×</button>
+    </div>
+    <div class="modal-bd">
+      <p class="qhint">الكميات جاهزة بالطلب. لو اتحمل أقل، عدّل الرقم — الفرق يظهر في تقرير آخر اليوم كـ«ناقص».</p>
+      <div id="smRows"></div>
+      <div class="field" style="margin-top:14px">
+        <label for="smInv">لينك فاتورة SAP (اختياري — من OneDrive الشركة)</label>
+        <input id="smInv" type="text" dir="ltr" placeholder="https://…">
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn green" id="smSave">تأكيد الشحن</button>
+      <button class="btn ghost" id="smCancel">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<script src="store.js"></script>
+<script src="shell.js"></script>
+<script src="data.js"></script>
+<script src="shipping.js"></script>
+</body>
+</html>

@@ -281,6 +281,31 @@
     td.cell input{font-size:14px; padding:8px 5px}
     .mfoot{margin:10px 12px 18px}
   }
+
+  /* ---------- confirmation strip ---------- */
+  .cbar{display:flex; align-items:center; gap:8px; padding:9px 16px; background:#fff; border-bottom:1px solid var(--line); overflow-x:auto}
+  .cbar .ttl{font-size:12px; font-weight:800; color:var(--muted); flex:none; margin-left:2px}
+  .cbar .grow{flex:1}
+  .rpill{display:flex; align-items:center; gap:7px; border:1px solid var(--line); border-radius:999px; padding:5px 6px 5px 11px; font-size:12px; font-weight:700; flex:none; background:#fff; color:var(--ink)}
+  .rpill .nm{max-width:120px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .rpill .q{color:var(--muted); font-weight:700; font-size:11.5px}
+  .rpill.done{background:var(--green-soft); border-color:#cbe8d8; color:var(--green)}
+  .rpill.load{background:var(--blue-soft); border-color:var(--blue-line); color:var(--blue-2)}
+  .rpill.ship{background:#eef1f6; border-color:#e1e6ee; color:#5b6a80}
+  .rpill.na{background:#fdecea; border-color:#f3cdc9; color:var(--red)}
+  .rpill button{border:1px solid var(--blue); background:var(--blue); color:#fff; border-radius:999px; padding:3px 9px; font-size:11.5px; font-weight:800}
+  .rpill button:hover{background:var(--blue-2)}
+  .rpill .lock{font-size:11.5px; font-weight:800}
+  .cell.locked input{background:#f4f6fa; color:#5b6a80; cursor:not-allowed}
+  .cell.locked input:focus{box-shadow:none; border-color:var(--line)}
+  .rpill button.gh{border-color:var(--line); background:#fff; color:var(--muted)}
+  .rpill button.gh:hover{background:#f5f8fc; color:var(--red)}
+  .hchip{display:inline-block; margin:2px 0 3px; border-radius:999px; padding:1px 7px; font-size:10.5px; font-weight:800; border:1px solid transparent}
+  .hchip.grey{background:#eef1f6; color:#5b6a80; border-color:#e1e6ee}
+  .hchip.amber{background:var(--amber-soft); color:var(--amber); border-color:#f3ddb8}
+  .hchip.blue{background:var(--blue-soft); color:var(--blue-2); border-color:var(--blue-line)}
+  .hchip.green{background:var(--green-soft); color:var(--green); border-color:#cbe8d8}
+  .hchip.red{background:#fdecea; color:var(--red); border-color:#f3cdc9}
 </style>
 </head>
 <body>
@@ -300,17 +325,7 @@
   </div>
 </header>
 
-<nav class="pagenav">
-  <a class="pn" href="https://khaledeltony.github.io/morning-brief/">
-    <svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>الرئيسية
-  </a>
-  <a class="pn on" href="matrix.html">
-    <svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16M9 3v18M15 3v18"/></svg>جدول الطلبيات
-  </a>
-  <a class="pn" href="balances.html">
-    <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 20h16"/></svg>رفع ملف الأرصدة
-  </a>
-</nav>
+<nav class="pagenav" id="pagenav"></nav>
 
 <!-- 1) region pick -->
 <section id="pickView">
@@ -351,6 +366,7 @@
       <button class="btn ghost" id="xlsBtn" disabled>تصدير إكسل</button>
     </div>
   </div>
+  <div class="cbar" id="confirmBar"></div>
   <div class="mwrap" id="mwrap">
     <table class="matrix" id="matrix"></table>
   </div>
@@ -392,6 +408,8 @@
 
 <div id="printRoot"></div>
 
+<script src="store.js"></script>
+<script src="shell.js"></script>
 <script src="data.js"></script>
 <script src="xlsx.full.min.js"></script>
 <script src="matrix.js"></script>
