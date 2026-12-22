@@ -231,7 +231,7 @@
     w = Math.max(64, Math.min(100, w));
     var t = $('matrix');
     t.style.setProperty('--cellw', w + 'px');
-    t.style.width = (itemw + 84 + n * w + 1) + 'px';
+    t.style.width = Math.max(avail, itemw + 84 + n * w + 1) + 'px';
   }
   window.addEventListener('resize', function () {
     if (!$('matrixView').classList.contains('hidden')) fitCells();
