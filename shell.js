@@ -40,6 +40,7 @@
   function nav(activeId) {
     var el = document.getElementById('pagenav');
     if (!el) return;
+    currentPage = activeId;
     var role = UacStore.role();
     var html = '<a class="pn" href="https://khaledeltony.github.io/morning-brief/">' +
       '<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>الرئيسية</a>';
@@ -53,11 +54,74 @@
       html += '<div class="rolechip">الدور: <b>' + roleName(role) + '</b>' +
         '<button type="button" id="switchRole">تبديل</button></div>';
     }
+    html += '<span class="syncchip" id="syncChip"></span>' + bellHtml();
     if (window.I18n) html += I18n.toggleHtml();
     el.innerHTML = html;
     var sw = document.getElementById('switchRole');
     if (sw) sw.addEventListener('click', function () { showChooser(); });
+    var bl = document.getElementById('bellBtn');
+    if (bl) bl.addEventListener('click', openNotifs);
     if (window.I18n) I18n.wireToggles();
+    wireSync();
+  }
+
+  /* ---------------- الإشعارات ---------------- */
+  function bellHtml() {
+    var n = 0;
+    try { n = UacStore.unreadCount(); } catch (e) { }
+    return '<button type="button" class="bell' + (n ? ' has' : '') + '" id="bellBtn" title="الإشعارات">' +
+      '<svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6v3l-2 4h16l-2-4V9a6 6 0 0 0-6-6z"/><path d="M9.5 19a2.5 2.5 0 0 0 5 0"/></svg>' +
+      (n ? '<i>' + (n > 9 ? '9+' : n) + '</i>' : '') + '</button>';
+  }
+  function openNotifs() {
+    var old = document.getElementById('notifPanel');
+    if (old) { old.remove(); return; }
+    var list = [];
+    try { list = UacStore.notifs(); } catch (e) { }
+    var me = UacStore.role();
+    var mine = list.filter(function (n) { return n.to === me || n.to === 'all' || me === 'admin'; });
+    var div = document.createElement('div');
+    div.className = 'modal';
+    div.id = 'notifPanel';
+    var rows = mine.length ? mine.slice(0, 40).map(function (n) {
+      var d = new Date(n.at), p = function (x) { return String(x).padStart(2, '0'); };
+      var h = d.getHours(), ap = h >= 12 ? 'م' : 'ص'; h = h % 12; if (h === 0) h = 12;
+      var to = { ship: 'الشحن', admin: 'الأدمن', entry: 'الإدخال', all: 'الكل' }[n.to] || n.to;
+      return '<div class="nrow' + (n.unread ? ' unread' : '') + '">' +
+        '<div class="nh"><span class="nto">إلى ' + to + '</span>' +
+        '<span class="nt">' + p(d.getDate()) + '/' + p(d.getMonth() + 1) + ' — ' + p(h) + ':' + p(d.getMinutes()) + ' ' + ap + '</span></div>' +
+        '<div class="nx">' + n.text + '</div></div>';
+    }).join('') : '<div class="muted" style="padding:14px">لا توجد إشعارات بعد. الإشعارات جوه التطبيق بس — مفيش أي إرسال تلقائي لأي حد.</div>';
+    div.innerHTML = '<div class="modal-card" style="max-width:520px">' +
+      '<div class="modal-hd"><h2>الإشعارات</h2><button type="button" class="modal-x" id="notifClose">×</button></div>' +
+      '<div class="modal-bd" style="max-height:60vh;overflow:auto;padding:0">' + rows + '</div>' +
+      '<div class="modal-ft"><span class="muted" style="flex:1;font-size:11.5px">تنبيهات بين الأدوار جوه التطبيق. مفيش إرسال أوتوماتيك.</span>' +
+      '<button type="button" class="btn ghost" id="notifRead">تحديد الكل كمقروء</button></div></div>';
+    document.body.appendChild(div);
+    div.addEventListener('click', function (e) {
+      if (e.target === div || e.target.id === 'notifClose') { div.remove(); nav(currentPage); return; }
+      if (e.target.id === 'notifRead') { UacStore.markRead(); div.remove(); nav(currentPage); }
+    });
+  }
+
+  /* ---------------- حالة الاتصال ---------------- */
+  var currentPage = '';
+  function wireSync() {
+    var el = document.getElementById('syncChip');
+    if (!el) return;
+    el.onclick = function () {
+      if (!window.UacCloud || !UacCloud.configured()) return;
+      el.textContent = 'بيزامن…';
+      UacCloud.sync(function () { paintSync(); });
+    };
+    paintSync();
+  }
+  function paintSync() {
+    var el = document.getElementById('syncChip');
+    if (!el || !window.UacCloud) return;
+    var st = UacCloud.status();
+    el.className = 'syncchip' + (st.on ? (st.err ? ' off' : ' on') : '');
+    el.textContent = st.text + (st.pending ? ' · ' + st.pending + ' للرفع' : '');
   }
 
   function showChooser() {

@@ -1,31 +1,25 @@
 /* ============================================================
    store.js — طبقة التخزين الوحيدة للتطبيق
-   كل الصفحات (جدول الطلبيات · الشحن · الأدمن · التقرير) بتقرأ وتكتب
-   من هنا بس. لما الشيت المشترك يجهز، بنستبدل الدوال اللي تحت بس
-   (get/save + القراءة والكتابة) وكل الصفحات تفضل زي ما هي.
+   كل الصفحات بتقرأ وتكتب من هنا بس.
+   - الحفظ محلي أول بأول (localStorage) — الشغل ما يضيعش لو النت قطع.
+   - كل تغيير بيتسجل كـ«عملية» (op) في سجل: مين غيّر إيه وامتى.
+   - نفس العمليات بتتبعت للسحابة (cloud.js) لما القاعدة المشتركة تتظبط،
+     فالتلات أجهزة بيشوفوا نفس الشغل.
    ============================================================ */
 (function () {
   var KEY = 'uac_store_v2';
-  /* المشروع (الموديول). التطبيق الحالي بيشتغل على «العبور» بس،
-     لكن كل يوم/طلبية محفوظة بتحمل اسمها عشان نضيف موديول جديد بعدين
-     (البيع المباشر · أي مشروع تاني) من غير إعادة بناء الصفحات. */
+  var OLD = 'uac_grid_v1';
+  var ROLE_KEY = 'uac_role_v1';
   var MODULE_KEY = 'uac_module_v1';
+  var OUT_KEY = 'uac_outbox_v1';
+  var DEV_KEY = 'uac_device_v1';
+  var READ_KEY = 'uac_notif_read_v1';
+  var SEEN_KEY = 'uac_seen_ops_v1';
   var MODULES = [
     { id: 'ubour', name: 'العبور' },
     { id: 'direct', name: 'البيع المباشر' }
   ];
   var DEFAULT_MODULE = 'العبور';
-  function moduleName() {
-    try { return localStorage.getItem(MODULE_KEY) || DEFAULT_MODULE; } catch (e) { return DEFAULT_MODULE; }
-  }
-  function setModule(n) {
-    try { localStorage.setItem(MODULE_KEY, n || DEFAULT_MODULE); } catch (e) { }
-    var s = get(); s.module = n || DEFAULT_MODULE;
-    Object.keys(s.days || {}).forEach(function (k) { s.days[k].module = n || DEFAULT_MODULE; });
-    save();
-  }
-  var OLD = 'uac_grid_v1';          // نسخة قديمة — بتهاجر مرة واحدة
-  var ROLE_KEY = 'uac_role_v1';
 
   var STATUS = {
     draft: { key: 'draft', label: 'مسودة', long: 'قيد التجهيز', color: 'grey' },
@@ -35,6 +29,19 @@
     notarrived: { key: 'notarrived', label: 'لم تصل', long: 'لم تصل', color: 'red' }
   };
 
+  /* ---------------- تخزين آمن ---------------- */
+  var storageWarn = '';
+  function lsGet(k) {
+    try { return localStorage.getItem(k); } catch (e) { storageWarn = 'المتصفح رافض التخزين — الشغل مش محفوظ'; return null; }
+  }
+  function lsSet(k, v) {
+    try { localStorage.setItem(k, v); return true; }
+    catch (e) {
+      storageWarn = 'مساحة التخزين اتملّت — نزّل نسخة احتياطية';
+      return false;
+    }
+  }
+
   function pad(n) { return String(n).padStart(2, '0'); }
   function today() {
     var d = new Date();
@@ -42,6 +49,32 @@
   }
   function nowISO() { return new Date().toISOString(); }
 
+  function moduleName() { return lsGet(MODULE_KEY) || DEFAULT_MODULE; }
+  function setModule(n) {
+    lsSet(MODULE_KEY, n || DEFAULT_MODULE);
+    var s = get(); s.module = n || DEFAULT_MODULE;
+    save();
+  }
+
+  /* ---------------- الجهاز ---------------- */
+  function devId() {
+    var d = lsGet(DEV_KEY);
+    if (!d) {
+      d = 'dev-' + Math.random().toString(36).slice(2, 6);
+      lsSet(DEV_KEY, d);
+    }
+    return d;
+  }
+  function setDevName(n) {
+    lsSet(DEV_KEY, String(n || '').trim() || devId());
+  }
+
+  /* ---------------- الدور ---------------- */
+  function role() { return lsGet(ROLE_KEY) || ''; }
+  function setRole(r) { lsSet(ROLE_KEY, r || ''); }
+  var ROLE_NAME = { entry: 'إدخال الطلبيات', ship: 'تأكيد الشحن', admin: 'مدير النظام' };
+
+  /* ---------------- الشكل ---------------- */
   function blankDay() {
     return { module: moduleName(), regions: [], qty: {}, inv: {}, status: {}, meta: {}, ship: {} };
   }
@@ -53,21 +86,18 @@
     d.status = (d.status && typeof d.status === 'object') ? d.status : {};
     d.meta = (d.meta && typeof d.meta === 'object') ? d.meta : {};
     d.ship = (d.ship && typeof d.ship === 'object') ? d.ship : {};
-    if (!d.module) d.module = DEFAULT_MODULE;   /* الأيام القديمة = العبور */
+    if (!d.module) d.module = DEFAULT_MODULE;
     return d;
   }
 
-  /* ---------- migration from the old flat/grid shape ---------- */
   function migrate() {
-    var out = { version: 2, date: today(), module: DEFAULT_MODULE, days: {}, tickets: [], seq: 1 };
+    var out = { version: 3, date: today(), module: DEFAULT_MODULE, days: {}, tickets: [], seq: 1, audit: [], notifs: [] };
     try {
-      var raw = localStorage.getItem(OLD);
+      var raw = lsGet(OLD);
       if (raw) {
         var s = JSON.parse(raw) || {};
         if (s.days && typeof s.days === 'object') {
-          Object.keys(s.days).forEach(function (k) {
-            out.days[k] = normDay(s.days[k]);
-          });
+          Object.keys(s.days).forEach(function (k) { out.days[k] = normDay(s.days[k]); });
         } else if (Array.isArray(s.regions)) {
           var d = s.date || today();
           out.days[d] = normDay({ regions: s.regions, qty: s.qty || {}, inv: s.inv || {} });
@@ -81,28 +111,33 @@
   var S = null;
   function get() {
     if (S) return S;
-    try {
-      var raw = localStorage.getItem(KEY);
-      if (raw) {
+    var raw = lsGet(KEY);
+    if (raw) {
+      try {
         var s = JSON.parse(raw);
         if (s && typeof s === 'object' && s.days) {
           S = s;
-          S.version = 2;
+          S.version = 3;
           S.tickets = Array.isArray(S.tickets) ? S.tickets : [];
+          S.audit = Array.isArray(S.audit) ? S.audit : [];
+          S.notifs = Array.isArray(S.notifs) ? S.notifs : [];
           S.seq = S.seq || 1;
           if (!S.module) S.module = DEFAULT_MODULE;
           if (!S.date) S.date = today();
           Object.keys(S.days).forEach(function (k) { S.days[k] = normDay(S.days[k]); });
           return S;
         }
-      }
-    } catch (e) { }
+      } catch (e) { }
+    }
     S = migrate();
     save();
     return S;
   }
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(get())); } catch (e) { }
+    var s = get();
+    if (s.audit && s.audit.length > 1500) s.audit = s.audit.slice(-1500);
+    if (s.notifs && s.notifs.length > 300) s.notifs = s.notifs.slice(-300);
+    lsSet(KEY, JSON.stringify(s));
   }
   function reload() { S = null; return get(); }
 
@@ -131,13 +166,206 @@
     return out;
   }
 
-  /* ---------- orders ---------- */
+  /* ============================================================
+     سجل العمليات (ops) — الأساس بتاع السجل والمزامنة
+     ============================================================ */
+  function outbox() {
+    try { var a = JSON.parse(lsGet(OUT_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  }
+  function saveOutbox(a) { lsSet(OUT_KEY, JSON.stringify(a.slice(-4000))); }
+  function seenIds() {
+    try { var a = JSON.parse(lsGet(SEEN_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  }
+  function markSeen(id) {
+    var a = seenIds();
+    if (a.indexOf(id) === -1) { a.push(id); if (a.length > 3000) a = a.slice(-3000); lsSet(SEEN_KEY, JSON.stringify(a)); }
+  }
+
+  var seqLocal = 0;
+  function newOpId() {
+    seqLocal++;
+    return 'o' + Date.now().toString(36) + '-' + devId().replace(/[^a-z0-9]/gi, '') + '-' + seqLocal;
+  }
+
+  /* يسجل العملية محليًا + يحطها في طابور الإرسال */
+  function logOp(field, dayStr, region, key, val, prev) {
+    var op = {
+      id: newOpId(),
+      at: nowISO(),
+      day: dayStr || get().date || today(),
+      region: region || '',
+      field: field,
+      key: key == null ? '' : String(key),
+      val: val == null ? null : val,
+      prev: prev == null ? null : prev,
+      role: role() || '',
+      dev: devId(),
+      module: moduleName()
+    };
+    /* دمج ضغطات الكيبورد المتتابعة على نفس الخانة في عملية واحدة */
+    var q = outbox();
+    var last = q[q.length - 1];
+    var quick = last && last.field === op.field && last.day === op.day && last.region === op.region &&
+      last.key === op.key && last.dev === op.dev && (Date.parse(op.at) - Date.parse(last.at) < 6000);
+    if (quick && (field === 'qty' || field === 'ship')) {
+      last.val = op.val; last.at = op.at;
+      saveOutbox(q);
+    } else {
+      q.push(op); saveOutbox(q);
+    }
+    pushAudit(op);
+    if (window.UacCloud) UacCloud.schedule(1200);
+    return op;
+  }
+
+  function pushAudit(op) {
+    if (op.field === 'notif') return;
+    var s = get();
+    s.audit.push({
+      at: op.at, day: op.day, region: op.region, field: op.field,
+      key: op.key, val: op.val, prev: op.prev, role: op.role, dev: op.dev, id: op.id
+    });
+    if (s.audit.length > 1500) s.audit = s.audit.slice(-1500);
+  }
+
+  /* تطبيق عملية على الحالة المحلية (محلي أو جاي من جهاز تاني) */
+  function applyOp(op) {
+    if (!op || !op.id) return;
+    var s = get();
+    var d = day(op.day);
+    var val = op.val;
+    if (op.field === 'qty') {
+      if (!d.qty[op.region]) d.qty[op.region] = {};
+      var n = Number(val) || 0;
+      if (n > 0) d.qty[op.region][op.key] = n; else delete d.qty[op.region][op.key];
+    } else if (op.field === 'ship') {
+      if (!d.ship[op.region]) d.ship[op.region] = {};
+      var m = Number(val) || 0;
+      if (m > 0 || val === 0) d.ship[op.region][op.key] = m; else delete d.ship[op.region][op.key];
+    } else if (op.field === 'status') {
+      d.status[op.region] = val;
+      if (!d.meta[op.region]) d.meta[op.region] = {};
+      var st = nowISO();
+      var keyMap = { confirmed: 'confirmedAt', loading: 'loadingAt', shipped: 'shippedAt', notarrived: 'notArrivedAt' };
+      if (keyMap[val]) d.meta[op.region][keyMap[val]] = op.at || st;
+      if (val === 'draft') { d.meta[op.region].confirmedAt = null; d.meta[op.region].loadingAt = null; d.meta[op.region].shippedAt = null; }
+    } else if (op.field === 'inv') {
+      if (val) d.inv[op.region] = val; else delete d.inv[op.region];
+    } else if (op.field === 'meta') {
+      if (!d.meta[op.region]) d.meta[op.region] = {};
+      d.meta[op.region][op.key] = val;
+    } else if (op.field === 'region') {
+      var i = d.regions.indexOf(op.region);
+      if (val === true && i === -1) d.regions.push(op.region);
+      if (val === false && i !== -1) d.regions.splice(i, 1);
+    } else if (op.field === 'lock') {
+      if (val) d.lock = val; else delete d.lock;
+    } else if (op.field === 'ticket') {
+      var list = s.tickets || (s.tickets = []);
+      var found = false;
+      for (var t = 0; t < list.length; t++) {
+        if (list[t].id === op.key) { list[t] = val; found = true; break; }
+      }
+      if (!found) list.push(val);
+    } else if (op.field === 'notif') {
+      var ns = s.notifs || (s.notifs = []);
+      var hit = false;
+      for (var j = 0; j < ns.length; j++) {
+        if (ns[j].id === op.key) { ns[j] = val; hit = true; break; }
+      }
+      if (!hit) ns.push(val);
+      if (ns.length > 300) s.notifs = ns.slice(-300);
+    }
+  }
+
+  /* عملية جاية من السحابة */
+  function applyRemote(op) {
+    var seen = seenIds();
+    if (seen.indexOf(op.id) !== -1) return false;
+    markSeen(op.id);
+    applyOp(op);
+    /* لو العملية من جهاز تاني، تتسجل في السجل المحلي كذلك */
+    if (op.field !== 'notif') {
+      var s = get();
+      s.audit.push({
+        at: op.at, day: op.day, region: op.region, field: op.field, key: op.key,
+        val: op.val, prev: op.prev, role: op.role, dev: op.dev, id: op.id
+      });
+    }
+    save();
+    return true;
+  }
+
+  /* ============================================================
+     إشعارات بين الأدوار — جوه التطبيق بس (مفيش إرسال لأي حد)
+     ============================================================ */
+  function notifKey(kind, dayStr) { return kind + '-' + dayStr; }
+  function notify(to, kind, text, dayStr, region) {
+    var s = get();
+    var id = notifKey(kind, dayStr || get().date);
+    var cur = null;
+    (s.notifs || []).forEach(function (n) { if (n.id === id) cur = n; });
+    var obj = {
+      id: id, at: nowISO(), to: to, kind: kind, text: text,
+      day: dayStr || get().date, region: region || '',
+      count: (cur && cur.kind === kind ? (cur.count || 1) + 1 : 1)
+    };
+    applyOp({ id: newOpId(), at: obj.at, day: obj.day, region: obj.region, field: 'notif', key: id, val: obj, prev: null, role: role(), dev: devId() });
+    logOpNoAudit(obj);
+    save();
+    return obj;
+  }
+  function logOpNoAudit(obj) {
+    var q = outbox();
+    q.push({
+      id: newOpId(), at: obj.at, day: obj.day, region: obj.region, field: 'notif',
+      key: obj.id, val: obj, prev: null, role: role(), dev: devId(), module: moduleName()
+    });
+    saveOutbox(q);
+    if (window.UacCloud) UacCloud.schedule(1200);
+  }
+
+  function notifs(filter) {
+    var s = get();
+    var me = role();
+    var read = readIds();
+    var list = (s.notifs || []).filter(function (n) {
+      if (filter && filter.to && n.to !== filter.to && n.to !== 'all') return false;
+      return true;
+    });
+    list.sort(function (a, b) { return a.at < b.at ? 1 : -1; });
+    return list.map(function (n) {
+      var c = {};
+      Object.keys(n).forEach(function (k) { c[k] = n[k]; });
+      c.unread = read.indexOf(n.id) === -1 && (n.to === me || n.to === 'all' || me === 'admin');
+      c.mine = (n.to === me || n.to === 'all');
+      return c;
+    });
+  }
+  function readIds() {
+    try { var a = JSON.parse(lsGet(READ_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  }
+  function markRead(id) {
+    var a = readIds();
+    if (id) { if (a.indexOf(id) === -1) a.push(id); }
+    else { (get().notifs || []).forEach(function (n) { if (a.indexOf(n.id) === -1) a.push(n.id); }); }
+    lsSet(READ_KEY, JSON.stringify(a));
+  }
+  function unreadCount() {
+    var me = role();
+    return notifs().filter(function (n) { return n.unread && (n.to === me || n.to === 'all'); }).length;
+  }
+
+  /* ============================================================
+     الطلبيات
+     ============================================================ */
   function status(dstr, region) {
     var d = day(dstr);
     return d.status[region] || 'draft';
   }
   function setStatus(dstr, region, st, extra) {
     var d = day(dstr);
+    var prev = d.status[region] || 'draft';
     d.status[region] = st;
     if (!d.meta[region]) d.meta[region] = {};
     var m = d.meta[region];
@@ -148,12 +376,43 @@
     if (st === 'notarrived') m.notArrivedAt = stamp;
     if (st === 'draft') { m.confirmedAt = null; m.loadingAt = null; m.shippedAt = null; m.notArrivedAt = null; }
     if (extra) Object.keys(extra).forEach(function (k) { m[k] = extra[k]; });
+    logOp('status', dstr, region, '', st, prev);
     save();
+    afterStatusChange(dstr, region, st);
     return d.status[region];
   }
-  function meta(dstr, region) {
+
+  function afterStatusChange(dstr, region, st) {
     var d = day(dstr);
-    return d.meta[region] || {};
+    var regions = (d.regions || []).slice();
+    var conf = 0, shipped = 0;
+    regions.forEach(function (r) {
+      var s = d.status[r] || 'draft';
+      if (s !== 'draft') conf++;
+      if (s === 'shipped') shipped++;
+    });
+    if (st === 'confirmed') {
+      notify('ship', 'ready', 'طلبيات جاهزة للتحميل — ' + conf + ' منطقة (' + dstr + ')', dstr);
+    }
+    if (st === 'shipped' || st === 'notarrived') {
+      var done = shipped;
+      var txt = (done >= conf && conf > 0)
+        ? 'التحميل خلص — ' + done + ' من ' + conf + ' منطقة (' + dstr + ')'
+        : 'التحميل شغال — ' + done + ' من ' + conf + ' منطقة (' + dstr + ')';
+      notify('admin', 'loaddone', txt, dstr);
+      notify('ship', 'loadprogress', txt, dstr);
+    }
+  }
+
+  function meta(dstr, region) { return day(dstr).meta[region] || {}; }
+  function setMeta(dstr, region, key, val) {
+    var d = day(dstr);
+    if (!d.meta[region]) d.meta[region] = {};
+    var prev = d.meta[region][key];
+    if (prev === val) return;
+    d.meta[region][key] = val;
+    logOp('meta', dstr, region, key, val, prev == null ? null : prev);
+    save();
   }
   function qty(dstr, region) {
     var d = day(dstr);
@@ -173,23 +432,35 @@
     itemsOf(dstr, region).forEach(function (x) { t += x.qty; });
     return t;
   }
-  function setQty(dstr, region, code, n) {
+  function setQty(dstr, region, code, n, quiet) {
     var o = qty(dstr, region);
+    var prev = Number(o[code]) || 0;
     n = Number(n) || 0;
+    if (prev === n) return;
     if (n > 0) o[code] = n; else delete o[code];
+    logOp('qty', dstr, region, code, n, prev);
     save();
   }
-  function invOf(dstr, region) {
-    var d = day(dstr);
-    return d.inv[region] || '';
-  }
+  function invOf(dstr, region) { return day(dstr).inv[region] || ''; }
   function setInv(dstr, region, url) {
     var d = day(dstr);
+    var prev = d.inv[region] || '';
     if (url) d.inv[region] = url; else delete d.inv[region];
+    logOp('inv', dstr, region, '', url || '', prev);
     save();
   }
 
-  /* ---------- shipped (actual loaded) quantities ---------- */
+  /* أعضاء اليوم (المناطق المختارة) */
+  function regionSet(dstr, name, present) {
+    var d = day(dstr);
+    var i = d.regions.indexOf(name);
+    if (present && i === -1) d.regions.push(name);
+    if (!present && i !== -1) d.regions.splice(i, 1);
+    logOp('region', dstr, name, '', !!present, i !== -1);
+    save();
+  }
+
+  /* ---------------- كميات الشحن ---------------- */
   function shipQty(dstr, region) {
     var d = day(dstr);
     if (!d.ship[region]) d.ship[region] = {};
@@ -197,59 +468,53 @@
   }
   function setShipQty(dstr, region, code, n) {
     var o = shipQty(dstr, region);
+    var prev = Object.prototype.hasOwnProperty.call(o, code) ? Number(o[code]) : null;
     n = Number(n) || 0;
-    if (n > 0) o[code] = n; else delete o[code];
+    if (prev === n) return;
+    if (n > 0 || n === 0) o[code] = n; else delete o[code];
+    logOp('ship', dstr, region, code, n, prev);
     save();
   }
-  /* كميات الشحن: لو مسؤول الشحن مدخلش حاجة، بنفترض إنها اتحملت كاملة */
   function loadedOf(dstr, region) {
     var d = day(dstr);
     var s = d.ship[region];
     var items = itemsOf(dstr, region);
-    var out = items.map(function (x) {
+    return items.map(function (x) {
       var has = s && Object.prototype.hasOwnProperty.call(s, x.code);
       return { code: x.code, want: x.qty, got: has ? Number(s[x.code]) || 0 : x.qty };
     });
-    return out;
   }
   function shortOf(dstr, region) {
-    var list = loadedOf(dstr, region), short = [];
-    list.forEach(function (x) { if (x.got < x.want) short.push(x); });
-    return short;
+    return loadedOf(dstr, region).filter(function (x) { return x.got < x.want; });
   }
 
-  /* ---------- tickets ---------- */
+  /* ---------------- طلبات التعديل ---------------- */
   function tickets(filter) {
     var s = get();
-    var list = s.tickets || [];
+    var list = (s.tickets || []).slice();
     if (filter && filter.status) list = list.filter(function (t) { return t.status === filter.status; });
     if (filter && filter.day) list = list.filter(function (t) { return t.day === filter.day; });
-    return list.slice().sort(function (a, b) { return a.at < b.at ? 1 : -1; });
+    return list.sort(function (a, b) { return a.at < b.at ? 1 : -1; });
   }
   function addTicket(t) {
     var s = get();
     s.seq = (s.seq || 1) + 1;
     var tick = {
-      id: 'T' + s.seq,
-      at: nowISO(),
-      day: t.day,
-      region: t.region,
-      kind: t.kind || 'edit',            // edit | cancel
-      note: t.note || '',
-      changes: t.changes || [],          // [{code, from, to}]
-      by: t.by || 'entry',
-      status: 'open',
-      decidedAt: null,
-      decisionNote: ''
+      id: 'T' + s.seq, at: nowISO(), day: t.day, region: t.region,
+      kind: t.kind || 'edit', note: t.note || '', changes: t.changes || [],
+      by: role() || 'entry', status: 'open', decidedAt: null, decisionNote: ''
     };
     s.tickets.push(tick);
+    logOp('ticket', t.day, t.region, tick.id, tick, null);
     save();
+    notify('admin', 'ticket-' + tick.id, 'طلب تعديل من ' + (ROLE_NAME[tick.by] || tick.by) + ' على ' + t.region + ' (' + t.day + ')', t.day, t.region);
     return tick;
   }
   function decideTicket(id, decision, note) {
     var s = get();
     var t = (s.tickets || []).filter(function (x) { return x.id === id; })[0];
     if (!t || t.status !== 'open') return null;
+    var prev = { status: t.status };
     t.status = decision === 'approve' ? 'approved' : 'rejected';
     t.decidedAt = nowISO();
     t.decisionNote = note || '';
@@ -258,33 +523,61 @@
       if (!d.qty[t.region]) d.qty[t.region] = {};
       (t.changes || []).forEach(function (c) {
         var n = Number(c.to) || 0;
+        var old = Number(d.qty[t.region][c.code]) || 0;
         if (n > 0) d.qty[t.region][c.code] = n; else delete d.qty[t.region][c.code];
+        logOp('qty', t.day, t.region, c.code, n, old);
       });
-      /* التعديل المعتمد بيرجّع الطلبية لحالة «مستنية» لو كانت لسه ما اتحملتش */
       if (d.status[t.region] === 'loading') d.status[t.region] = 'confirmed';
     }
+    logOp('ticket', t.day, t.region, t.id, t, prev);
     save();
+    notify(t.by || 'entry', 'ticketdec-' + t.id, (t.status === 'approved' ? 'نُفّذ طلب التعديل على ' : 'رُفض طلب التعديل على ') + t.region, t.day, t.region);
     return t;
   }
 
-  /* ---------- role ---------- */
-  function role() {
-    try { return localStorage.getItem(ROLE_KEY) || ''; } catch (e) { return ''; }
+  /* ---------------- إقفال الدفعة ---------------- */
+  function setLock(dstr, lockObj) {
+    var d = day(dstr);
+    var prev = d.lock || null;
+    if (lockObj) d.lock = lockObj; else delete d.lock;
+    logOp('lock', dstr, '', '', lockObj || null, prev);
+    save();
+    if (lockObj) {
+      var conf = (d.regions || []).filter(function (r) { return (d.status[r] || 'draft') !== 'draft'; }).length;
+      notify('ship', 'batch', 'أُقفل تأكيد دفعة «' + (lockObj.name || '') + '» — ' + conf + ' طلبية (' + dstr + ')', dstr);
+      notify('admin', 'batch', 'أُقفل تأكيد دفعة «' + (lockObj.name || '') + '» — ' + conf + ' طلبية (' + dstr + ')', dstr);
+    }
   }
-  function setRole(r) {
-    try { localStorage.setItem(ROLE_KEY, r || ''); } catch (e) { }
+
+  /* ---------------- سجل التعديلات ---------------- */
+  function audit(filter) {
+    var s = get();
+    var list = (s.audit || []).slice();
+    if (filter && filter.day) list = list.filter(function (x) { return x.day === filter.day; });
+    if (filter && filter.field) list = list.filter(function (x) { return x.field === filter.field; });
+    list.sort(function (a, b) { return a.at < b.at ? 1 : -1; });
+    return list;
   }
+
+  function storageOk() { return !storageWarn; }
+  function storageNote() { return storageWarn; }
 
   window.UacStore = {
     KEY: KEY, STATUS: STATUS, today: today, nowISO: nowISO,
     get: get, save: save, reload: reload,
     day: day, dayList: dayList,
-    status: status, setStatus: setStatus, meta: meta,
+    status: status, setStatus: setStatus, meta: meta, setMeta: setMeta,
     qty: qty, itemsOf: itemsOf, totalOf: totalOf, setQty: setQty,
-    invOf: invOf, setInv: setInv,
+    invOf: invOf, setInv: setInv, regionSet: regionSet,
     shipQty: shipQty, setShipQty: setShipQty, loadedOf: loadedOf, shortOf: shortOf,
     tickets: tickets, addTicket: addTicket, decideTicket: decideTicket,
-    role: role, setRole: setRole,
-    MODULES: MODULES, moduleName: moduleName, setModule: setModule
+    setLock: setLock,
+    role: role, setRole: setRole, roleName: function (r) { return ROLE_NAME[r] || r; },
+    MODULES: MODULES, moduleName: moduleName, setModule: setModule,
+    devId: devId, setDevName: setDevName,
+    notifs: notifs, unreadCount: unreadCount, markRead: markRead, notify: notify,
+    audit: audit,
+    outbox: outbox, saveOutbox: saveOutbox, applyOp: applyOp, applyRemote: applyRemote, markSeen: markSeen, seenIds: seenIds,
+    storageOk: storageOk, storageNote: storageNote
   };
 })();

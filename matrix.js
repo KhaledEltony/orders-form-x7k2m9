@@ -81,19 +81,25 @@
     d.qty = state.qty;
     d.inv = state.inv;
     U.save();
+    flashSaved();
+  }
+  var savedTimer = null;
+  function flashSaved() {
+    var el = $('saveChip');
+    if (!el) return;
+    var d = new Date(), p = function (n) { return String(n).padStart(2, '0'); };
+    el.textContent = 'محفوظ ' + p(d.getHours()) + ':' + p(d.getMinutes());
+    el.className = 'savechip ok';
+    clearTimeout(savedTimer);
+    savedTimer = setTimeout(function () { el.className = 'savechip'; el.textContent = 'حفظ تلقائي'; }, 2600);
   }
   function invOf(r) { return (state.inv && state.inv[r]) || ''; }
   function stOf(r) { return (state.status && state.status[r]) || 'draft'; }
   function isLocked(r) { return stOf(r) !== 'draft'; }
   function setStatus(r, st) {
+    U.setStatus(state.date, r, st);
     var d = ensureDay(state.date);
-    d.status[r] = st;
-    if (!d.meta[r]) d.meta[r] = {};
-    var stamp = U.nowISO();
-    if (st === 'confirmed') d.meta[r].confirmedAt = stamp;
-    if (st === 'draft') { d.meta[r].confirmedAt = null; }
     state.status = d.status; state.meta = d.meta;
-    U.save();
   }
   function dayFilled(dstr) {
     var day = state.days[dstr];
@@ -236,8 +242,7 @@
     var b = e.target.closest('[data-r]');
     if (!b) return;
     var name = b.getAttribute('data-r');
-    var i = state.regions.indexOf(name);
-    if (i === -1) state.regions.push(name); else state.regions.splice(i, 1);
+    U.regionSet(state.date, name, state.regions.indexOf(name) === -1);
     save(); renderPick();
   });
   $('regionSearch').addEventListener('input', function (e) { regionFilter = e.target.value; renderPick(); });
@@ -252,14 +257,14 @@
     var dup = REGIONS.filter(function (r) { return norm(r.name) === key; })[0];
     if (dup) {
       toast('هذا الاسم موجود بالفعل في القائمة');
-      if (state.regions.indexOf(dup.name) === -1) { state.regions.push(dup.name); save(); renderPick(); }
+      if (state.regions.indexOf(dup.name) === -1) { U.regionSet(state.date, dup.name, true); save(); renderPick(); }
       inp.value = '';
       return;
     }
     var rec = { name: name, at: new Date().toISOString() };
     EXTRAS.push(rec); saveExtras(EXTRAS);
     REGIONS.push({ id: 'x-' + name, name: name, phone: '', load: '', extra: true, addedAt: rec.at });
-    if (state.regions.indexOf(name) === -1) state.regions.push(name);
+    U.regionSet(state.date, name, true);
     save();
     inp.value = '';
     regionFilter = '';
@@ -274,7 +279,8 @@
   $('clearPick').addEventListener('click', function () {
     if (!state.regions.length) return;
     if (!confirm('مسح اختيار المناطق؟ الكميات المكتوبة ستبقى محفوظة.')) return;
-    state.regions = []; save(); renderPick();
+    state.regions.slice().forEach(function (r) { U.regionSet(state.date, r, false); });
+    save(); renderPick();
   });
   $('startBtn').addEventListener('click', function () {
     if (!state.regions.length) return;
@@ -286,6 +292,7 @@
     $('pickView').classList.add('hidden');
     $('matrixView').classList.remove('hidden');
     renderMatrix();
+    if (!qeWired) { qeWire(); qeWired = true; } else { qeFillRegions(); }
     window.scrollTo(0, 0);
   }
   function showPick() {
@@ -530,11 +537,11 @@
     var r = inp.getAttribute('data-r'), code = inp.getAttribute('data-c');
     var raw = String(inp.value).replace(/[^\d.]/g, '');
     var v = parseFloat(raw);
-    var o = regionQty(r);
-    if (isFinite(v) && v > 0) { o[code] = Math.round(v * 100) / 100; inp.value = String(o[code]); }
-    else { delete o[code]; }
-    inp.closest('td').classList.toggle('on', isFinite(v) && v > 0);
-    save(); refreshTotals();
+    var val = (isFinite(v) && v > 0) ? Math.round(v * 100) / 100 : 0;
+    U.setQty(state.date, r, code, val);
+    if (val > 0) inp.value = String(val);
+    inp.closest('td').classList.toggle('on', val > 0);
+    save(); refreshTotals(); flashSaved();
   });
 
   table.addEventListener('keydown', function (e) {
@@ -752,7 +759,7 @@
   $('invSave').addEventListener('click', function () {
     if (!invRegionName) return;
     var url = normUrl($('invInput').value);
-    if (url) state.inv[invRegionName] = url; else delete state.inv[invRegionName];
+    U.setInv(state.date, invRegionName, url || '');
     save(); closeInv(); renderMatrix();
     toast(url ? 'تم حفظ رابط فاتورة ' + invRegionName : 'تم مسح رابط فاتورة ' + invRegionName);
   });
@@ -762,7 +769,7 @@
   });
   $('invClear').addEventListener('click', function () {
     if (!invRegionName) return;
-    delete state.inv[invRegionName];
+    U.setInv(state.date, invRegionName, '');
     save(); closeInv(); renderMatrix();
     toast('تم مسح رابط فاتورة ' + invRegionName);
   });
@@ -808,6 +815,164 @@
       });
     });
   }
+
+  /* ================= إدخال سريع بالكيبورد =================
+     كود · Tab · كمية · Enter → يتسجل ويجهّز السطر اللي بعده.
+     ======================================================= */
+  var qeWired = false;
+  var QE_REGION_KEY = 'uac_qe_region_v1';
+  var qeRegion = '', qeAdded = [];
+
+  function qeFillRegions() {
+    var sel = $('qeRegion');
+    if (!sel) return;
+    var list = state.regions.slice();
+    var last = '';
+    try { last = localStorage.getItem(QE_REGION_KEY) || ''; } catch (e) { }
+    if (!qeRegion || list.indexOf(qeRegion) === -1) qeRegion = (list.indexOf(last) !== -1 ? last : (list[0] || ''));
+    sel.innerHTML = list.length
+      ? list.map(function (r) { return '<option value="' + esc(r) + '"' + (r === qeRegion ? ' selected' : '') + '>' + esc(r) + '</option>'; }).join('')
+      : '<option value="">— اختر المناطق الأول —</option>';
+    sel.disabled = !list.length;
+  }
+  function qeMsg(txt, cls) {
+    var el = $('qeMsg');
+    if (!el) return;
+    el.textContent = txt || '';
+    el.className = 'qe-msg' + (cls ? ' ' + cls : '');
+  }
+  function qeFind(code) {
+    var c = String(code || '').replace(/\s/g, '').toUpperCase();
+    if (!c) return null;
+    if (BY_CODE.has(c)) return BY_CODE.get(c);
+    var keys = ITEMS.filter(function (i) { return i.code.toUpperCase() === c; });
+    return keys[0] || null;
+  }
+  function qeSuggest(q) {
+    var box = $('qeSug');
+    if (!box) return [];
+    var term = String(q || '').trim();
+    if (term.length < 2) { box.innerHTML = ''; return []; }
+    var exact = qeFind(term);
+    var list = exact ? [exact] : searchItems(term).slice(0, 6);
+    box.innerHTML = list.map(function (it) {
+      return '<button type="button" data-qc="' + esc(it.code) + '"><b>' + esc(it.code) + '</b>' + esc(it.name) + '</button>';
+    }).join('');
+    return list;
+  }
+  function qeUpdateCell(region, code, val) {
+    var inp = document.querySelector('.qin[data-r="' + cssEsc(region) + '"][data-c="' + cssEsc(code) + '"]');
+    if (!inp) return;
+    inp.value = val > 0 ? String(val) : '';
+    inp.closest('td').classList.toggle('on', val > 0);
+  }
+  function qeRenderList() {
+    var box = $('qeList');
+    if (!box) return;
+    box.innerHTML = qeAdded.slice(-6).reverse().map(function (x, i) {
+      return '<div class="qe-item"><span class="c">' + esc(x.code) + '</span>' +
+        '<span class="n">' + esc(x.name) + '</span>' +
+        '<span class="q">' + fmt(x.qty) + ' فرط</span>' +
+        '<button type="button" data-qdel="' + esc(x.code) + '" title="مسح الكمية">×</button></div>';
+    }).join('');
+  }
+  function qeAdd() {
+    var codeEl = $('qeCode'), qtyEl = $('qeQty');
+    if (!codeEl || !qtyEl) return;
+    if (!state.regions.length) { qeMsg('اختر منطقة الأول', 'bad'); return; }
+    var region = qeRegion || state.regions[0];
+    if (stOf(region) !== 'draft') {
+      qeMsg('الطلبية ' + region + ' ' + (ST[stOf(region)] || ST.draft).long + ' — لا يوجد تعديل مباشر. اعمل طلب تعديل.', 'bad');
+      return;
+    }
+    var it = qeFind(codeEl.value);
+    if (!it) {
+      var sug = qeSuggest(codeEl.value);
+      qeMsg(sug.length ? 'الكود مش موجود بالظبط — اختر من المقترحات' : 'الكود «' + codeEl.value + '» مش في قائمة الأصناف', 'bad');
+      return;
+    }
+    var raw = String(qtyEl.value).replace(/[^\d.]/g, '');
+    var v = parseFloat(raw);
+    if (!isFinite(v) || v <= 0) { qeMsg('اكتب كمية أكبر من صفر', 'bad'); qtyEl.focus(); qtyEl.select(); return; }
+    v = Math.round(v * 100) / 100;
+    U.setQty(state.date, region, it.code, v);
+    qeUpdateCell(region, it.code, v);
+    var found = null;
+    qeAdded.forEach(function (x) { if (x.code === it.code && x.region === region) found = x; });
+    if (found) found.qty = v; else qeAdded.push({ code: it.code, region: region, qty: v, name: it.name });
+    qeRenderList();
+    save(); refreshTotals();
+    codeEl.value = ''; qtyEl.value = '';
+    $('qeSug').innerHTML = '';
+    qeMsg('تم: ' + it.code + ' → ' + region + ' · ' + fmt(v) + ' فرط — اكتب الكود اللي بعده', 'ok');
+    codeEl.focus();
+  }
+
+  function qeWire() {
+    var codeEl = $('qeCode'), qtyEl = $('qeQty'), sel = $('qeRegion'), addBtn = $('qeAdd');
+    if (!codeEl) return;
+    qeFillRegions();
+    sel.addEventListener('change', function () {
+      qeRegion = sel.value;
+      try { localStorage.setItem(QE_REGION_KEY, qeRegion); } catch (e) { }
+      codeEl.focus();
+    });
+    codeEl.addEventListener('input', function () { qeMsg(''); qeSuggest(codeEl.value); });
+    codeEl.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        var it = qeFind(codeEl.value);
+        if (!it) {
+          var sug = qeSuggest(codeEl.value);
+          if (sug.length === 1 || (sug.length > 1 && String(codeEl.value).trim().length >= 3)) {
+            codeEl.value = sug[0].code; qeMsg('');
+          } else { qeMsg('اختار الصنف من المقترحات', 'bad'); return; }
+        }
+        $('qeSug').innerHTML = '';
+        qtyEl.focus(); qtyEl.select();
+      } else if (e.key === 'Escape') {
+        codeEl.value = ''; $('qeSug').innerHTML = ''; qeMsg('');
+      }
+    });
+    qtyEl.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); qeAdd(); }
+      else if (e.key === 'Escape') { qtyEl.value = ''; codeEl.focus(); }
+    });
+    addBtn.addEventListener('click', qeAdd);
+    $('qeSug').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-qc]');
+      if (!b) return;
+      codeEl.value = b.getAttribute('data-qc');
+      $('qeSug').innerHTML = ''; qeMsg('');
+      qtyEl.focus(); qtyEl.select();
+    });
+    $('qeList').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-qdel]');
+      if (!b) return;
+      var code = b.getAttribute('data-qdel');
+      var rec = null;
+      qeAdded.forEach(function (x) { if (x.code === code) rec = x; });
+      if (!rec) return;
+      if (stOf(rec.region) !== 'draft') { qeMsg('الطلبية مؤكدة — التعديل بطلب تعديل', 'bad'); return; }
+      U.setQty(state.date, rec.region, code, 0);
+      qeUpdateCell(rec.region, code, 0);
+      qeAdded = qeAdded.filter(function (x) { return x.code !== code; });
+      qeRenderList(); save(); refreshTotals();
+      qeMsg('اتمسحت: ' + code, 'ok');
+    });
+    codeEl.focus();
+  }
+
+  window.addEventListener('uac:remote', function () {
+    try {
+      U.reload();
+      state = U.get();
+      bindDay();
+      if (!$('matrixView').classList.contains('hidden')) { renderMatrix(); qeFillRegions(); }
+      else renderPick();
+      toast('وصل تحديث من جهاز تاني');
+    } catch (e) { }
+  });
 
   /* ---------------- boot ---------------- */
   function boot() {

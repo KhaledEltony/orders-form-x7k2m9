@@ -76,11 +76,11 @@
 
     var shown = rs.filter(function (r) { return filter === 'all' || U.status(date, r) === filter; });
     if (!rs.length) {
-      $('rows').innerHTML = '<tr><td colspan="8" style="text-align:center;color:#6b7a90;padding:24px">لا توجد مناطق في هذا اليوم.</td></tr>';
+      $('rows').innerHTML = '<tr><td colspan="9" style="text-align:center;color:#6b7a90;padding:24px">لا توجد مناطق في هذا اليوم.</td></tr>';
       return;
     }
     if (!shown.length) {
-      $('rows').innerHTML = '<tr><td colspan="8" style="text-align:center;color:#6b7a90;padding:24px">لا توجد طلبيات في هذه الحالة.</td></tr>';
+      $('rows').innerHTML = '<tr><td colspan="9" style="text-align:center;color:#6b7a90;padding:24px">لا توجد طلبيات في هذه الحالة.</td></tr>';
       return;
     }
     $('rows').innerHTML = shown.map(function (r) {
@@ -95,6 +95,10 @@
         '<td class="t">' + timeOf(m.confirmedAt) + '</td>' +
         '<td class="t">' + timeOf(m.loadingAt) + '</td>' +
         '<td class="t">' + timeOf(m.shippedAt) + '</td>' +
+        '<td class="t">' + (m.shipOfficer || m.shipGate
+          ? esc(m.shipOfficer || '—') + (m.shipGate ? ' · بوابة ' + esc(m.shipGate) : '') +
+            (m.shipArrive || m.shipEnd ? '<br>' + esc((m.shipArrive || '—') + ' → ' + (m.shipEnd || '—')) : '')
+          : '—') + '</td>' +
         '<td>' + (inv ? '<a class="invlink" href="' + esc(inv) + '" target="_blank" rel="noopener">فاتورة</a>' : '<span class="t">—</span>') + '</td>' +
         '</tr>';
     }).join('');
@@ -166,9 +170,63 @@
     if (!dayInput.value) return;
     date = dayInput.value;
     U.get().date = date; U.save();
-    render(); renderTickets();
+    render(); renderTickets(); renderAudit();
+  });
+
+  /* ---------------- سجل التعديلات ---------------- */
+  var FIELD_LBL = { qty: 'كمية', ship: 'كمية مشحونة', status: 'حالة', inv: 'فاتورة SAP', region: 'منطقة في اليوم', ticket: 'طلب تعديل', lock: 'إقفال دفعة', meta: 'بيانات' };
+  var META_LBL = {
+    shipOfficer: 'اسم مسؤول الشحن', shipHelper: 'اسم المساعد', shipGate: 'رقم البوابة',
+    shipArrive: 'وقت وصول السيارة', shipEnd: 'وقت انتهاء الشحن'
+  };
+  function stLbl(k) { return (ST[k] || ST.draft).label; }
+  function valTxt(x) {
+    var v = x.val, p = x.prev;
+    if (x.field === 'qty' || x.field === 'ship') {
+      var a = Number(p) || 0, b = Number(v) || 0;
+      return '<span class="num">' + fmt(a) + '</span><span class="arrow">→</span><span class="num ' + (b > a ? 'up' : (b < a ? 'down' : '')) + '">' + fmt(b) + '</span>';
+    }
+    if (x.field === 'status') return stLbl(p) + ' <span class="arrow">→</span> ' + stLbl(v);
+    if (x.field === 'meta') return (META_LBL[x.key] || x.key) + ': ' + (p == null || p === '' ? '—' : esc(p)) + ' <span class="arrow">→</span> ' + (v === '' || v == null ? '—' : esc(v));
+    if (x.field === 'inv') return v ? 'حفظ رابط' : 'مسح الرابط';
+    if (x.field === 'region') return v ? 'أُضيفت' : 'اتشالت';
+    if (x.field === 'lock') return v ? ('دفعة «' + esc((v && v.name) || '') + '»') : 'إلغاء الإقفال';
+    if (x.field === 'ticket') return v && v.status === 'approved' ? 'طلب نُفّذ' : (v && v.status === 'rejected' ? 'طلب مرفوض' : 'طلب جديد');
+    return esc(String(v == null ? '' : v));
+  }
+  function renderAudit() {
+    var box = $('auditBox');
+    if (!box) return;
+    var f = $('auFilter').value;
+    var list;
+    if (f === 'all') list = U.audit();
+    else if (f === 'qty' || f === 'status') list = U.audit({ field: f });
+    else list = U.audit({ day: date });
+    $('auCount').textContent = list.length ? ('· ' + list.length + ' حركة') : '· لا يوجد';
+    if (!list.length) {
+      box.innerHTML = '<div class="muted" style="padding:14px">لا توجد تعديلات مسجلة بعد. كل تغيير في الكمية أو الحالة يتسجل هنا باسم الدور والجهاز والوقت.</div>';
+      return;
+    }
+    var rows = list.slice(0, 300).map(function (x) {
+      var d = new Date(x.at), p2 = function (n) { return String(n).padStart(2, '0'); };
+      return '<tr>' +
+        '<td class="t">' + p2(d.getDate()) + '/' + p2(d.getMonth() + 1) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()) + '</td>' +
+        '<td>' + esc(x.region || '—') + '</td>' +
+        '<td>' + (FIELD_LBL[x.field] || x.field) + (x.key && x.field !== 'meta' ? ' <span class="who">' + esc(x.key) + '</span>' : '') + '</td>' +
+        '<td>' + valTxt(x) + '</td>' +
+        '<td class="who">' + esc(U.roleName(x.role) || '—') + '<br>' + esc(x.dev || '') + '</td>' +
+        '</tr>';
+    }).join('');
+    box.innerHTML = '<table><thead><tr><th>الوقت</th><th>المنطقة</th><th>التغيير</th><th>من → إلى</th><th>مين</th></tr></thead><tbody>' + rows + '</tbody></table>';
+  }
+  $('auFilter').addEventListener('change', renderAudit);
+
+  window.addEventListener('uac:remote', function () {
+    U.reload();
+    render(); renderTickets(); renderAudit();
   });
 
   render();
   renderTickets();
+  renderAudit();
 })();

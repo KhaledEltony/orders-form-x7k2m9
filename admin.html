@@ -70,6 +70,18 @@ var _l=localStorage.getItem('uac_lang_v1')||'ar';document.documentElement.lang=_
     <a class="btn" href="report.html" id="reportBtn">تقرير آخر اليوم (PDF)</a>
     <span class="muted">ملخص التحميل والنواقص — ورقة واحدة للطباعة أو الحفظ بصيغة PDF.</span>
   </div>
+  <div class="card" id="auCard" style="margin-bottom:12px">
+    <h2 style="display:flex;align-items:center;gap:8px">سجل التعديلات <span class="muted" id="auCount"></span>
+      <span style="flex:1"></span>
+      <select id="auFilter" class="regsearch" style="max-width:190px;font-size:12px;padding:6px 8px">
+        <option value="day">تعديلات اليوم المفتوح</option>
+        <option value="all">كل الأيام</option>
+        <option value="qty">الكميات بس</option>
+        <option value="status">الحالات بس</option>
+      </select>
+    </h2>
+    <div class="audit" id="auditBox"></div>
+  </div>
   <div class="card" id="tkCard" style="margin-bottom:12px">
     <h2 style="display:flex; align-items:center; gap:8px">طلبات التعديل <span class="muted" id="tkCount"></span></h2>
     <div id="tkList"></div>
@@ -79,7 +91,7 @@ var _l=localStorage.getItem('uac_lang_v1')||'ar';document.documentElement.lang=_
     <table class="sb">
       <thead><tr>
         <th>المنطقة</th><th>أصناف</th><th>فرط</th><th>الحالة</th>
-        <th>تم التأكيد</th><th>بدأ التحميل</th><th>تم الشحن</th><th>فاتورة SAP</th>
+        <th>تم التأكيد</th><th>بدأ التحميل</th><th>تم الشحن</th><th>الشحن (مسؤول · بوابة)</th><th>فاتورة SAP</th>
       </tr></thead>
       <tbody id="rows"></tbody>
     </table>
@@ -91,6 +103,7 @@ var _l=localStorage.getItem('uac_lang_v1')||'ar';document.documentElement.lang=_
 <script src="uac-en.js"></script>
 <script src="i18n.js"></script>
 <script src="store.js"></script>
+<script src="cloud.js"></script>
 <script src="shell.js"></script>
 <script src="admin.js"></script>
 </body>

@@ -83,9 +83,31 @@ var _l=localStorage.getItem('uac_lang_v1')||'ar';document.documentElement.lang=_
     <div class="modal-bd">
       <p class="qhint">الكميات جاهزة حسب الطلب. إذا حُمّل أقل، عدّل الرقم — يظهر الفرق في تقرير آخر اليوم كـ«ناقص».</p>
       <div id="smRows"></div>
-      <div class="field" style="margin-top:14px">
-        <label for="smInv">رابط فاتورة SAP (اختياري — من OneDrive الشركة)</label>
-        <input id="smInv" type="text" dir="ltr" placeholder="https://…">
+      <div class="smgrid">
+        <div class="field">
+          <label for="smOfficer">اسم مسؤول الشحن</label>
+          <input id="smOfficer" type="text" placeholder="اسم اللي بيأكد الشحن">
+        </div>
+        <div class="field">
+          <label for="smHelper">اسم الشخص اللي ساعده</label>
+          <input id="smHelper" type="text" placeholder="اسم المساعد (اختياري)">
+        </div>
+        <div class="field">
+          <label for="smGate">رقم البوابة / الباب</label>
+          <input id="smGate" type="text" inputmode="numeric" placeholder="مثال: 3">
+        </div>
+        <div class="field">
+          <label for="smArrive">وقت وصول السيارة</label>
+          <input id="smArrive" type="time">
+        </div>
+        <div class="field">
+          <label for="smEnd">وقت انتهاء الشحن</label>
+          <input id="smEnd" type="time">
+        </div>
+        <div class="field" style="grid-column:1/-1">
+          <label for="smInv">رابط فاتورة SAP (اختياري — من OneDrive الشركة)</label>
+          <input id="smInv" type="text" dir="ltr" placeholder="https://…">
+        </div>
       </div>
     </div>
     <div class="modal-ft">
@@ -98,6 +120,7 @@ var _l=localStorage.getItem('uac_lang_v1')||'ar';document.documentElement.lang=_
 <script src="uac-en.js"></script>
 <script src="i18n.js"></script>
 <script src="store.js"></script>
+<script src="cloud.js"></script>
 <script src="shell.js"></script>
 <script src="data.js"></script>
 <script src="shipping.js"></script>

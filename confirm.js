@@ -265,7 +265,7 @@
       if (pending > 0 && !window.confirm(T('يوجد') + ' ' + pending + ' ' + T('طلبية لم تُؤكد بعد. هل تريد إقفال التأكيد على أي حال؟'))) return;
       if (!window.confirm(T('إقفال التأكيد نهائيًا باسم') + ' «' + name + '»؟')) return;
       var dd = day();
-      dd.lock = {
+      U.setLock(state.date, {
         name: name,
         at: U.nowISO(),
         atTxt: new Date().toLocaleString(EN() ? 'en-GB' : 'ar-EG', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }),
@@ -275,8 +275,7 @@
         totalSkid: Number(totalSkid.toFixed(2)),
         confirmed: conf.length,
         total: list.length
-      };
-      U.save();
+      });
       hideModal();
       render();
       toast(T('تم إقفال التأكيد') + ' — ' + name);
@@ -287,8 +286,7 @@
     var L = day().lock;
     if (!L) return;
     if (!window.confirm(T('إعادة فتح التأكيد؟') + ' «' + L.name + '» — ' + T('ستتمكن من تعديل الكميات مرة أخرى.'))) return;
-    delete day().lock;
-    U.save();
+    U.setLock(state.date, null);
     render();
     toast(T('تم إعادة فتح التأكيد'));
   }
@@ -319,6 +317,8 @@
     var s = U.get(); s.date = v; U.save();
     render();
   });
+
+  window.addEventListener('uac:remote', function () { U.reload(); render(); });
 
   render();
 })();

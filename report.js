@@ -156,9 +156,74 @@
 
     $('report').innerHTML = html;
     $('subline').textContent = dayName(date) + ' · ' + asked.length + ' منطقة مطلوبة · ' + pct + '% تنفيذ';
+    renderDoneBar();
   }
 
   $('printBtn').addEventListener('click', function () { window.print(); });
+
+  /* ---------- إشعار «التحميل خلص» + إرسال يدوي ---------- */
+  function summaryText() {
+    var rs = (U.day(date).regions || []).slice();
+    var asked = 0, shipped = 0, shortN = 0, na = 0, fart = 0, got = 0;
+    rs.forEach(function (r) {
+      var st = U.status(date, r);
+      if (st === 'draft') return;
+      asked++;
+      if (st === 'notarrived') na++;
+      if (st === 'shipped') {
+        shipped++;
+        if (U.shortOf(date, r).length) shortN++;
+        U.loadedOf(date, r).forEach(function (x) { got += x.got; });
+      }
+      fart += U.totalOf(date, r);
+    });
+    var lines = [
+      'تقرير آخر اليوم — ' + date,
+      'مناطق مطلوبة: ' + asked + ' · تم شحنها: ' + shipped + ' · ناقصة: ' + shortN + ' · لم تصل: ' + na,
+      'إجمالي المطلوب: ' + fmt(fart) + ' فرط · تم تحميله: ' + fmt(got) + ' فرط'
+    ];
+    if (shortN) lines.push('فيه ' + shortN + ' منطقة ناقصة — التفاصيل في التقرير.');
+    lines.push('من إعداد: ' + (U.roleName(U.role()) || '') + ' — ' + date);
+    return lines.join('\n');
+  }
+  function renderDoneBar() {
+    var bar = $('doneBar');
+    if (!bar) return;
+    var rs = (U.day(date).regions || []).slice();
+    var asked = 0, shipped = 0;
+    rs.forEach(function (r) {
+      var st = U.status(date, r);
+      if (st !== 'draft') asked++;
+      if (st === 'shipped') shipped++;
+    });
+    if (!asked || shipped < asked) { bar.classList.add('hidden'); bar.innerHTML = ''; return; }
+    bar.classList.remove('hidden');
+    bar.innerHTML = '<div class="dbx"><div><b>التحميل خلص</b> — ' + shipped + ' من ' + asked + ' منطقة اتشحنتوا (' + ddmm(date) + ').</div>' +
+      '<span class="dbnote">الإرسال يدوي: راجع الأرقام، وبعدين انسخ الملخص أو شاركه بنفسك.</span>' +
+      '<span style="flex:1"></span>' +
+      '<button class="btn sm" id="dbCopy">نسخ الملخص</button>' +
+      '<button class="btn sm ghost" id="dbShare">مشاركة</button></div>';
+    var c = $('dbCopy'), sh = $('dbShare');
+    if (c) c.addEventListener('click', copySummary);
+    if (sh) sh.addEventListener('click', shareSummary);
+  }
+  function copySummary() {
+    var t = summaryText();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(function () { alert('تم نسخ الملخص — الصقه في واتساب أو أي مكان.'); },
+        function () { window.prompt('انسخ الملخص:', t); });
+    } else { window.prompt('انسخ الملخص:', t); }
+  }
+  function shareSummary() {
+    var t = summaryText();
+    if (navigator.share) {
+      navigator.share({ title: 'تقرير آخر اليوم — ' + date, text: t }).catch(function () { });
+    } else copySummary();
+  }
+  var cb = $('copyBtn'); if (cb) cb.addEventListener('click', copySummary);
+  var sb = $('shareBtn'); if (sb) sb.addEventListener('click', shareSummary);
+
+  window.addEventListener('uac:remote', function () { U.reload(); build(); renderDoneBar(); });
 
   var dayInput = $('dayInput');
   dayInput.value = date;
@@ -166,7 +231,7 @@
     if (!dayInput.value) return;
     date = dayInput.value;
     U.get().date = date; U.save();
-    build();
+    build(); renderDoneBar();
   });
 
   build();

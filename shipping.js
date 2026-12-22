@@ -109,6 +109,17 @@
           '<div class="sk">' + skidTxt + '</div></div>';
       }).join('');
 
+    var sline = '';
+    if (st === 'shipped' || st === 'loading') {
+      var bits = [];
+      if (m.shipOfficer) bits.push('مسؤول الشحن: ' + esc(m.shipOfficer));
+      if (m.shipHelper) bits.push('ساعده: ' + esc(m.shipHelper));
+      if (m.shipGate) bits.push('البوابة: ' + esc(m.shipGate));
+      if (m.shipArrive) bits.push('وصول السيارة: ' + esc(m.shipArrive));
+      if (m.shipEnd) bits.push('انتهاء الشحن: ' + esc(m.shipEnd));
+      if (bits.length) sline = '<div class="sline">' + bits.join(' · ') + '</div>';
+    }
+
     var act = '';
     if (st === 'confirmed') {
       act = '<button class="btn sm" data-load="' + esc(r) + '">الشاحنة قيد التحميل الآن</button>' +
@@ -128,7 +139,7 @@
     }
 
     return '<div class="ocard" data-region="' + esc(r) + '">' + hd +
-      '<div class="obd">' + rows + '</div>' +
+      '<div class="obd">' + rows + '</div>' + sline +
       '<div class="oact">' + act + '</div></div>';
   }
 
@@ -158,6 +169,14 @@
     shipRegion = r;
     $('smRegion').textContent = r;
     $('smInv').value = U.invOf(date, r) || '';
+    var mm = U.meta(date, r) || {};
+    var lastOfficer = '';
+    try { lastOfficer = localStorage.getItem('uac_last_officer_v1') || ''; } catch (e) { }
+    $('smOfficer').value = mm.shipOfficer || lastOfficer || '';
+    $('smHelper').value = mm.shipHelper || '';
+    $('smGate').value = mm.shipGate || '';
+    $('smArrive').value = mm.shipArrive || '';
+    $('smEnd').value = mm.shipEnd || '';
     var items = itemsOf(r);
     $('smRows').innerHTML = items.map(function (x) {
       return '<div class="qrow" data-code="' + esc(x.code) + '">' +
@@ -185,6 +204,13 @@
     var url = String($('smInv').value || '').trim();
     if (url && !/^https?:\/\//i.test(url)) url = 'https://' + url;
     U.setInv(date, shipRegion, url);
+    var officer = String($('smOfficer').value || '').trim();
+    U.setMeta(date, shipRegion, 'shipOfficer', officer);
+    U.setMeta(date, shipRegion, 'shipHelper', String($('smHelper').value || '').trim());
+    U.setMeta(date, shipRegion, 'shipGate', String($('smGate').value || '').trim());
+    U.setMeta(date, shipRegion, 'shipArrive', String($('smArrive').value || '').trim());
+    U.setMeta(date, shipRegion, 'shipEnd', String($('smEnd').value || '').trim());
+    try { if (officer) localStorage.setItem('uac_last_officer_v1', officer); } catch (e) { }
     U.setStatus(date, shipRegion, 'shipped');
     var short = U.shortOf(date, shipRegion).length;
     closeShipModal();
@@ -250,6 +276,8 @@
     U.get().date = v; U.save();
     renderAll();
   });
+
+  window.addEventListener('uac:remote', function () { U.reload(); renderAll(); });
 
   renderAll();
 })();

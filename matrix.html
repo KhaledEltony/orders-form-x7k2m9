@@ -435,6 +435,7 @@ var _l=localStorage.getItem('uac_lang_v1')||'ar';document.documentElement.lang=_
     <button class="fchip" id="showAllBtn">إظهار كل الأصناف</button>
     <a class="balsrc hidden" id="balSrc" href="balances.html"></a>
     <div class="mstat" id="mStat"></div>
+    <span class="savechip" id="saveChip">حفظ تلقائي</span>
   </div>
   <div class="shipbar">
     <div class="sbnote">يُطبع بلوك الشحن في الورقة بخانات فارغة تُكتب يدويًا (التاريخ · الوقت · مسؤول الشحن · السائق · رقم السيارة · رقم البوابة).</div>
@@ -443,11 +444,35 @@ var _l=localStorage.getItem('uac_lang_v1')||'ar';document.documentElement.lang=_
       <button class="btn ghost" id="xlsBtn" disabled>تصدير إكسل</button>
     </div>
   </div>
+  <div class="qentry" id="qentry">
+    <div class="qe-hd">
+      <b>إدخال سريع بالكيبورد</b>
+      <span class="qe-hint">اكتب الكود · Tab · الكمية · Enter — يتسجل ويجهّز السطر اللي بعده</span>
+    </div>
+    <div class="qe-row">
+      <div class="qe-f qe-region">
+        <label for="qeRegion">المنطقة</label>
+        <select id="qeRegion"></select>
+      </div>
+      <div class="qe-f qe-code">
+        <label for="qeCode">كود الصنف</label>
+        <input id="qeCode" type="text" autocomplete="off" placeholder="FG10016" dir="ltr" spellcheck="false">
+      </div>
+      <div class="qe-f qe-qty">
+        <label for="qeQty">الكمية (فرط)</label>
+        <input id="qeQty" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
+      </div>
+      <button class="btn" id="qeAdd" type="button">إضافة</button>
+    </div>
+    <div class="qe-sug" id="qeSug"></div>
+    <div class="qe-msg" id="qeMsg"></div>
+    <div class="qe-list" id="qeList"></div>
+  </div>
   <div class="cbar" id="confirmBar"></div>
   <div class="mwrap" id="mwrap">
     <table class="matrix" id="matrix"></table>
   </div>
-  <div class="mfoot">الكميات بالفرط فقط · Enter ينتقل إلى السطر التالي · الأسهم للتنقل بين الخانات · Tab للخانة المجاورة · الخانة الفارغة = لا يوجد طلب</div>
+  <div class="mfoot">الكميات بالفرط فقط · «إدخال سريع»: كود · Tab · كمية · Enter · الأسهم للتنقل بين الخانات · الخانة الفارغة = لا يوجد طلب · كل تغيير يُحفظ أولًا بأول ويتسجل في سجل التعديلات</div>
 </section>
 
 <div class="toast hidden" id="toast"></div>
@@ -518,6 +543,7 @@ var _l=localStorage.getItem('uac_lang_v1')||'ar';document.documentElement.lang=_
 <script src="uac-en.js"></script>
 <script src="i18n.js"></script>
 <script src="store.js"></script>
+<script src="cloud.js"></script>
 <script src="shell.js"></script>
 <script src="data.js"></script>
 <script src="xlsx.full.min.js"></script>

@@ -153,3 +153,85 @@ html[data-theme="dark"] .chip.grey{background:var(--chip-grey); color:#aab4c4; b
 .tgl svg{width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:2.1; stroke-linecap:round; stroke-linejoin:round}
 html[data-theme="dark"] .tgl{background:var(--card); color:#c8d0dc; border-color:var(--line)}
 html[data-theme="dark"] .tgl:hover{background:var(--hover)}
+
+/* ---------- الإشعارات + حالة المزامنة (داخل شريط التنقّل) ---------- */
+.bell{position:relative; display:inline-flex; align-items:center; justify-content:center; width:38px; height:36px; border:1px solid var(--line); background:var(--card); border-radius:10px; color:#3b4a63; cursor:pointer; flex:none}
+.bell:hover{background:var(--hover)}
+.bell svg{width:17px; height:17px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+.bell.has{border-color:var(--blue-line); background:var(--blue-soft); color:var(--blue-2)}
+.bell i{position:absolute; top:-5px; inset-inline-start:-5px; min-width:17px; height:17px; border-radius:9px; background:var(--red); color:#fff; font-size:10.5px; font-style:normal; font-weight:800; display:flex; align-items:center; justify-content:center; padding:0 4px}
+.syncchip{display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:700; color:var(--muted); border:1px solid var(--line); background:var(--card); border-radius:10px; padding:7px 9px; flex:none; white-space:nowrap; cursor:pointer}
+.syncchip.on{color:#0f7a3d; border-color:#bfe4cd; background:#f1fbf5}
+.syncchip.off{color:#a5500f; border-color:#f0d9be; background:#fff8ef}
+html[data-theme="dark"] .bell{background:var(--card); border-color:var(--line); color:#c8d0dc}
+html[data-theme="dark"] .syncchip{background:var(--card); border-color:var(--line)}
+html[data-theme="dark"] .syncchip.on{background:#12241a; border-color:#1e4a30; color:#7fe0a6}
+html[data-theme="dark"] .syncchip.off{background:#241c12; border-color:#4a3a1a; color:#f0b573}
+.nrow{padding:11px 14px; border-bottom:1px solid var(--line)}
+.nrow.unread{background:var(--blue-soft)}
+.nrow .nh{display:flex; gap:8px; align-items:center; font-size:11px; color:var(--muted); margin-bottom:3px}
+.nrow .nto{font-weight:800; color:var(--blue-2)}
+.nrow .nx{font-size:13px; line-height:1.6}
+html[data-theme="dark"] .nrow.unread{background:#16233a}
+
+/* ---------- إدخال سريع بالكيبورد ---------- */
+.qentry{border:1px solid var(--blue-line); background:var(--blue-soft); border-radius:14px; padding:11px 13px; margin:0 0 10px}
+.qentry .qe-hd{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:9px}
+.qentry .qe-hd b{font-size:13.5px; color:var(--blue-2)}
+.qentry .qe-hint{font-size:11.5px; color:var(--muted)}
+.qentry .qe-row{display:flex; gap:8px; align-items:flex-end; flex-wrap:wrap}
+.qentry .qe-f{display:flex; flex-direction:column; gap:4px}
+.qentry .qe-f label{font-size:11px; font-weight:700; color:var(--muted)}
+.qentry .qe-region select{min-width:190px}
+.qentry .qe-code input{width:170px; font-weight:800; direction:ltr; text-align:left}
+.qentry .qe-qty input{width:110px; font-weight:800}
+.qentry input,.qentry select{border:1px solid var(--line); border-radius:10px; padding:9px 10px; font-size:14px; font-family:inherit; background:var(--card); color:var(--ink)}
+.qentry input:focus,.qentry select:focus{outline:2px solid var(--blue); outline-offset:1px}
+.qe-sug{display:flex; gap:6px; flex-wrap:wrap; margin-top:8px}
+.qe-sug:empty{display:none}
+.qe-sug button{border:1px solid var(--line); background:var(--card); border-radius:9px; padding:6px 9px; font-size:12px; font-family:inherit; color:var(--ink); cursor:pointer; text-align:start; max-width:320px}
+.qe-sug button:hover{border-color:var(--blue); background:var(--hover)}
+.qe-sug b{color:var(--blue-2); direction:ltr; display:inline-block; margin-inline-end:5px}
+.qe-msg{font-size:12px; font-weight:700; margin-top:7px}
+.qe-msg:empty{display:none}
+.qe-msg.bad{color:var(--red)}
+.qe-msg.ok{color:var(--green)}
+.qe-list{margin-top:9px; display:flex; flex-direction:column; gap:5px}
+.qe-list:empty{display:none}
+.qe-list .qe-item{display:flex; align-items:center; gap:8px; background:var(--card); border:1px solid var(--line); border-radius:9px; padding:6px 9px; font-size:12.5px}
+.qe-list .qe-item .c{font-weight:800; direction:ltr}
+.qe-list .qe-item .n{flex:1; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.qe-list .qe-item .q{font-weight:800; color:var(--blue-2)}
+.qe-list .qe-item button{border:0; background:none; color:var(--red); font-size:15px; cursor:pointer; padding:0 2px}
+html[data-theme="dark"] .qentry{background:#16233a; border-color:#22406b}
+html[data-theme="dark"] .qe-list .qe-item{background:var(--card); border-color:var(--line)}
+
+/* ---------- سجل التعديلات ---------- */
+.audit{max-height:340px; overflow:auto; border:1px solid var(--line); border-radius:11px}
+.audit table{width:100%; border-collapse:collapse; font-size:12.5px}
+.audit th{position:sticky; top:0; background:var(--card-2); text-align:right; padding:7px 9px; border-bottom:1px solid var(--line); font-size:11.5px; color:#3b4a63}
+.audit td{padding:6px 9px; border-bottom:1px solid var(--line)}
+.audit td.num{direction:ltr; text-align:right; font-weight:700}
+.audit .who{font-size:11.5px; color:var(--muted)}
+.audit .arrow{color:var(--muted); padding:0 3px}
+.audit .up{color:var(--green); font-weight:800}
+.audit .down{color:var(--red); font-weight:800}
+html[data-theme="dark"] .audit th{background:var(--card-2); color:#c8d0dc}
+
+/* ---------- مؤشر الحفظ ---------- */
+.savechip{font-size:11.5px; font-weight:700; color:var(--muted); border:1px dashed var(--line); border-radius:9px; padding:6px 9px; white-space:nowrap; flex:none}
+.savechip.ok{color:#0f7a3d; border-color:#bfe4cd; background:#f1fbf5; border-style:solid}
+html[data-theme="dark"] .savechip.ok{background:#12241a; border-color:#1e4a30; color:#7fe0a6}
+
+/* ---------- خانات شحن ---------- */
+.smgrid{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.smgrid .field{margin:0}
+.sline{margin:0 12px 10px; font-size:11.5px; color:var(--muted); background:var(--card-2); border:1px solid var(--line); border-radius:9px; padding:7px 9px}
+@media (max-width:640px){ .smgrid{grid-template-columns:1fr} }
+
+/* ---------- شريط «التحميل خلص» ---------- */
+.donebar{max-width:900px; margin:0 auto 12px}
+.donebar .dbx{display:flex; align-items:center; gap:10px; flex-wrap:wrap; background:#f1fbf5; border:1px solid #bfe4cd; color:#0f5132; border-radius:12px; padding:11px 14px; font-size:13px}
+.donebar .dbnote{font-size:11.5px; color:#3f6b52}
+html[data-theme="dark"] .donebar .dbx{background:#12241a; border-color:#1e4a30; color:#9fe3bb}
+html[data-theme="dark"] .donebar .dbnote{color:#7fb797}

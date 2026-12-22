@@ -73,14 +73,18 @@ var _l=localStorage.getItem('uac_lang_v1')||'ar';document.documentElement.lang=_
 <div class="wrap">
   <div class="pbar">
     <button class="btn" id="printBtn">طباعة / حفظ PDF</button>
-    <span class="muted">من نافذة الطباعة اختر «حفظ كـ PDF» — أو التقط صورة للشاشة.</span>
+    <button class="btn ghost" id="copyBtn">نسخ الملخص</button>
+    <button class="btn ghost" id="shareBtn">مشاركة الملخص</button>
+    <span class="muted">الإرسال يدوي منك — مفيش أي إرسال تلقائي لأي حد.</span>
   </div>
+  <div class="donebar hidden" id="doneBar"></div>
   <div class="report" id="report"></div>
 </div>
 
 <script src="uac-en.js"></script>
 <script src="i18n.js"></script>
 <script src="store.js"></script>
+<script src="cloud.js"></script>
 <script src="shell.js"></script>
 <script src="data.js"></script>
 <script src="report.js"></script>
