@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1259c3">
+<meta name="robots" content="noindex, nofollow">
+<title>طلبيات المناطق — جدول الإدخال</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231259c3'/><path d='M16 20h32M16 32h32M16 44h32M24 16v32M40 16v32' stroke='white' stroke-width='4' stroke-linecap='round'/></svg>">
+<style>
+  :root{
+    --blue:#1259c3; --blue-2:#0d47a1; --blue-soft:#eaf1fc; --blue-line:#cfe0fa;
+    --bg:#f1f4f9; --ink:#12203a; --muted:#6b7a90; --line:#e3e8f0;
+    --green:#0f7b46; --green-soft:#e8f5ee; --amber:#9a5b00; --amber-soft:#fdf3e3;
+    --red:#b3261e; --radius:14px; --itemw:246px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg); color:var(--ink); font-family:Arial,"Segoe UI",Tahoma,sans-serif; font-size:15px; line-height:1.5}
+  button{font-family:inherit; font-size:inherit; cursor:pointer}
+  input{font-family:inherit}
+  .hidden{display:none !important}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    position:sticky; top:0; z-index:50; background:#fff; border-bottom:1px solid var(--line);
+    display:flex; align-items:center; gap:14px; padding:9px 16px; min-height:58px;
+  }
+  .brand{display:flex; align-items:center; gap:10px; flex:1; min-width:0}
+  .logo{width:34px; height:34px; border-radius:10px; background:var(--blue); display:flex; align-items:center; justify-content:center; flex:none}
+  .logo svg{width:19px; height:19px; stroke:#fff; fill:none; stroke-width:2.4; stroke-linecap:round}
+  .brand h1{font-size:15px; margin:0; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .brand .sub{font-size:11px; color:var(--muted); margin-top:1px}
+  .topdate{display:flex; align-items:center; gap:8px; font-size:12px; color:var(--muted); flex:none}
+  .topdate input{border:1px solid var(--line); border-radius:9px; padding:7px 9px; font-size:13px; font-weight:700; color:var(--ink); direction:ltr; background:#fff}
+
+  /* ---------- pick screen ---------- */
+  .pickwrap{max-width:1100px; margin:0 auto; padding:16px 16px 96px}
+  .pickhd h2{font-size:18px; margin:0 0 4px}
+  .pickhd p{font-size:13px; color:var(--muted); margin:0 0 12px; line-height:1.6}
+  .search{
+    width:100%; padding:11px 13px; border-radius:11px; border:1px solid var(--line);
+    background:#fff; color:var(--ink); outline:none; font-size:15px;
+  }
+  .search:focus{border-color:var(--blue); box-shadow:0 0 0 3px var(--blue-soft)}
+  .picktools{display:flex; align-items:center; gap:10px; margin:10px 0 12px}
+  .picktools #pickCount{font-size:12.5px; color:var(--muted)}
+  .linkbtn{border:1px solid var(--line); background:#fff; border-radius:9px; padding:7px 11px; font-size:12.5px; font-weight:700; color:var(--muted)}
+  .linkbtn:hover{background:#f5f8fc; color:var(--red)}
+  .reggrid{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px}
+  .regbtn{
+    display:flex; align-items:center; gap:9px; border:1px solid var(--line); background:#fff;
+    border-radius:12px; padding:11px 12px; text-align:right; font-size:14.5px; font-weight:700; color:var(--ink);
+    min-height:56px; min-width:0;
+  }
+  .regbtn:hover{border-color:var(--blue-line); background:#f8fbff}
+  .regbtn.on{background:var(--blue-soft); border-color:var(--blue); color:var(--blue-2)}
+  .regbtn .chk{
+    width:20px; height:20px; border-radius:6px; border:1.5px solid #c8d2e0; background:#fff;
+    display:flex; align-items:center; justify-content:center; font-size:13px; color:#fff; flex:none;
+  }
+  .regbtn.on .chk{background:var(--blue); border-color:var(--blue)}
+  .regbtn .nm{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .regbtn .mt{display:block; font-size:10.5px; color:var(--muted); font-weight:400; margin-top:1px}
+  .regbtn .n{font-size:10.5px; background:var(--green-soft); color:var(--green); border-radius:999px; padding:2px 7px; font-weight:700; flex:none}
+
+  .startbar{
+    position:fixed; left:0; right:0; bottom:0; z-index:60; background:#fff; border-top:1px solid var(--line);
+    padding:10px 16px calc(10px + env(safe-area-inset-bottom)); display:flex; align-items:center; gap:12px;
+    box-shadow:0 -4px 16px rgba(18,32,58,.07);
+  }
+  .startbar .info{flex:1; min-width:0}
+  .startbar .t{font-size:14.5px; font-weight:700}
+  .startbar .s{font-size:11.5px; color:var(--muted); margin-top:1px}
+  .go{
+    border:none; background:var(--blue); color:#fff; border-radius:11px; padding:12px 22px;
+    font-size:15px; font-weight:700; box-shadow:0 2px 8px rgba(18,89,195,.25); flex:none;
+  }
+  .go:hover{background:var(--blue-2)}
+  .go:disabled{background:#c7d2e2; box-shadow:none; cursor:default}
+
+  /* ---------- matrix ---------- */
+  .mtoolbar{
+    display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+    padding:12px 16px 10px; max-width:100%;
+  }
+  .iconbtn{border:1px solid var(--line); background:#fff; border-radius:10px; padding:9px 13px; font-size:13px; font-weight:700; color:var(--ink); flex:none}
+  .iconbtn:hover{background:#f5f8fc}
+  .msearch{flex:1 1 240px; min-width:180px}
+  .fchip{border:1px solid var(--line); background:#fff; border-radius:10px; padding:9px 12px; font-size:12.5px; font-weight:700; color:var(--muted); flex:none}
+  .fchip.on{background:var(--blue-soft); border-color:var(--blue-line); color:var(--blue-2)}
+  .mstat{font-size:12.5px; color:var(--muted); flex:none; margin-right:auto}
+  .mstat b{color:var(--ink); font-size:13.5px}
+
+  .mwrap{
+    margin:0 16px; background:#fff; border:1px solid var(--line); border-radius:var(--radius);
+    overflow:auto; max-height:calc(100vh - 200px); box-shadow:0 1px 3px rgba(18,32,58,.05);
+  }
+  table.matrix{border-collapse:separate; border-spacing:0; font-size:14px; table-layout:fixed}
+  table.matrix th, table.matrix td{border-bottom:1px solid #eef2f7; border-left:1px solid #f2f5f9}
+  table.matrix thead th{
+    position:sticky; top:0; z-index:4; background:#f7f9fc; color:#43536b;
+    font-size:11.5px; font-weight:700; padding:9px 5px; text-align:center;
+    white-space:normal; word-break:break-word; line-height:1.3; vertical-align:bottom;
+  }
+  table.matrix thead th .cn{display:block; font-size:10px; font-weight:400; color:var(--muted); margin-top:1px}
+  table.matrix thead th[data-r]{width:var(--cellw,94px)}
+  table.matrix thead th.rtotcol{width:84px}
+  table.matrix thead th.itemcol{width:var(--itemw)}
+  th.itemcol, td.itemcol{
+    position:sticky; right:0; z-index:3; background:#fff; text-align:right;
+    width:var(--itemw); min-width:var(--itemw); max-width:var(--itemw); padding:8px 10px;
+  }
+  thead th.rtotcol, td.rtot{
+    position:sticky; right:var(--itemw); z-index:3; background:#fbfcfe;
+    text-align:center; font-weight:700; font-size:13.5px; padding:7px 6px;
+    min-width:84px; max-width:84px; color:#2b3a52;
+  }
+  thead th.rtotcol{z-index:6; background:#f7f9fc; color:#43536b; font-size:11.5px; font-weight:700}
+  tfoot td.rtotblank{position:sticky; right:var(--itemw); z-index:4; background:#f4f7fb; min-width:84px; max-width:84px}
+  table.matrix thead th.itemcol{z-index:6; background:#f7f9fc}
+  td.itemcol .cd{direction:ltr; display:inline-block; font-size:11px; font-weight:700; color:var(--blue); background:var(--blue-soft); border-radius:6px; padding:1px 6px}
+  td.itemcol .nm{font-size:12.5px; font-weight:700; line-height:1.32; margin-top:3px}
+  td.itemcol .bal{font-size:11px; color:var(--muted); margin-top:2px}
+  td.itemcol .bal b{color:var(--green)}
+  td.cell{width:var(--cellw,94px); padding:3px 4px}
+  td.cell input{
+    width:calc(var(--cellw,94px) - 14px); border:1px solid #dde4ee; border-radius:8px; padding:7px 4px; font-size:15px;
+    font-weight:700; text-align:center; direction:ltr; color:var(--ink); background:#fff; outline:none;
+  }
+  td.cell input::placeholder{color:#d3dbe6; font-weight:400}
+  td.cell input:focus{border-color:var(--blue); box-shadow:0 0 0 3px var(--blue-soft)}
+  td.cell.on input{background:#f3f9ff; border-color:var(--blue-line); color:var(--blue-2)}
+  td.cell input::-webkit-outer-spin-button,td.cell input::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
+  tbody tr:nth-child(even) td{background:#fafcff}
+  tbody tr:nth-child(even) td.itemcol{background:#fafcff}
+  tbody tr:hover td{background:#f8fbff}
+  tbody tr:hover td.itemcol{background:#f4f9ff}
+  tbody tr:focus-within td{background:#f2f8ff}
+  tbody tr:focus-within td.itemcol{background:#eaf3ff}
+  tfoot td{background:#fbfcfe; text-align:center; font-weight:700; font-size:13.5px; padding:7px 8px; min-width:80px; color:#2b3a52}
+  tfoot td, tfoot th{position:sticky; bottom:0; z-index:3; background:#f4f7fb; border-top:1px solid var(--line)}
+  tfoot th.itemcol{right:0; z-index:5; background:#f4f7fb; text-align:right; font-size:12.5px; padding:9px 10px}
+  tfoot th.itemcol{font-size:12px; color:#43536b}
+  tfoot th.itemcol b{color:var(--blue-2); font-size:14px}
+  .mfoot{font-size:11.5px; color:#93a0b3; margin:10px 18px 20px}
+  .toast{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:#12203a; color:#fff;
+    padding:10px 16px; border-radius:10px; font-size:13px; z-index:300; box-shadow:0 8px 24px rgba(10,20,40,.3);
+  }
+
+  @media (max-width:1080px){
+    .reggrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  }
+  @media (max-width:760px){
+    .reggrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .pickwrap{padding:12px 12px 92px}
+    .pickhd h2{font-size:16px}
+    .topbar{position:static; min-height:0; padding:9px 12px; flex-direction:column; align-items:stretch; gap:7px}
+    .brand h1{font-size:14px}
+    .topdate{justify-content:flex-start}
+    .mtoolbar{padding:10px 12px 8px; gap:8px}
+    .msearch{flex:1 1 100%}
+    .mstat{margin-right:0; flex:1 1 100%}
+    .mwrap{margin:0 8px; max-height:none; overflow:auto}
+    :root{--itemw:168px}
+    th.itemcol, td.itemcol{width:var(--itemw); min-width:var(--itemw); max-width:var(--itemw); padding:7px 8px}
+    td.itemcol .nm{font-size:12px}
+    td.cell{width:var(--cellw,82px)}
+    td.cell input{font-size:14px; padding:8px 5px}
+    .mfoot{margin:10px 12px 18px}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16M9 3v18M15 3v18"/></svg></div>
+    <div style="min-width:0">
+      <h1>طلبيات المناطق — جدول الإدخال</h1>
+      <div class="sub" id="fileDate">توزيع منتجات اليوم</div>
+    </div>
+  </div>
+  <div class="topdate">
+    <label for="orderDate">تاريخ الطلبية</label>
+    <input type="date" id="orderDate">
+  </div>
+</header>
+
+<!-- 1) region pick -->
+<section id="pickView">
+  <div class="pickwrap">
+    <div class="pickhd">
+      <h2>١. اختار المناطق اللي هتوزّع لها النهاردة</h2>
+      <p>دوس على كل منطقة محتاجها (تقدر تختار ١٥ أو أكتر). بعدها هيظهر جدول: الأصناف في الصفوف والمناطق في الأعمدة، وتكتب الكمية بالفرط في الخانة اللي تحت المنطقة.</p>
+      <input id="regionSearch" class="search" placeholder="ابحث عن منطقة…" autocomplete="off">
+      <div class="picktools">
+        <button class="linkbtn" id="clearPick">مسح الاختيار</button>
+        <span id="pickCount">مفيش مناطق مختارة</span>
+      </div>
+    </div>
+    <div class="reggrid" id="regionGrid"></div>
+  </div>
+  <div class="startbar">
+    <div class="info">
+      <div class="t" id="pickInfo">0 منطقة مختارة</div>
+      <div class="s">الكميات بتتحفظ تلقائي على الجهاز</div>
+    </div>
+    <button class="go" id="startBtn" disabled>ابدأ الإدخال</button>
+  </div>
+</section>
+
+<!-- 2) matrix entry -->
+<section id="matrixView" class="hidden">
+  <div class="mtoolbar">
+    <button class="iconbtn" id="backBtn">‹ تغيير المناطق</button>
+    <div class="msearch"><input id="itemSearch" class="search" placeholder="ابحث عن صنف بالكود أو بكلمتين من الاسم…" autocomplete="off"></div>
+    <button class="fchip" id="showAllBtn">إظهار كل الأصناف</button>
+    <div class="mstat" id="mStat"></div>
+  </div>
+  <div class="mwrap" id="mwrap">
+    <table class="matrix" id="matrix"></table>
+  </div>
+  <div class="mfoot">الكميات بالفرط بس · Enter ينزل للسطر اللي بعده · الأسهم تتنقل بين الخانات · Tab للخانة اللي جنبها · الخانة الفاضية = مفيش طلب</div>
+</section>
+
+<div class="toast hidden" id="toast"></div>
+
+<script src="data.js"></script>
+<script src="matrix.js"></script>
+</body>
+</html>
