@@ -60,13 +60,16 @@
     var d = state.days[dstr];
     if (!Array.isArray(d.regions)) d.regions = [];
     if (!d.qty) d.qty = {};
+    if (!d.inv || typeof d.inv !== 'object') d.inv = {};
     return d;
   }
   function bindDay() {
     var d = ensureDay(state.date);
     state.regions = d.regions;
     state.qty = d.qty;
+    state.inv = d.inv;
   }
+  function invOf(r) { return (state.inv && state.inv[r]) || ''; }
   function dayFilled(dstr) {
     var day = state.days[dstr];
     if (!day || !day.qty) return 0;
@@ -253,7 +256,12 @@
     var table = $('matrix');
 
     var head = '<thead><tr><th class="itemcol">الصنف</th><th class="rtotcol">إجمالي</th>' + regions.map(function (r) {
-      return '<th data-r="' + esc(r) + '">' + esc(r) + '<span class="cn" data-rcount="' + esc(r) + '">' + regionFilled(r) + ' صنف</span></th>';
+      var inv = invOf(r);
+      return '<th data-r="' + esc(r) + '">' + esc(r) +
+        '<span class="cn" data-rcount="' + esc(r) + '">' + regionFilled(r) + ' صنف</span>' +
+        '<button class="invbtn' + (inv ? ' has' : '') + '" data-inv="' + esc(r) + '" title="' + (inv ? 'فاتورة SAP محفوظة' : 'حط لينك فاتورة SAP') + '">' +
+        '<svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"/></svg>' +
+        (inv ? 'فاتورة' : 'فاتورة') + '</button></th>';
     }).join('') + '</tr></thead>';
 
     var body = '<tbody>' + rows.map(function (it) {
@@ -521,6 +529,7 @@
         ['المنطقة', n],
         ['تاريخ الشحن', '', 'وقت الشحن', ''],
         ['مسؤول الشحن', '', 'السائق', '', 'رقم السيارة', '', 'رقم البوابة', ''],
+        ['فاتورة SAP', invOf(n) || ''],
         [],
         ['ت', 'كود الصنف', 'وصف الصنف', 'طلب العميل (فرط)', 'بالسكيب', 'الكمية المشحونة']
       ];
@@ -549,6 +558,51 @@
       });
     });
   }
+
+  /* ---------------- SAP invoice link ---------------- */
+  var invRegionName = null;
+  function openInv(region) {
+    invRegionName = region;
+    $('invRegion').textContent = region;
+    var cur = invOf(region);
+    $('invInput').value = cur;
+    $('invOpen').disabled = !cur;
+    $('invClear').disabled = !cur;
+    $('invModal').classList.remove('hidden');
+    setTimeout(function () { $('invInput').focus(); }, 50);
+  }
+  function normUrl(v) {
+    var s = String(v || '').trim();
+    if (!s) return '';
+    if (!/^https?:\/\//i.test(s)) s = 'https://' + s;
+    return s;
+  }
+  function closeInv() { $('invModal').classList.add('hidden'); }
+
+  $('invSave').addEventListener('click', function () {
+    if (!invRegionName) return;
+    var url = normUrl($('invInput').value);
+    if (url) state.inv[invRegionName] = url; else delete state.inv[invRegionName];
+    save(); closeInv(); renderMatrix();
+    toast(url ? 'اتحفظ لينك فاتورة ' + invRegionName : 'اتمسح لينك فاتورة ' + invRegionName);
+  });
+  $('invOpen').addEventListener('click', function () {
+    var url = normUrl($('invInput').value);
+    if (url) window.open(url, '_blank', 'noopener');
+  });
+  $('invClear').addEventListener('click', function () {
+    if (!invRegionName) return;
+    delete state.inv[invRegionName];
+    save(); closeInv(); renderMatrix();
+    toast('اتمسح لينك فاتورة ' + invRegionName);
+  });
+  $('invInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('invSave').click(); });
+
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-inv]');
+    if (!b) return;
+    openInv(b.getAttribute('data-inv'));
+  });
 
   /* ---------------- archive (days) ---------------- */
   function openDays() {
@@ -611,7 +665,7 @@
     });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
-        ['daysModal'].forEach(function (id) { if (!$(id).classList.contains('hidden')) $(id).classList.add('hidden'); });
+        ['daysModal', 'invModal'].forEach(function (id) { if (!$(id).classList.contains('hidden')) $(id).classList.add('hidden'); });
       }
     });
     $('pdfBtn').addEventListener('click', doPrint);

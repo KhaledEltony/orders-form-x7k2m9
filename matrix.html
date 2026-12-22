@@ -160,6 +160,14 @@
   }
 
   .daybtn{border:1px solid var(--blue-line); background:#fff; color:var(--blue-2); border-radius:9px; padding:7px 11px; font-size:12.5px; font-weight:700}
+  .invbtn{
+    display:inline-flex; align-items:center; justify-content:center; gap:3px; margin:4px auto 0;
+    border:1px solid var(--line); background:#fff; color:#9aa8bc; border-radius:7px;
+    padding:2px 6px; font-size:10.5px; font-weight:700; line-height:1.3;
+  }
+  .invbtn:hover{background:#f7f9fc; color:var(--blue-2)}
+  .invbtn.has{background:var(--green-soft); border-color:#cde9d9; color:var(--green)}
+  .invbtn svg{width:11px; height:11px; stroke:currentColor; fill:none; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round}
   .daybtn:hover{background:var(--blue-soft)}
 
   /* ---------- modal ---------- */
@@ -169,6 +177,8 @@
   .modal-hd h2{font-size:16px; margin:0; flex:1}
   .modal-hd .close{border:1px solid var(--line); background:#fff; border-radius:9px; width:32px; height:32px; font-size:18px; line-height:1; color:var(--muted)}
   .modal-bd{padding:12px 16px; overflow:auto}
+  .modal-bd .regsearch{width:100%; padding:11px 13px; border:1px solid var(--line); border-radius:11px; font-size:14.5px; outline:none; background:#fff}
+  .modal-bd .regsearch:focus{border-color:var(--blue); box-shadow:0 0 0 3px var(--blue-soft)}
   .dayrow{display:flex; align-items:center; gap:10px; padding:11px 4px; border-bottom:1px dashed #eef2f7}
   .dayrow:last-child{border-bottom:none}
   .dayrow .d{font-size:14.5px; font-weight:700; min-width:110px}
@@ -348,6 +358,27 @@
 </section>
 
 <div class="toast hidden" id="toast"></div>
+
+<div class="modal hidden" id="invModal">
+  <div class="modal-card" style="max-width:540px">
+    <div class="modal-hd">
+      <h2>فاتورة SAP — <span id="invRegion"></span></h2>
+      <button class="close" data-close="invModal">×</button>
+    </div>
+    <div class="modal-bd">
+      <label style="font-size:12px; color:var(--muted); display:block; margin-bottom:5px">لينك الفاتورة من OneDrive الشركة</label>
+      <input id="invInput" class="regsearch" placeholder="https://…" dir="ltr" autocomplete="off">
+      <div style="font-size:11.5px; color:var(--muted); margin-top:8px; line-height:1.6">
+        بيتحفظ مع اليوم والمنطقة، ويفضل موجود لما ترجع تفتح اليوم. مفيش رفع ملف — اللينك بس.
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn" id="invSave">حفظ</button>
+      <button class="btn ghost" id="invOpen">فتح في تاب جديد</button>
+      <button class="btn ghost" id="invClear">مسح</button>
+    </div>
+  </div>
+</div>
 
 <div class="modal hidden" id="daysModal">
   <div class="modal-card">
