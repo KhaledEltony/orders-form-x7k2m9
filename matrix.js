@@ -280,6 +280,7 @@
     var g = document.querySelector('[data-grand]');
     if (g) g.textContent = fmt(grandTotal());
     updateStats();
+    refreshExportBtns();
   }
   function cssEsc(s) { return String(s).replace(/["\\]/g, '\\$&'); }
 
@@ -331,11 +332,173 @@
     if (target) { target.focus(); target.select(); }
   });
 
+  /* ---------------- shipping fields ---------------- */
+  var REMAP = { FG60011: 'FG60003', FG60010: 'FG60001', FG60009: 'FG60004' };
+
+  function skidOf(fart, std) { return std ? (Number(fart) || 0) / std : 0; }
+  function skidTxt(s) {
+    if (!s) return '0';
+    return Math.abs(s - Math.round(s)) < 0.005 ? String(Math.round(s)) : s.toFixed(2);
+  }
+  function pl(n, one, few) { n = Number(n) || 0; return n === 1 ? one : (n >= 2 && n <= 10 ? few : one); }
+  function nowStamp() {
+    var d = new Date(), p = function (n) { return String(n).padStart(2, '0'); };
+    var h = d.getHours(), ap = h >= 12 ? 'م' : 'ص';
+    h = h % 12; if (h === 0) h = 12;
+    return p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear() + ' — ' + p(h) + ':' + p(d.getMinutes()) + ' ' + ap;
+  }
+  function regionItems(name) {
+    var o = state.qty[name] || {};
+    return ITEMS.filter(function (it) { return Number(o[it.code]) > 0; })
+      .map(function (it) { return { it: it, fart: Number(o[it.code]) }; })
+      .sort(function (a, b) { return a.it.code < b.it.code ? -1 : (a.it.code > b.it.code ? 1 : 0); });
+  }
+  function regionStats(name) {
+    var list = regionItems(name), fart = 0, skid = 0, nb = 0, np = 0;
+    list.forEach(function (x) {
+      fart += x.fart; skid += skidOf(x.fart, x.it.std);
+      if (x.it.type === 'bakery') nb++; else np++;
+    });
+    return { list: list, fart: fart, skid: skid, nb: nb, np: np, count: list.length };
+  }
+  function exportNames() {
+    return state.regions.filter(function (r) { return regionItems(r).length > 0; });
+  }
+  function refreshExportBtns() {
+    var on = exportNames().length > 0;
+    var a = $('pdfBtn'), b = $('xlsBtn');
+    if (a) a.disabled = !on;
+    if (b) b.disabled = !on;
+  }
+
+  function sheetHTML(name) {
+    var st = regionStats(name);
+    var r = REGIONS.filter(function (x) { return x.name === name; })[0] || {};
+    var ship = state.ship || {};
+    var mix;
+    if (st.nb && st.np) mix = 'يوجد في هذه الشحنة بيكري وباستا';
+    else if (st.nb) mix = 'يوجد في هذه الشحنة بيكري فقط';
+    else mix = 'يوجد في هذه الشحنة باستا فقط';
+    var counts = 'أصناف البيكري: ' + st.nb + ' · أصناف الباستا: ' + st.np + ' · الإجمالي: ' + st.count + ' ' + pl(st.count, 'صنف', 'أصناف');
+    var rows = st.list.map(function (x, i) {
+      var code = x.it.code;
+      var remapped = REMAP[code];
+      return '<tr><td>' + (i + 1) + '</td>' +
+        '<td class="code' + (remapped ? ' remap' : '') + '">' + esc(code) + '</td>' +
+        '<td class="nm">' + esc(x.it.name) + '</td>' +
+        '<td>' + fmt(x.fart) + '</td>' +
+        '<td>' + skidTxt(skidOf(x.fart, x.it.std)) + '</td>' +
+        '<td></td></tr>';
+    }).join('');
+    var val = function (v) { return v ? esc(v) : '&nbsp;'; };
+    var side = (r.phone || r.load)
+      ? '<div class="p-side">' + (r.phone ? '☎ ' + esc(r.phone) : '') + (r.phone && r.load ? '<br>' : '') + (r.load ? esc(r.load) : '') + '</div>'
+      : '';
+    return '<div class="paper">' +
+      '<div class="p-head"><div>' + esc(D.meta.source || 'توزيع منتجات اليوم') + '</div>' +
+      '<div>طُبع: ' + nowStamp() + '</div></div>' +
+      '<div class="p-co">' + esc(D.meta.company) + '</div>' +
+      '<div class="p-sub">إدارة المخازن — ورقة طلبية منطقة</div>' +
+      side +
+      '<div class="p-region">' + esc(name) + '</div>' +
+      '<div class="p-mix">' + mix + '</div>' +
+      '<div class="p-counts">' + counts + '</div>' +
+      '<div class="p-ship">' +
+      '<div><span class="k">تاريخ الشحن</span><span class="v">' + ddmm(state.date) + '</span></div>' +
+      '<div><span class="k">وقت الشحن</span><span class="v">' + val(ship.time) + '</span></div>' +
+      '<div><span class="k">اسم مسؤول الشحن</span><span class="v">' + val(ship.officer) + '</span></div>' +
+      '<div><span class="k">اسم السائق</span><span class="v">' + val(ship.driver) + '</span></div>' +
+      '<div><span class="k">رقم السيارة</span><span class="v">' + val(ship.car) + '</span></div>' +
+      '<div><span class="k">عدد الاسكيب</span><span class="v">' + skidTxt(st.skid) + '</span></div>' +
+      '</div>' +
+      '<div class="p-skidrow"><span class="k">نوع الاسكيب:</span> بلاستك ( ) &nbsp;—&nbsp; خشب ( ) &nbsp;—&nbsp; بوابة رقم ( )</div>' +
+      '<table class="p-table"><thead><tr>' +
+      '<th style="width:7%">ت</th><th style="width:16%">كود الصنف</th><th>وصف الصنف</th>' +
+      '<th style="width:15%">طلب العميل (فرط)</th><th style="width:13%">بالسكيب</th>' +
+      '<th style="width:15%">الكمية المشحونة</th>' +
+      '</tr></thead><tbody>' + rows +
+      '<tr><td colspan="3" style="text-align:right;font-weight:700;background:#f6f8fb">الإجمالي</td>' +
+      '<td style="font-weight:700;background:#f6f8fb">' + fmt(st.fart) + '</td>' +
+      '<td style="font-weight:700;background:#f6f8fb">' + skidTxt(st.skid) + '</td>' +
+      '<td style="background:#f6f8fb"></td></tr>' +
+      '</tbody></table>' +
+      '<div class="p-foot">أقر أنا السائق الموقع أدناه باستلام البضاعة الموضحة أعلاه بحالة جيدة، ولا تتحمل الشركة أي مسؤولية عن أي تلف يحدث أثناء النقل.' +
+      '<div style="margin-top:8px">توقيع المستلم: ............................................</div></div>' +
+      '</div>';
+  }
+
+  function buildPrint() {
+    var names = exportNames();
+    $('printRoot').innerHTML = names.map(sheetHTML).join('');
+    return names.length;
+  }
+  window.buildPrintPages = buildPrint;
+
+  function doPrint() {
+    if (!buildPrint()) { toast('اكتب كميات الأول'); return; }
+    window.print();
+  }
+
+  /* ---------------- excel ---------------- */
+  function safeName(s, used) {
+    var n = String(s).replace(/[\\\/\?\*\[\]:]/g, ' ').trim().slice(0, 28) || 'منطقة';
+    var base = n, i = 2;
+    while (used[n]) { n = (base.slice(0, 25) + ' ' + i).trim(); i++; }
+    used[n] = 1;
+    return n;
+  }
+  function exportExcel() {
+    if (typeof XLSX === 'undefined') { toast('مكتبة الإكسل مش محمّلة'); return; }
+    var names = exportNames();
+    if (!names.length) { toast('اكتب كميات الأول'); return; }
+    var ship = state.ship || {};
+    var wb = XLSX.utils.book_new();
+    var used = {};
+    names.forEach(function (n) {
+      var st = regionStats(n);
+      var aoa = [
+        [D.meta.company],
+        ['المنطقة', n],
+        ['تاريخ الشحن', ddmm(state.date), 'وقت الشحن', ship.time || ''],
+        ['مسؤول الشحن', ship.officer || '', 'السائق', ship.driver || '', 'رقم السيارة', ship.car || ''],
+        [],
+        ['ت', 'كود الصنف', 'وصف الصنف', 'طلب العميل (فرط)', 'بالسكيب', 'الكمية المشحونة']
+      ];
+      st.list.forEach(function (x, i) {
+        aoa.push([i + 1, x.it.code, x.it.name, x.fart, Number(skidOf(x.fart, x.it.std).toFixed(2)), '']);
+      });
+      aoa.push([]);
+      aoa.push(['', '', 'الإجمالي', st.fart, Number(st.skid.toFixed(2)), '']);
+      var ws = XLSX.utils.aoa_to_sheet(aoa);
+      ws['!cols'] = [{ wch: 6 }, { wch: 12 }, { wch: 54 }, { wch: 17 }, { wch: 11 }, { wch: 17 }];
+      XLSX.utils.book_append_sheet(wb, ws, safeName(n, used));
+    });
+    XLSX.writeFile(wb, 'طلبيات المناطق ' + state.date + '.xlsx');
+  }
+
+  /* ---------------- ship field wiring ---------------- */
+  function bindShipFields() {
+    if (!state.ship) state.ship = { officer: '', driver: '', car: '', time: '' };
+    [['fOfficer', 'officer'], ['fDriver', 'driver'], ['fCar', 'car'], ['fTime', 'time']].forEach(function (pair) {
+      var el = $(pair[0]);
+      if (!el) return;
+      el.value = state.ship[pair[1]] || '';
+      el.addEventListener('input', function () {
+        state.ship[pair[1]] = el.value.trim();
+        save();
+      });
+    });
+  }
+
   /* ---------------- boot ---------------- */
   function boot() {
     $('fileDate').textContent = 'بيانات ملف ' + ddmm(D.meta.date) + ' — نسخة تجريبية';
     $('orderDate').value = state.date;
     $('orderDate').addEventListener('change', function (e) { state.date = e.target.value || today(); save(); });
+    bindShipFields();
+    $('pdfBtn').addEventListener('click', doPrint);
+    $('xlsBtn').addEventListener('click', exportExcel);
+    refreshExportBtns();
     if (state.regions.length) showMatrix();
     else { renderPick(); }
   }
