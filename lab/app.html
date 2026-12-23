@@ -24,7 +24,7 @@
   .pseg{ flex:none; border-radius:999px; padding:7px 11px; font-size:11.5px; font-weight:800; border:1px solid var(--line); background:var(--chip-grey); color:var(--muted); white-space:nowrap; cursor:pointer; font-family:inherit; transition:background .18s, color .18s, border-color .18s }
   .pseg.done{ background:var(--green-soft); border-color:var(--p-done-line); color:var(--green) }
   .pseg.now{ background:var(--blue); border-color:var(--blue); color:#fff; box-shadow:0 2px 8px rgba(18,89,195,.28) }
-  .who{ border:1px solid var(--line); border-radius:999px; min-height:36px; padding:0 10px; font-family:inherit; font-size:12px; font-weight:800; background:var(--card); color:var(--ink); max-width:150px }
+  .who{ border:1px solid var(--line); border-radius:999px; min-height:36px; min-width:112px; padding:0 10px; font-family:inherit; font-size:12px; font-weight:800; background:var(--card); color:var(--ink); max-width:150px }
 
   .wrap{ max-width:1000px; margin:10px auto; padding:0 10px; display:flex; flex-direction:column; gap:9px }
   .stage{ background:var(--card); border:1px solid var(--line); border-radius:15px; overflow:hidden }
@@ -68,7 +68,9 @@
   .rtab{ flex:none; border:1px solid var(--line); background:var(--card); color:#2b3a52; border-radius:999px; padding:10px 14px; font-size:12.5px; font-weight:800; font-family:inherit; cursor:pointer; min-height:42px }
   .rtab.on{ background:var(--blue); border-color:var(--blue); color:#fff }
   .search{ width:100%; min-height:50px; border:1px solid var(--line); border-radius:13px; background:var(--card); padding:0 13px; font-family:inherit; font-size:15px; color:var(--ink); margin-bottom:9px }
-  .rgrid{ display:grid; grid-template-columns:1fr; gap:8px }
+  .rgrid{ display:grid; grid-template-columns:1fr; gap:8px; max-height:min(56vh,430px); overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; padding:2px; border:1px solid var(--line); border-radius:14px; background:var(--card-2) }
+  .rgrid::-webkit-scrollbar{ width:8px } .rgrid::-webkit-scrollbar-thumb{ background:#cdd6e2; border-radius:8px }
+  html[data-theme="dark"] .rgrid::-webkit-scrollbar-thumb{ background:#33415a }
   .rcard{ display:flex; align-items:center; gap:9px; min-width:0; min-height:50px; border:1px solid var(--line); background:var(--card); border-radius:13px; padding:10px 11px; cursor:pointer }
   .rcard .chk{ width:21px; height:21px; border-radius:7px; border:1.5px solid #c6d0de; flex:none; display:flex; align-items:center; justify-content:center; color:#fff; font-size:12px; font-weight:800 }
   .rcard.on{ border-color:var(--blue-line); background:var(--blue-soft) }
@@ -76,6 +78,9 @@
   .rcard .nm{ flex:1; min-width:0; font-size:14px; font-weight:800; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
   .rcard .ed{ flex:none; width:38px; height:38px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--muted); font-size:14px; cursor:pointer }
   .hint{ font-size:12px; color:var(--muted); font-weight:700; text-align:center; margin-top:8px }
+  .rtyp.fix{ background:var(--amber-soft); border-color:#f0d9b5; color:var(--amber); cursor:pointer; font-family:inherit; font-weight:800 }
+  .hint{ display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px }
+  .hint .fixbtn{ border:1px solid #f0d9b5; background:var(--amber-soft); color:var(--amber); border-radius:10px; padding:8px 11px; font-family:inherit; font-size:12px; font-weight:800; cursor:pointer }
   .kpis{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:11px }
   .k{ border:1px solid var(--line); border-radius:13px; padding:10px 12px; background:var(--card-2) }
   .k b{ display:block; font-size:17px; font-weight:800; color:var(--ink) }
@@ -115,6 +120,7 @@
   <div class="row2">
     <button class="chip" id="balBtn" type="button">عرض الأرصدة</button>
     <button class="chip gray" id="setBtn" type="button">الإعدادات ⚙</button>
+    <button class="chip gray" id="newBtn" type="button">بداية جديدة</button>
   </div>
   <div class="pbar" id="pbar"></div>
 </div>
@@ -127,6 +133,17 @@
   <div class="card">
     <div class="hd"><b id="sheetTitle">—</b><button type="button" id="sheetClose">إغلاق</button></div>
     <div class="body"><iframe id="sheetFrame" src="about:blank"></iframe></div>
+  </div>
+</div>
+
+<div class="modal hidden" id="rsModal">
+  <div class="card">
+    <h3>بداية جديدة</h3>
+    <div style="font-size:12.5px;color:var(--muted);line-height:1.7">هيتم مسح كل المحفوظ على الجهاز: المراحل، المناطق المختارة، الأرصدة، الإعدادات، أنواع المناطق. مفيش رجوع بعد المسح.</div>
+    <div class="row">
+      <button type="button" id="rsGo" style="border-color:#f0c4c0;color:#b3261e">امسح وابدأ من الأول</button>
+    </div>
+    <div class="row"><button type="button" id="rsCancel">إلغاء</button></div>
   </div>
 </div>
 
@@ -173,14 +190,22 @@
     ];
   }
   var users = loadUsers();
+  /* ضمان إن القائمة فيها مستخدم دايمًا واسم ظاهر — القائمة الفاضية على الموبايل بتطلع مربع أبيض */
+  if (!users.length) users = [{ id: 'owner', name: 'خالد', role: 'admin', owner: true, perms: allPerms(true) }];
+  users.forEach(function (u) { if (!u || !u.id) return; u.name = String(u.name || '').trim() || (u.owner ? 'خالد' : 'مستخدم'); });
   var whoId = localStorage.getItem(WHO_KEY) || (users[0] && users[0].id);
+  if (!users.filter(function (u) { return u.id === whoId; }).length) { whoId = users[0].id; try { localStorage.setItem(WHO_KEY, whoId); } catch (e) { } }
   function me() { return users.filter(function (u) { return u.id === whoId; })[0] || users[0]; }
   function can(p) { var u = me(); if (!u) return true; if (u.owner) return true; return !!(u.perms && u.perms[p]); }
 
   var today = (U.today ? U.today() : new Date().toISOString().slice(0, 10));
   function selectedRegions() { try { var d = U.day ? U.day(today) : null; return (d && d.regions) ? d.regions.slice() : []; } catch (e) { return []; } }
   function typeOf(n) { try { return U.regionType ? U.regionType(n) : ''; } catch (e) { return ''; } }
-  function badge(t) { return t === 'complex' ? '<span class="rtyp complex">مجمع</span>' : (t === 'agent' ? '<span class="rtyp agent">وكيل</span>' : '<span class="rtyp">غير محدد</span>'); }
+  function badge(t, name) {
+    if (t === 'complex') return '<span class="rtyp complex">مجمع</span>';
+    if (t === 'agent') return '<span class="rtyp agent">وكيل</span>';
+    return '<button class="rtyp fix" type="button" data-ed="' + esc(name || '') + '">نوعها مش متحدد — اضغط تحدده ›</button>';
+  }
 
   /* ---------- المراحل ---------- */
   var STAGES = [
@@ -215,10 +240,14 @@
   /* ---------- بناء الشل ---------- */
   function buildWho() {
     var sel = $('who');
+    var cur = users.filter(function (u) { return u.id === whoId; })[0] || users[0];
     sel.innerHTML = users.map(function (u) {
       var rl = u.owner ? 'أدمن' : (u.role === 'entry' ? 'أمين مخزن' : (u.role === 'ship' ? 'مسؤول شحن' : 'مدير'));
       return '<option value="' + u.id + '"' + (u.id === whoId ? ' selected' : '') + '>' + esc(u.name) + ' · ' + rl + '</option>';
     }).join('');
+    sel.value = whoId;
+    if (sel.selectedIndex < 0) { whoId = cur.id; sel.value = whoId; }
+    sel.title = cur.name + ' · ' + (cur.owner ? 'أدمن' : 'مستخدم');
     sel.addEventListener('change', function () {
       whoId = sel.value; localStorage.setItem(WHO_KEY, whoId);
       ui.open = 1; ui.done = {}; saveUI(); build();
@@ -512,7 +541,7 @@
         var on = sel.indexOf(r.name) !== -1;
         return '<div class="rcard' + (on ? ' on' : '') + '" data-r="' + esc(r.name) + '" role="button" tabindex="0">' +
           '<span class="chk">' + (on ? '✓' : '') + '</span>' +
-          '<span class="nm">' + esc(r.name) + ' ' + badge(typeOf(r.name)) + '</span>' +
+          '<span class="nm">' + esc(r.name) + ' ' + badge(typeOf(r.name), r.name) + '</span>' +
           '<button class="ed" type="button" data-ed="' + esc(r.name) + '" title="تعديل النوع">✎</button></div>';
       }).join('');
     }
@@ -520,7 +549,13 @@
       var n = selectedRegions().length;
       nx.disabled = n === 0;
       nx.textContent = n ? ('تأكيد وكمّل للكميات (' + ar(n) + ' منطقة) ›') : 'تأكيد وكمّل للكميات ›';
-      hint.textContent = n ? (ar(n) + ' منطقة مختارة') : 'اختار المناطق اللي هتوزّع لها النهاردة';
+      var miss = selectedRegions().filter(function (r) { return !typeOf(r); });
+      if (n && miss.length) {
+        hint.innerHTML = '<span style="color:var(--amber);font-weight:800">' + ar(miss.length) + ' من اللي اخترتهم نوعها مش متحدد — لازم تحددها قبل ما تكمّل</span>' +
+          '<button class="fixbtn" type="button" data-fix="1">حدّد النوع دلوقتي ›</button>';
+      } else {
+        hint.textContent = n ? (ar(n) + ' منطقة مختارة') : 'اختار المناطق اللي هتوزّع لها النهاردة';
+      }
     }
     function paintAll() { paintTabs(); paintGrid(); paintFoot(); }
 
@@ -534,9 +569,15 @@
       try { U.regionSet(today, name, on); } catch (err) { toast('مش عرفت أحفظ الاختيار'); return; }
       paintAll();
     });
+    hint.addEventListener('click', function (e) {
+      if (!e.target.closest('[data-fix]')) return;
+      var miss = selectedRegions().filter(function (r) { return !typeOf(r); });
+      if (!miss.length) return;
+      openType(miss[0], paintAll);
+    });
     nx.addEventListener('click', function () {
       var miss = selectedRegions().filter(function (r) { return !typeOf(r); });
-      if (miss.length) { toast('فيه ' + ar(miss.length) + ' منطقة من غير نوع — اضغط ✎ وحدّد'); return; }
+      if (miss.length) { openType(miss[0], paintAll); return; }
       next(i);
     });
     paintAll();
@@ -576,7 +617,29 @@
     }
   });
   $('setBtn').addEventListener('click', function () { openSheet('الإعدادات', 'settings.html'); });
-  $('sheetClose').addEventListener('click', function () { $('sheet').classList.add('hidden'); $('sheetFrame').src = 'about:blank'; });
+  $('sheetClose').addEventListener('click', function () { $('sheet').classList.add('hidden'); $('sheetFrame').src = 'about:blank'; refreshData(); });
+
+  /* أي تغيير في الإعدادات (نوع منطقة/سعر/ستاندرد) لازم يبان فورًا في المراحل */
+  function refreshData() {
+    try { if (U && U.reload) U.reload(); } catch (e) { }
+    var sec = $('stages').querySelector('.stage[data-id="regions"]');
+    if (sec) { var bd = sec.querySelector('.bd'); bd.removeAttribute('data-built'); bd.innerHTML = ''; }
+    var secB = $('stages').querySelector('.stage[data-id="balances"]');
+    if (secB) { var bdB = secB.querySelector('.bd'); bdB.removeAttribute('data-built'); bdB.innerHTML = ''; }
+    paint();
+  }
+  window.addEventListener('storage', function (e) { if (!e.key || e.key.indexOf('uac') === 0) refreshData(); });
+
+  /* بداية جديدة: مسح كل المحفوظ */
+  $('newBtn').addEventListener('click', function () { $('rsModal').classList.remove('hidden'); });
+  $('rsCancel').addEventListener('click', function () { $('rsModal').classList.add('hidden'); });
+  $('rsGo').addEventListener('click', function () {
+    try {
+      Object.keys(localStorage).forEach(function (k) { if (k.indexOf('uac') === 0) localStorage.removeItem(k); });
+      sessionStorage.clear();
+    } catch (e) { }
+    location.reload();
+  });
 
   $('pbar').addEventListener('click', function (e) {
     var b = e.target.closest('[data-go]'); if (!b) return;
