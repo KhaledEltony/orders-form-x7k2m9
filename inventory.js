@@ -76,7 +76,9 @@
     var list = itemsOfTeam(team);
     var q = norm(search);
     if (q) {
-      list = list.filter(function (it) { return norm(it.code).indexOf(q) !== -1 || norm(it.name).indexOf(q) !== -1; });
+      list = window.UacSearch
+        ? list.filter(function (it) { return UacSearch.matches(search, it.name, it.code); })
+        : list.filter(function (it) { return norm(it.code).indexOf(q) !== -1 || norm(it.name).indexOf(q) !== -1; });
     }
     var bal = balMap();
     $('codesBox').innerHTML = list.map(function (it) {

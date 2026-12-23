@@ -186,20 +186,11 @@
         return bal.indexOf(num) !== -1 || drawn.indexOf(num) !== -1;
       });
     }
-    var words = norm(q).split(' ').filter(function (w) { return w.length; });
-    if (!words.length) return ITEMS.slice();
-    var qcode = words.join(''), out = [];
-    ITEM_TOKENS.forEach(function (rec) {
-      var ok = true;
-      for (var k = 0; k < words.length; k++) {
-        var w = words[k];
-        if (rec.code.indexOf(w) !== -1) continue;
-        if (!rec.toks.some(function (t) { return wordMatch(w, t); })) { ok = false; break; }
-      }
-      if (ok) out.push(rec.it);
-      else if (qcode.length >= 4 && rec.code.indexOf(qcode) !== -1) out.push(rec.it);
-    });
-    return out;
+    /* طبقة البحث الموحّدة: تطبيع + قاموس واحد + مطابقة على الكلمات */
+    if (window.UacSearch) {
+      return ITEMS.filter(function (it) { return UacSearch.matches(q, it.name, it.code); });
+    }
+    return ITEMS.slice();
   }
   function hasAnyQty(code) {
     return state.regions.some(function (r) { return Number((state.qty[r] || {})[code]) > 0; });

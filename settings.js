@@ -40,6 +40,7 @@
     var q = norm(search);
     var list = ITEMS.filter(function (it) {
       if (!q) return true;
+      if (window.UacSearch) return UacSearch.matches(search, nameOf(it), it.code);
       return norm(it.code).indexOf(q) !== -1 || norm(nameOf(it)).indexOf(q) !== -1;
     });
     $('cnt').textContent = '· ' + list.length + ' من ' + ITEMS.length;

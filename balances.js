@@ -185,10 +185,16 @@
   }
 
   function visibleRows() {
-    var q = norm(search);
+    var q = String(search || '').trim();
     if (!q) return state.rows;
+    if (window.UacSearch) {
+      return state.rows.filter(function (r) {
+        return UacSearch.matches(q, r.name || NAME_BY_CODE[r.code] || '', r.code);
+      });
+    }
+    var n = norm(q);
     return state.rows.filter(function (r) {
-      return norm(r.code).indexOf(q) !== -1 || norm(NAME_BY_CODE[r.code] || '').indexOf(q) !== -1;
+      return norm(r.code).indexOf(n) !== -1 || norm(NAME_BY_CODE[r.code] || '').indexOf(n) !== -1;
     });
   }
 
