@@ -76,6 +76,16 @@
     }).join('');
   }
 
+  /* تفكيك الكمية على هرم التغليف */
+  function packSub(code, qty) {
+    try {
+      var p = U.packOf(code);
+      if (!p.perDisplay || !p.dispPerShrink) return '';
+      var b = U.breakdown(code, qty);
+      return '<small>' + esc(b.text) + '</small>';
+    } catch (e) { return ''; }
+  }
+
   /* ---------------- order cards ---------------- */
   function card(r) {
     var st = U.status(date, r), stc = ST[st] || ST.draft;
@@ -105,7 +115,7 @@
         var skidTxt = skid ? (Math.abs(skid - Math.round(skid)) < 0.005 ? String(Math.round(skid)) : skid.toFixed(2)) : '—';
         return '<div class="oline"><div class="cd">' + esc(x.code) + '</div>' +
           '<div class="nm2">' + esc(x.name) + '</div>' +
-          '<div class="qy">' + fmt(x.qty) + '</div>' +
+          '<div class="qy">' + fmt(x.qty) + packSub(x.code, x.qty) + '</div>' +
           '<div class="sk">' + skidTxt + '</div></div>';
       }).join('');
 
