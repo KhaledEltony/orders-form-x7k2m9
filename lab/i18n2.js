@@ -220,6 +220,9 @@
     [/^(\d+)\s*مناطق?:\s*(.*)$/, '$1 regions: $2'],
     [/^الخطوة\s*(\d+)\s*من\s*(\d+)$/, 'Step $1 of $2'],
     [/^محفوظ على الجهاز\s*·\s*([\d\u0660-\u0669]+)\s*تغيير في الانتظار$/, 'Saved on this device · $1 pending change'],
+    [/^على الجهاز · (\d+) تغيير في الانتظار · (\d+) للرفع$/, 'On device · $1 pending · $2 to upload'],
+    [/^على الجهاز · (\d+) تغيير في الانتظار$/, 'On device · $1 pending changes'],
+    [/^بيانات هذا الجهاز فقط$/, 'This device only'],
     [/^(\d+)\s*مناطق?\s*في اليوم$/, '$1 regions today'],
     [/^(\d+)\s*صنف\s*·\s*([\d,.]+)\s*فرط$/, '$1 item(s) · $2 units'],
     [/^(\d+)\s*صنف$/, '$1 items'],
@@ -272,6 +275,10 @@
     ,['ناقص', 'short']
     ,['صنف كمان', 'more items']
     ,['استثناءات اليوم', 'Today exceptions']
+    ,['في اليوم', 'today']
+    ,['على الجهاز', 'On device']
+    ,['تغيير في الانتظار', 'pending']
+    ,['للرفع', 'to upload']
   ];
   function wordsTranslate(txt) {
     var out = txt;
