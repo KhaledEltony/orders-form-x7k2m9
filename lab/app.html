@@ -12,10 +12,39 @@
   html[data-theme="dark"]{ --p-done-line:rgba(63,174,116,.38) }
   *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent }
   body{ background:var(--bg); margin:0; padding:0 0 calc(20px + env(safe-area-inset-bottom)); font-family:inherit }
-  .top{ position:sticky; top:0; z-index:50; background:var(--card); border-bottom:1px solid var(--line); padding:8px 11px }
-  .top .row1{ display:flex; align-items:center; gap:8px }
-  .top .row2{ display:flex; gap:6px; margin-top:7px; overflow-x:auto; scrollbar-width:none }
-  .top .row2::-webkit-scrollbar{ display:none }
+  body{ background-color:var(--bg); background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260'%3E%3Cg fill='none' stroke='%230A5BFF' stroke-opacity='.06' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='20' y='28' width='58' height='36' rx='4'/%3E%3Cpath d='M20 44h58M49 28v36'/%3E%3Crect x='150' y='118' width='76' height='46' rx='5'/%3E%3Cpath d='M150 134h76M188 118v46'/%3E%3Cpath d='M40 150h34m-9-8 9 8-9 8'/%3E%3Cpath d='M196 58h34m-9-8 9 8-9 8'/%3E%3Ccircle cx='64' cy='214' r='9'/%3E%3Cpath d='M40 200h18v14H40z'/%3E%3C/g%3E%3C/svg%3E"); background-attachment:fixed; background-size:260px 260px }
+  html[data-theme="dark"] body{ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260'%3E%3Cg fill='none' stroke='%234C9BFF' stroke-opacity='.10' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='20' y='28' width='58' height='36' rx='4'/%3E%3Cpath d='M20 44h58M49 28v36'/%3E%3Crect x='150' y='118' width='76' height='46' rx='5'/%3E%3Cpath d='M150 134h76M188 118v46'/%3E%3Cpath d='M40 150h34m-9-8 9 8-9 8'/%3E%3Cpath d='M196 58h34m-9-8 9 8-9 8'/%3E%3Ccircle cx='64' cy='214' r='9'/%3E%3Cpath d='M40 200h18v14H40z'/%3E%3C/g%3E%3C/svg%3E") }
+  .top{ position:sticky; top:0; z-index:50; padding:9px 11px 8px; border-bottom:1px solid rgba(255,255,255,.16);
+    background:linear-gradient(135deg, rgba(10,91,255,.88), rgba(6,38,90,.92));
+    backdrop-filter:saturate(180%) blur(18px); -webkit-backdrop-filter:saturate(180%) blur(18px);
+    box-shadow:0 8px 24px rgba(6,38,90,.18); color:#fff }
+  html[data-theme="dark"] .top{ background:linear-gradient(135deg, rgba(10,60,140,.92), rgba(3,16,38,.94)) }
+  .top .row1{ display:flex; align-items:center; gap:8px; position:relative }
+  .top .tlogo{ width:34px; height:34px; border-radius:11px; flex:none; display:flex; align-items:center; justify-content:center;
+    background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.28) }
+  .top .tlogo svg{ width:20px; height:20px; stroke:#fff; fill:none; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round }
+  .top h1{ color:#fff }
+  .top .sub{ color:rgba(255,255,255,.78) }
+  .uchip{ display:flex; align-items:center; gap:5px; flex:none; max-width:44vw; min-height:34px; padding:0 11px; border:1px solid rgba(255,255,255,.3);
+    border-radius:999px; background:rgba(255,255,255,.16); color:#fff; font-family:inherit; font-size:12px; font-weight:800; cursor:pointer }
+  .uchip span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+  .uchip .cv{ width:15px; height:15px; stroke:#fff; fill:none; stroke-width:2.4; flex:none; transition:transform .18s }
+  .uchip.on .cv{ transform:rotate(180deg) }
+  .umenu{ position:absolute; top:calc(100% + 8px); left:0; width:min(270px,86vw); background:var(--card); color:var(--ink);
+    border-radius:16px; box-shadow:0 20px 48px rgba(6,38,90,.28); padding:8px; z-index:60; border:1px solid var(--line) }
+  .umenu .uhd{ font-size:11px; font-weight:800; color:var(--muted); padding:6px 8px 4px }
+  .umenu .usep{ height:1px; background:var(--line); margin:6px 4px }
+  .umenu .who{ width:100%; max-width:none; min-height:40px; margin:0 }
+  .uitem{ display:block; width:100%; text-align:right; border:0; background:transparent; color:var(--ink); font-family:inherit;
+    font-size:13.5px; font-weight:800; padding:11px 10px; border-radius:11px; cursor:pointer }
+  .uitem:hover{ background:var(--hover) }
+  .uitem.danger{ color:var(--red) }
+  .seg3{ display:flex; gap:4px; background:var(--fill); border-radius:11px; padding:3px; margin:2px 4px 4px }
+  .seg3 button{ flex:1; min-height:34px; border:0; border-radius:9px; background:transparent; color:var(--muted); font-family:inherit; font-size:12px; font-weight:800; cursor:pointer }
+  .seg3 button.on{ background:var(--card); color:var(--blue); box-shadow:0 1px 4px rgba(0,0,0,.12) }
+  .top .pseg{ background:rgba(255,255,255,.16) !important; color:rgba(255,255,255,.78) !important; border:0 !important }
+  .top .pseg.done{ background:rgba(52,199,89,.92) !important; color:#fff !important }
+  .top .pseg.now{ background:#fff !important; color:var(--blue) !important; box-shadow:0 4px 12px rgba(0,0,0,.18) !important }
   .top .tt{ flex:1; min-width:0 }
   .top h1{ font-size:14.5px; margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
   .top .sub{ font-size:11px; color:var(--muted); font-weight:700; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
@@ -92,6 +121,7 @@
   .brow .bnm{ font-size:12.5px; font-weight:700; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
   .brow input{ width:100%; height:28px; min-height:0; border:1px solid var(--line); border-radius:8px; background:var(--card-2); font-family:inherit; font-size:12px; font-weight:800; text-align:center; color:var(--ink); direction:ltr; padding:0 3px }
   .brow .bdel{ width:22px; height:22px; border:0; border-radius:7px; background:var(--red-soft); color:var(--red); font-size:11px; font-weight:800; cursor:pointer; padding:0 }
+  .linkbtn{ border:0; background:transparent; color:var(--blue); font-family:inherit; font-size:12.5px; font-weight:800; padding:4px 0; cursor:pointer }
   .hint .fixbtn{ border:1px solid #f0d9b5; background:var(--amber-soft); color:var(--amber); border-radius:10px; padding:8px 11px; font-family:inherit; font-size:12px; font-weight:800; cursor:pointer }
   .kpis{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:11px }
   .k{ border:1px solid var(--line); border-radius:13px; padding:10px 12px; background:var(--card-2) }
@@ -123,17 +153,32 @@
 
 <div class="top">
   <div class="row1">
+    <span class="tlogo" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M2.6 7.4h10.2v8.1H2.6z"/><path d="M12.8 10.2h3.9l3.1 3.1v2.2h-7z"/><circle cx="6.6" cy="17.8" r="1.9"/><circle cx="16.6" cy="17.8" r="1.9"/><path d="M8.5 17.8h6.2"/></svg>
+    </span>
     <div class="tt">
       <h1>نموذج الطلبيات — العبور</h1>
       <div class="sub" id="topSub">تجربة</div>
     </div>
-    <select class="who" id="who" title="اعرض الشاشة زي ما بيشوفها"></select>
-  </div>
-  <div class="row2">
-    <button class="chip" id="balBtn" type="button">عرض الأرصدة</button>
-    <button class="chip gray" id="setBtn" type="button">الإعدادات ⚙</button>
-    <button class="chip gray" id="newBtn" type="button">بداية جديدة</button>
-    <button class="chip gray" id="themeBtn" type="button">الوضع: تلقائي</button>
+    <button class="uchip" id="uBtn" type="button" aria-haspopup="true" aria-expanded="false">
+      <span id="uName">خالد · أدمن</span>
+      <svg class="cv" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <div class="umenu hidden" id="uMenu">
+      <div class="uhd">المستخدم الحالي</div>
+      <select class="who" id="who" title="اعرض الشاشة زي ما بيشوفها"></select>
+      <div class="usep"></div>
+      <button class="uitem" id="setBtn" type="button">الإعدادات</button>
+      <div class="usep"></div>
+      <div class="uhd">الوضع</div>
+      <div class="seg3" id="themeSeg">
+        <button type="button" data-th="auto">تلقائي</button>
+        <button type="button" data-th="light">نهاري</button>
+        <button type="button" data-th="dark">ليلي</button>
+      </div>
+      <div class="usep"></div>
+      <button class="uitem danger" id="newBtn" type="button">بداية جديدة</button>
+    </div>
   </div>
   <div class="pbar" id="pbar"></div>
 </div>
@@ -198,8 +243,9 @@
     var m = themeMode();
     var dark = (m === 'dark') || (m === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
     document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
-    var b = document.getElementById('themeBtn');
-    if (b) b.textContent = m === 'auto' ? 'الوضع: تلقائي' : (m === 'dark' ? 'الوضع: ليلي' : 'الوضع: نهاري');
+    [].slice.call(document.querySelectorAll('#themeSeg [data-th]')).forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-th') === m);
+    });
   }
   applyTheme();
   if (window.matchMedia) { try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { if (themeMode() === 'auto') applyTheme(); }); } catch (e) { } }
@@ -274,6 +320,8 @@
     sel.value = whoId;
     if (sel.selectedIndex < 0) { whoId = cur.id; sel.value = whoId; }
     sel.title = cur.name + ' · ' + (cur.owner ? 'أدمن' : 'مستخدم');
+    var un = document.getElementById('uName');
+    if (un) un.textContent = cur.name + ' · ' + (cur.owner ? 'أدمن' : (cur.role === 'entry' ? 'أمين مخزن' : (cur.role === 'ship' ? 'مسؤول شحن' : 'مدير')));
     sel.addEventListener('change', function () {
       whoId = sel.value; localStorage.setItem(WHO_KEY, whoId);
       ui.open = 1; ui.done = {}; saveUI(); build();
@@ -304,7 +352,6 @@
         ui.open = (ui.open === i + 1) ? null : i + 1; saveUI(); paint();
       });
     });
-    $('balBtn').style.display = can('balances') ? '' : 'none';
     $('setBtn').style.display = can('settings') ? '' : 'none';
     paint();
   }
@@ -525,6 +572,8 @@
       (balInfo() ? 'استبدال ملف الأرصدة' : 'اختار ملف الأرصدة (Excel)') + '</label>' +
       '<input type="file" id="balFile" accept=".xlsx,.xls,.csv" style="display:none">' +
       '<input class="search" id="balSearch" placeholder="ابحث بالكود أو باسم الصنف…" autocomplete="off">' +
+      '<div style="display:flex;justify-content:flex-start;margin:2px 0 2px">' +
+      '<button class="linkbtn" id="balView" type="button">عرض شيت الأرصدة ›</button></div>' +
       '<div id="balBody"></div>' +
       '<div class="stagebar"><button class="bigbtn" id="balNext" type="button" disabled>تمام، كمّل لاختيار المناطق ›</button></div>';
     var body = bd.querySelector('#balBody'), nx = bd.querySelector('#balNext');
@@ -605,6 +654,8 @@
     });
 
     nx.addEventListener('click', function () { next(i); });
+    var bv = bd.querySelector('#balView');
+    if (bv) bv.addEventListener('click', function () { openSheet('الأرصدة', 'balances-view.html'); });
     paintBody();
   }
 
@@ -708,14 +759,14 @@
     fr.addEventListener('load', function () { styleFrame(fr); }, { once: true });
     setTimeout(function () { fr.src = src; }, 30);
   }
-  $('balBtn').addEventListener('click', function () { openSheet('الأرصدة', 'balances-view.html'); });
+  /* شاشة الأرصدة بقت من جوه المرحلة ١ */
   window.addEventListener('message', function (e) {
     var d = e.data || {};
     if (d.uac === 'settings' && d.code) {
       openSheet('الإعدادات', 'settings.html?tab=items&code=' + encodeURIComponent(d.code));
     }
   });
-  $('setBtn').addEventListener('click', function () { openSheet('الإعدادات', 'settings.html'); });
+  $('setBtn').addEventListener('click', function () { closeMenu(); openSheet('الإعدادات', 'settings.html'); });
   $('sheetClose').addEventListener('click', function () { $('sheet').classList.add('hidden'); $('sheetFrame').src = 'about:blank'; refreshData(); });
 
   /* أي تغيير في الإعدادات (نوع منطقة/سعر/ستاندرد) لازم يبان فورًا في المراحل */
@@ -730,12 +781,23 @@
   window.addEventListener('storage', function (e) { if (!e.key || e.key.indexOf('uac') === 0) refreshData(); });
 
   /* بداية جديدة: مسح كل المحفوظ */
-  $('themeBtn').addEventListener('click', function () {
-    var order = ['auto', 'light', 'dark'], cur = themeMode();
-    var nxt = order[(order.indexOf(cur) + 1) % order.length];
-    try { localStorage.setItem(THEME_KEY, nxt); } catch (e) { }
+  $('themeSeg').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-th]'); if (!b) return;
+    try { localStorage.setItem(THEME_KEY, b.getAttribute('data-th')); } catch (e) { }
     applyTheme();
-    toast(nxt === 'auto' ? 'الوضع: تلقائي حسب إعداد الجهاز' : (nxt === 'dark' ? 'الوضع الليلي' : 'الوضع النهاري'));
+  });
+  /* منيو المستخدم */
+  function closeMenu() { $('uMenu').classList.add('hidden'); $('uBtn').classList.remove('on'); $('uBtn').setAttribute('aria-expanded', 'false'); }
+  $('uBtn').addEventListener('click', function (e) {
+    e.stopPropagation();
+    var open = $('uMenu').classList.toggle('hidden') === false;
+    $('uBtn').classList.toggle('on', open);
+    $('uBtn').setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  document.addEventListener('click', function (e) {
+    if ($('uMenu').classList.contains('hidden')) return;
+    if (e.target.closest('#uMenu')) return;
+    closeMenu();
   });
   $('newBtn').addEventListener('click', function () { $('rsModal').classList.remove('hidden'); });
   $('rsCancel').addEventListener('click', function () { $('rsModal').classList.add('hidden'); });

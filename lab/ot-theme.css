@@ -43,9 +43,17 @@ html[data-theme="dark"]{ --bg:#000; --ink:#fff; --muted:rgba(235,235,245,.6); --
 body{ font-family:var(--font); font-size:16px; -webkit-font-smoothing:antialiased; letter-spacing:-.1px }
 
 /* هيدر زجاجي */
-.top, .topbar{ background:color-mix(in srgb, var(--bg) 82%, transparent) !important;
+.topbar{ background:color-mix(in srgb, var(--bg) 82%, transparent) !important;
   backdrop-filter:saturate(180%) blur(20px); -webkit-backdrop-filter:saturate(180%) blur(20px);
   border-bottom:.5px solid var(--line) !important; box-shadow:none !important }
+/* هيدر التطبيق: زجاج أزرق/لُبني فوق الصفحة */
+.top{ background:linear-gradient(135deg, rgba(10,91,255,.90), rgba(6,38,90,.93)) !important;
+  backdrop-filter:saturate(180%) blur(18px) !important; -webkit-backdrop-filter:saturate(180%) blur(18px) !important;
+  border-bottom:1px solid rgba(255,255,255,.16) !important;
+  box-shadow:0 8px 24px rgba(6,38,90,.22) !important; color:#fff !important }
+html[data-theme="dark"] .top{ background:linear-gradient(135deg, rgba(10,60,140,.92), rgba(3,16,38,.95)) !important }
+.top h1, .top .tt h1{ color:#fff !important }
+.top .sub, .top #topSub{ color:rgba(255,255,255,.8) !important }
 .top h1, .brand h1, .stage .ttl{ letter-spacing:-.2px; font-weight:800 }
 
 /* أزرار: كبسولات زي الأوفر تايم */
