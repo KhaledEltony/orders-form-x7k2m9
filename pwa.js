@@ -20,42 +20,23 @@
     + '#uacNetBar button{border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:999px;'
     + 'padding:4px 10px;font:800 12px/1 Arial,sans-serif}'
     + '#uacNetBar.ok{background:#0f7b46}'
-    + '#uacInstall{position:fixed;inset-inline-end:14px;bottom:calc(14px + var(--uac-lift,0px));z-index:398;display:none;align-items:center;gap:8px;'
-    + 'border:0;border-radius:999px;padding:11px 16px;background:#1259c3;color:#fff;font:800 13px/1 Arial,sans-serif;'
-    + 'box-shadow:0 10px 26px rgba(18,89,195,.34)}'
-    + '#uacInstall.on{display:inline-flex}'
+    + '#uacInstall{display:none;align-items:center;justify-content:center;gap:8px;width:100%;margin:0 0 10px;'
+    + 'border:1px solid #c9d8fb;border-radius:12px;padding:11px 14px;background:#eef3ff;color:#1f4fa8;'
+    + 'font:800 13px/1.35 Arial,"Segoe UI",Tahoma,sans-serif;text-align:center}'
+    + '#uacInstall.on{display:flex}'
+    + 'html[data-theme="dark"] #uacInstall{background:#182742;border-color:#2b4675;color:#a9c4f5}'
     + '#uacUpd{position:fixed;inset-inline-start:50%;transform:translateX(-50%);bottom:64px;z-index:401;display:none;'
     + 'align-items:center;gap:10px;border-radius:14px;padding:10px 14px;background:#12203a;color:#fff;'
     + 'font:700 12.5px/1.4 Arial,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.3)}'
     + '#uacUpd.on{display:flex}'
     + '#uacUpd button{border:0;border-radius:999px;padding:6px 12px;background:#fff;color:#12203a;font:800 12px/1 Arial,sans-serif}';
 
-  /* زر «تثبيت التطبيق» ما يركبش على أي شريط سفلي ثابت (شريط التأكيد/البدء/بدون نت) */
-  function liftInstall() {
+  /* زر «تثبيت التطبيق» بانر داخل الصفحة في أول المحتوى — مش عائم، فمفيش أي تراكب مع زراير أو أشرطة */
+  function placeInstall() {
     var btn = document.getElementById('uacInstall');
     if (!btn) return;
-    var sel = ['.startbar', '.cb2', '#confirmBar', '#uacNetBar', '.addreg-foot'];
-    var lift = 0;
-    var vh = window.innerHeight || 0;
-    sel.forEach(function (q) {
-      Array.prototype.forEach.call(document.querySelectorAll(q), function (el) {
-        var cs = getComputedStyle(el);
-        if (cs.position !== 'fixed' && cs.position !== 'sticky') return;
-        var r = el.getBoundingClientRect();
-        if (!r.height || r.bottom < vh - 4) return;
-        var overlap = Math.max(0, vh - r.top);
-        if (overlap > lift) lift = overlap;
-      });
-    });
-    document.documentElement.style.setProperty('--uac-lift', lift + 'px');
-    /* لو الشريط بيغطي الشمال، نرفع الزر أكتر شوية ونصغّره على الموبايل */
-    if (window.innerWidth <= 480) {
-      btn.style.padding = '9px 13px';
-      btn.style.fontSize = '12px';
-    } else {
-      btn.style.padding = '';
-      btn.style.fontSize = '';
-    }
+    var host = document.querySelector('.wrap') || document.querySelector('.pickwrap') || document.querySelector('#pickView') || document.querySelector('main') || document.body;
+    if (btn.parentNode !== host) host.insertBefore(btn, host.firstChild);
   }
 
   function inject() {
@@ -170,10 +151,8 @@
   window.UacPWA = { flush: flush };
 
   /* زر «تثبيت التطبيق» ما يركبش على أي شريط سفلي ثابت */
-  window.addEventListener('resize', liftInstall);
-  window.addEventListener('orientationchange', liftInstall);
-  window.addEventListener('scroll', liftInstall, { passive: true });
-  setInterval(liftInstall, 1500);
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', liftInstall);
-  else liftInstall();
+  window.addEventListener('resize', placeInstall);
+  setInterval(placeInstall, 2000);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', placeInstall);
+  else placeInstall();
 })();
