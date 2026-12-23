@@ -21,6 +21,13 @@
 
   var IT = {}, STD = {};
   (D.items || []).forEach(function (i) { IT[i.code] = i.name; STD[i.code] = Number(i.std) || 0; });
+  /* ستاندرد الباليت من إعدادات الأصناف — نفس المصدر الوحيد */
+  function stdOf(code) {
+    var c = U.itemCfg ? U.itemCfg(code) : {};
+    var n = Number(c && c.palletStd);
+    if (n > 0) return n;
+    return STD[code] || 0;
+  }
 
   var state = { date: U.get().date || U.today(), idx: 0 };
 
@@ -84,10 +91,10 @@
     var ro = isLocked || st !== 'draft';
 
     var fart = 0, skid = 0;
-    items.forEach(function (x) { fart += x.qty; skid += skidOf(x.qty, STD[x.code]); });
+    items.forEach(function (x) { fart += x.qty; skid += skidOf(x.qty, stdOf(x.code)); });
 
     var rows = items.map(function (x, i) {
-      var std = STD[x.code] || 0;
+      var std = stdOf(x.code);
       var sk = skidOf(x.qty, std);
       var full = Math.floor(sk + 1e-9);
       var rem = Math.round(x.qty - full * std);
@@ -157,7 +164,7 @@
   /* ---------- live recalculation while typing ---------- */
   function recalcRow(code) {
     var v = Number((document.querySelector('.qin[data-code="' + code + '"]') || {}).value) || 0;
-    var std = STD[code] || 0;
+    var std = stdOf(code);
     var sk = skidOf(v, std);
     var full = Math.floor(sk + 1e-9);
     var rem = Math.round(v - full * std);
@@ -172,7 +179,7 @@
     var fart = 0, skid = 0, n = 0;
     Array.prototype.forEach.call(document.querySelectorAll('.qin'), function (inp) {
       var v = Number(inp.value) || 0;
-      if (v > 0) { n++; fart += v; skid += skidOf(v, STD[inp.getAttribute('data-code')]); }
+      if (v > 0) { n++; fart += v; skid += skidOf(v, stdOf(inp.getAttribute('data-code'))); }
     });
     if ($('totItems')) $('totItems').textContent = n;
     if ($('totFart')) $('totFart').textContent = fmt(fart);
@@ -220,7 +227,7 @@
   /* ---------- review window ---------- */
   function orderStats(r) {
     var items = U.itemsOf(state.date, r), fart = 0, skid = 0;
-    items.forEach(function (x) { fart += x.qty; skid += skidOf(x.qty, STD[x.code]); });
+    items.forEach(function (x) { fart += x.qty; skid += skidOf(x.qty, stdOf(x.code)); });
     return { n: items.length, fart: fart, skid: skid };
   }
 

@@ -122,20 +122,33 @@
         byCode[x.code] = (byCode[x.code] || 0) + (Number(x.qty) || 0);
       });
     });
+    function stdOf(code) {
+      var c = U.itemCfg(code);
+      var n = Number(c && c.palletStd);
+      if (n > 0) return n;
+      var it = BY[code];
+      return (it && Number(it.std) > 0) ? Number(it.std) : 0;
+    }
     var packRows = Object.keys(byCode).filter(function (c) {
       var p = U.packOf(c);
-      return p.perDisplay > 0 && p.dispPerShrink > 0;
+      return (p.perDisplay > 0 && p.dispPerShrink > 0) || stdOf(c) > 0;
     }).sort().map(function (c) {
       var b = U.breakdown(c, byCode[c]);
+      var st = stdOf(c);
+      var pal = st ? (byCode[c] / st) : 0;
+      var palTxt = st ? ((Math.abs(pal - Math.round(pal)) < 0.005) ? String(Math.round(pal)) : pal.toFixed(2)) : '—';
+      var cfg = U.packOf(c);
+      var hasPack = cfg.perDisplay > 0 && cfg.dispPerShrink > 0;
       return '<tr><td>' + esc(c) + '</td><td>' + esc(nameOf(c)) + '</td>' +
         '<td class="num">' + fmt(byCode[c]) + '</td>' +
-        '<td class="num">' + b.shrinks + '</td>' +
-        '<td class="num">' + b.displays + '</td>' +
-        '<td class="num">' + b.units + '</td></tr>';
+        '<td class="num">' + (hasPack ? b.shrinks : '—') + '</td>' +
+        '<td class="num">' + (hasPack ? b.displays : '—') + '</td>' +
+        '<td class="num">' + (hasPack ? b.units : '—') + '</td>' +
+        '<td class="num">' + palTxt + '</td></tr>';
     }).join('');
     if (packRows) {
       html += '<h3 class="sec">تفكيك الكميات على التغليف</h3>' +
-        '<table class="r"><thead><tr><th>الكود</th><th>الصنف</th><th>المطلوب (فرط)</th><th>شرينكات</th><th>ديسبلاي</th><th>وحدات</th></tr></thead>' +
+        '<table class="r"><thead><tr><th>الكود</th><th>الصنف</th><th>المطلوب (فرط)</th><th>شرينكات</th><th>ديسبلاي</th><th>وحدات</th><th>باليت</th></tr></thead>' +
         '<tbody>' + packRows + '</tbody></table>';
     }
 

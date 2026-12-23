@@ -432,25 +432,40 @@
     renderMatrix();
   });
 
+  /* ستاندرد الباليت من الإعدادات (ومفيش تخمين: لو مش متظبط → «—») */
+  function stdOf(code) {
+    var c = U.itemCfg ? U.itemCfg(code) : {};
+    var n = Number(c && c.palletStd);
+    if (n > 0) return n;
+    var it = ITEMS.filter(function (x) { return x.code === code; })[0];
+    return (it && Number(it.std) > 0) ? Number(it.std) : 0;
+  }
+  function palletCell(code, qty) {
+    var st = stdOf(code);
+    if (!st) return '<span class="muted">—</span>';
+    var n = Number(qty) || 0;
+    if (!n) return '<span class="muted">' + fmt(st) + '</span>';
+    var p = n / st;
+    var txt = (Math.abs(p - Math.round(p)) < 0.005) ? String(Math.round(p)) : p.toFixed(2);
+    return '<b>' + txt + '</b> <span class="muted">باليت</span><div class="muted" style="font-size:10.5px">ستاندرد ' + fmt(st) + '</div>';
+  }
+
   function renderMatrix() {
     var regions = state.regions;
     var rows = visibleItems();
     var table = $('matrix');
 
     var head = '<thead><tr><th class="itemcol">الصنف</th>' +
-      '<th class="balcol">الافتتاحي</th><th class="balcol">المسحوب</th><th class="balcol">المتبقي</th>' + regions.map(function (r) {
-      var inv = invOf(r);
+      '<th class="balcol">الافتتاحي</th><th class="balcol">المسحوب</th><th class="balcol">المتبقي</th>' +
+      '<th class="palcol">ستاندرد البالته</th>' + regions.map(function (r) {
       var stc = ST[stOf(r)] || ST.draft;
       return '<th data-r="' + esc(r) + '">' + esc(r) + rBadge(r) +
         '<span class="hchip ' + stc.color + '">' + stc.label + '</span>' +
-        '<span class="cn" data-rcount="' + esc(r) + '">' + regionFilled(r) + ' صنف</span>' +
-        '<button class="invbtn' + (inv ? ' has' : '') + '" data-inv="' + esc(r) + '" title="' + (inv ? 'فاتورة SAP محفوظة' : 'أضف رابط فاتورة SAP') + '">' +
-        '<svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"/></svg>' +
-        (inv ? 'فاتورة' : 'فاتورة') + '</button></th>';
+        '<span class="cn" data-rcount="' + esc(r) + '">' + regionFilled(r) + ' صنف</span></th>';
     }).join('') + '</tr></thead>';
 
     if (!rows.length) {
-      table.innerHTML = head + '<tbody><tr><td class="itemcol" colspan="' + (regions.length + 2) + '" style="padding:18px;text-align:center;color:#6b7a90">' +
+      table.innerHTML = head + '<tbody><tr><td class="itemcol" colspan="' + (regions.length + 3) + '" style="padding:18px;text-align:center;color:#6b7a90">' +
         'لا يوجد صنف مطابق لـ«' + esc(String(itemFilter).trim()) + '» — جرّب جزء من الكلمة أو الكود.' +
         '<br><br><button type="button" class="btn sm ghost" id="mClear2">مسح البحث</button></td></tr></tbody>';
       var c2 = $('mClear2');
@@ -475,11 +490,12 @@
         '<td class="balc" data-rowopen="' + esc(it.code) + '">' + (bal > 0 ? fmt(bal) : '—') + '</td>' +
         '<td class="balc drawn" data-rowtot="' + esc(it.code) + '">' + (drawn > 0 ? fmt(drawn) : '—') + '</td>' +
         '<td class="balc ' + (bal > 0 && rem < 0 ? 'neg' : '') + '" data-rowrem="' + esc(it.code) + '">' + (bal > 0 ? fmt(rem) : '—') + '</td>' +
+        '<td class="palc" data-rowpal="' + esc(it.code) + '">' + palletCell(it.code, drawn) + '</td>' +
         cells +
         '</tr>';
     }).join('') + '</tbody>';
 
-    var foot = '<tfoot><tr><th class="itemcol">إجمالي المسحوب في اليوم: <b data-grand="1">' + fmt(grandTotal()) + '</b> فرط</th><td class="balc" colspan="3"></td>' + regions.map(function (r) {
+    var foot = '<tfoot><tr><th class="itemcol">إجمالي المسحوب في اليوم: <b data-grand="1">' + fmt(grandTotal()) + '</b> فرط</th><td class="balc" colspan="4"></td>' + regions.map(function (r) {
       return '<td data-coltot="' + esc(r) + '">' + fmt(regionTotal(r)) + '</td>';
     }).join('') + '</tr></tfoot>';
 
