@@ -89,7 +89,7 @@
     <button class="sec" data-p="perms" type="button"><b>الصلاحيات</b><span>مين يشوف إيه ويعمل إيه</span></button>
     <button class="sec" data-p="items" type="button"><b>الستاندرد والقيم</b><span>سعر الصنف وستاندرد الباليت والشرينكة</span></button>
     <button class="sec" data-p="regions" type="button"><b>المناطق</b><span>كل منطقة: مجمع ولا وكيل</span></button>
-    <button class="sec" data-p="truck" type="button"><b>سعة السيارة</b><span>أقصى عدد فرط في السيارة الواحدة</span></button>
+    <button class="sec" data-p="truck" type="button"><b>سعة السيارة</b><span>السعة بالستاندرد (افتراضي ٢٦)</span></button>
   </div>
   <div class="backbar hidden" id="backbar"><button type="button" id="backBtn">‹ الأقسام</button><b id="secTitle"></b></div>
 </div>
@@ -103,10 +103,10 @@
 
   <div class="pane" id="pane-truck">
     <div class="irow" style="grid-template-columns:1fr 120px; align-items:center">
-      <span class="nm" style="font-size:13px">سعة السيارة بالفرط</span>
-      <input id="truckCap" inputmode="numeric" placeholder="مثال ٧٠٠" style="height:34px">
+      <span class="nm" style="font-size:13px">سعة السيارة (ستاندرد)</span>
+      <input id="truckCap" inputmode="numeric" placeholder="٢٦" style="height:34px">
     </div>
-    <div class="hint">الرقم ده بيستخدم في تنبيه المرحلة ٣ لما الشحنة توصل ٩٠٪ من السعة. تنبيه بس — مش بيمنع الإدخال.</div>
+    <div class="hint">الستاندرد = عدد الفرط في الستاندرد الواحد لكل صنف. الرقم ده بيستخدم في تنبيه المرحلة ٣ لما الشحنة توصل ٩٠٪ من السعة (٢٦ ستاندرد ← التنبيه عند ٢٣٫٤). تنبيه بس — مش بيمنع الإدخال.</div>
   </div>
 
   <div class="pane" id="pane-items">
@@ -305,11 +305,11 @@
     var CAPK = 'uac_truckcap_v1';
     var inp = $('truckCap');
     if (!inp) return;
-    try { var v = localStorage.getItem(CAPK); if (v) inp.value = v; } catch (e) { }
+    try { var v = localStorage.getItem(CAPK); inp.value = v ? v : '26'; } catch (e) { }
     inp.addEventListener('input', function () {
       var n = Number(String(inp.value).replace(/[^0-9]/g, '')) || 0;
       try { if (n > 0) localStorage.setItem(CAPK, String(n)); else localStorage.removeItem(CAPK); } catch (e) { }
-      toast(n > 0 ? ('سعة السيارة بقت ' + n + ' فرط') : 'اتشالت سعة السيارة');
+      toast(n > 0 ? ('سعة السيارة بقت ' + n + ' ستاندرد') : 'رجعت للسعة الافتراضية ٢٦ ستاندرد');
     });
   })();
   $('regions').addEventListener('click', function (e) {

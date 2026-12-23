@@ -692,6 +692,8 @@ var _l=localStorage.getItem('uac_lang_v1')||'ar';document.documentElement.lang=_
     table.matrix thead th{ white-space:nowrap; font-size:10.5px }
     table.matrix td.itemcol .nm{ font-size:11.5px }
   }
+  #capSum{ margin:10px 16px 0; font-size:12px; font-weight:800; color:var(--muted); line-height:1.7 }
+  #capSum b{ color:var(--ink); direction:ltr; display:inline-block }
   #capWarn{ display:none; margin:10px 16px 0; padding:11px 13px; border-radius:12px; font-size:13px; font-weight:800; line-height:1.7; border:1px solid #f5dcb5; background:#fff7ea; color:#8a5a00 }
   #capWarn.on{ display:block }
   #capWarn.over{ border-color:#f3c9c4; background:#fdf0ee; color:#a02a1e }
@@ -714,30 +716,52 @@ window.addEventListener('load', function () {
     box.innerHTML = 'مفيش أصناف محمّلة — ارفع ملف الأرصدة الأول، وبعدها الجدول هيتملي لوحده.' +
       '<br><button type="button" class="btn" id="mGoBal">ارفع ملف الأرصدة ›</button>';
     wrap.parentNode.insertBefore(box, wrap);
-    /* تنبيه سعة السيارة عند ٩٠٪ — تحذير بس، مش بيمنع الإدخال */
+    /* سعة السيارة بالستاندرد + تنبيه ٩٠٪ — تحذير بس، مش بيمنع الإدخال */
     (function () {
       var w = document.getElementById('mwrap');
       if (!w) return;
       var cap = document.createElement('div');
       cap.id = 'capWarn';
+      var sum = document.createElement('div');
+      sum.id = 'capSum';
+      w.parentNode.insertBefore(sum, w);
       w.parentNode.insertBefore(cap, w);
-      function total() {
-        var s = 0;
-        [].forEach.call(document.querySelectorAll('.qin'), function (i) { s += Number(String(i.value).replace(/[^0-9.]/g, '')) || 0; });
-        return s;
+
+      var STD = {};
+      try {
+        (window.DATA && DATA.items || []).forEach(function (i) { STD[i.code] = Number(i.std) || 0; });
+      } catch (e) { }
+      function stdOf(code) {
+        var n = 0;
+        try { var c = window.UacStore && UacStore.itemCfg ? UacStore.itemCfg(code) : null; n = Number(c && c.palletStd) || 0; } catch (e) { }
+        return n > 0 ? n : (STD[code] || 0);
       }
       function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+      function nf(n) { return ar((Number(n) || 0).toLocaleString('en-US', { maximumFractionDigits: 2 })); }
+      function scan() {
+        var fart = 0, std = 0;
+        [].forEach.call(document.querySelectorAll('.qin'), function (i) {
+          var q = Number(String(i.value).replace(/[^0-9.]/g, '')) || 0;
+          if (!q) return;
+          var tr = i.closest('tr'); var code = tr ? tr.getAttribute('data-code') : '';
+          fart += q;
+          var sd = stdOf(code);
+          if (sd > 0) std += q / sd;
+        });
+        return { fart: fart, std: std };
+      }
       function tick() {
         var capv = 0;
         try { capv = Number(localStorage.getItem('uac_truckcap_v1')) || 0; } catch (e) { }
-        if (!capv) { cap.classList.remove('on', 'over'); return; }
-        var t2 = total(), pct = Math.round(t2 / capv * 100);
-        if (t2 / capv < 0.9) { cap.classList.remove('on', 'over'); return; }
-        var over = t2 > capv;
+        if (!capv) capv = 26;
+        var t2 = scan(), pct = Math.round(t2.std / capv * 100);
+        sum.innerHTML = 'إجمالي الشحنة: <b>' + nf(t2.fart) + '</b> فرط = <b>' + nf(t2.std) + '</b> ستاندرد · السعة ' + nf(capv) + ' ستاندرد';
+        if (t2.std / capv < 0.9) { cap.classList.remove('on', 'over'); return; }
+        var over = t2.std > capv;
         cap.classList.toggle('over', over);
         cap.classList.add('on');
         cap.innerHTML = (over ? 'تجاوزت سعة السيارة: ' : 'الشحنة قربت من حد السيارة: ') +
-          '<b>' + ar(t2.toLocaleString('en-US')) + '</b> من ' + ar(capv.toLocaleString('en-US')) + ' فرط (' + ar(pct) + '٪)' +
+          '<b>' + nf(t2.std) + '</b> من ' + nf(capv) + ' ستاندرد (' + ar(pct) + '٪)' +
           (over ? ' — لازم سيارة تانية أو تقليل الكمية.' : ' — الإدخال شغال عادي، بس خلي بالك.') +
           '<div class="bar"><i style="width:' + Math.min(100, pct) + '%"></i></div>';
       }
