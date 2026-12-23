@@ -324,13 +324,14 @@
     try { localStorage.removeItem('uac_truckcap_v1'); } catch (e) { }
     try { var v = localStorage.getItem(CAPK); inp.value = v ? v : '26'; } catch (e) { }
     try { var vf = localStorage.getItem(CAPF); if (inpf) inpf.value = vf ? vf : String(CAPF_DEF); } catch (e) { }
+    function digits(s) { return String(s == null ? '' : s).replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); }).replace(/[^0-9]/g, ''); }
     inp.addEventListener('input', function () {
-      var n = Number(String(inp.value).replace(/[^0-9]/g, '')) || 0;
+      var n = Number(digits(inp.value)) || 0;
       try { if (n > 0) localStorage.setItem(CAPK, String(n)); else localStorage.removeItem(CAPK); } catch (e) { }
       toast(n > 0 ? ('سعة السكيب بقت ' + n + ' ستاندرد') : 'رجعت للسعة الافتراضية ٢٦ ستاندرد');
     });
     if (inpf) inpf.addEventListener('input', function () {
-      var n = Number(String(inpf.value).replace(/[^0-9]/g, '')) || 0;
+      var n = Number(digits(inpf.value)) || 0;
       try { if (n > 0) localStorage.setItem(CAPF, String(n)); else localStorage.removeItem(CAPF); } catch (e) { }
       toast(n > 0 ? ('سعة الفرط بقت ' + n + ' وحدة') : 'سعة الفرط اتشالت — مش هطلع تنبيه لحد ما تحددها');
     });
