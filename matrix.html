@@ -441,6 +441,17 @@ var _l=localStorage.getItem('uac_lang_v1')||'ar';document.documentElement.lang=_
   html[data-theme="dark"] .tgl:hover{background:var(--hover)}
   .rpill{padding:5px 11px}
   .rpill .hchip, th .hchip{display:inline-block}
+
+  .addregs{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin-bottom:12px}
+  .addregs .qe-hd{display:flex; gap:9px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
+  .addregs .qe-hint{font-size:11.5px; color:var(--muted); font-weight:700}
+  .addregs .search{width:100%; margin:8px 0}
+  .addreg-list{display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:7px; max-height:230px; overflow:auto; padding:2px}
+  .addreg-item{display:flex; align-items:center; gap:8px; border:1px solid var(--line); border-radius:11px; padding:8px 10px; font-size:12.5px; font-weight:700; background:var(--card); cursor:pointer}
+  .addreg-item.on{border-color:var(--blue-line); background:var(--blue-soft); color:var(--blue-2)}
+  .addreg-item.done{opacity:.55; cursor:default}
+  .addreg-item input{accent-color:var(--blue)}
+  .addreg-foot{display:flex; gap:10px; align-items:center; margin-top:10px; flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -508,30 +519,32 @@ var _l=localStorage.getItem('uac_lang_v1')||'ar';document.documentElement.lang=_
       <button class="btn ghost" id="xlsBtn" disabled>تصدير إكسل</button>
     </div>
   </div>
-  <div class="qentry" id="qentry">
+  <div class="addregs" id="addRegs">
     <div class="qe-hd">
-      <b>إدخال سريع بالكيبورد</b>
-      <span class="qe-hint">اكتب الكود · Tab · الكمية · Enter — يتسجل ويجهّز السطر اللي بعده</span>
+      <b>إضافة مناطق / وكلاء للاختيار الحالي</b>
+      <span class="qe-hint">تضيف على اللي اخترته من غير ما ترجع لصفحة الاختيار — والكميات اللي كتبتها تفضل زي ما هي</span>
     </div>
+    <div class="rtabs" id="regTabs2"></div>
+    <input id="addRegSearch" class="search" placeholder="ابحث باسم المنطقة أو الوكيل…" autocomplete="off">
+    <div class="addreg-list" id="addRegList"></div>
+    <div class="addreg-foot">
+      <button class="btn" id="addRegsBtn" type="button">أضف المحدد للاختيار</button>
+      <span class="muted" id="addRegMsg"></span>
+    </div>
+  </div>
+
+  <div class="qentry hidden" id="qentry" style="display:none">
     <div class="qe-row">
-      <div class="qe-f qe-region">
-        <label for="qeRegion">المنطقة</label>
-        <select id="qeRegion"></select>
-      </div>
-      <div class="qe-f qe-code">
-        <label for="qeCode">كود الصنف</label>
-        <input id="qeCode" type="text" autocomplete="off" placeholder="FG10016" dir="ltr" spellcheck="false">
-      </div>
-      <div class="qe-f qe-qty">
-        <label for="qeQty">الكمية (فرط)</label>
-        <input id="qeQty" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
-      </div>
+      <div class="qe-f qe-region"><label for="qeRegion">المنطقة</label><select id="qeRegion"></select></div>
+      <div class="qe-f qe-code"><label for="qeCode">كود الصنف</label><input id="qeCode" type="text" autocomplete="off" dir="ltr"></div>
+      <div class="qe-f qe-qty"><label for="qeQty">الكمية</label><input id="qeQty" type="text" inputmode="decimal" autocomplete="off"></div>
       <button class="btn" id="qeAdd" type="button">إضافة</button>
     </div>
     <div class="qe-sug" id="qeSug"></div>
     <div class="qe-msg" id="qeMsg"></div>
     <div class="qe-list" id="qeList"></div>
   </div>
+
   <div class="cbar" id="confirmBar"></div>
   <div class="mwrap" id="mwrap">
     <table class="matrix" id="matrix"></table>

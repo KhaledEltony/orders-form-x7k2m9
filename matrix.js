@@ -354,10 +354,72 @@
   });
 
   /* ---------------- matrix ---------------- */
+  /* ---- بلوك «إضافة مناطق/وكلاء» جوه صفحة الجدول ---- */
+  var addTypeFilter = 'all', addSearch = '', addPicked = {};
+  function renderAddRegs() {
+    var tabs = [
+      { k: 'all', l: 'الكل' },
+      { k: 'complex', l: 'المناطق (المجمعات)' },
+      { k: 'agent', l: 'الوكلاء' }
+    ];
+    if ($('regTabs2')) {
+      $('regTabs2').innerHTML = tabs.map(function (t) {
+        return '<button type="button" class="rtab' + (addTypeFilter === t.k ? ' on' : '') + '" data-atf="' + t.k + '">' + t.l + '</button>';
+      }).join('');
+    }
+    var q = norm(addSearch);
+    var list = REGIONS.filter(function (r) {
+      if (addTypeFilter !== 'all' && U.regionType(r.name) !== addTypeFilter) return false;
+      return !q || norm(r.name).indexOf(q) !== -1;
+    });
+    if ($('addRegList')) {
+      $('addRegList').innerHTML = list.length ? list.map(function (r) {
+        var done = state.regions.indexOf(r.name) !== -1;
+        var tp = U.regionType(r.name);
+        var badge = tp === 'complex' ? '<span class="rtyp complex">مجمع</span>' : (tp === 'agent' ? '<span class="rtyp agent">وكيل</span>' : '<span class="rtyp">غير محدد</span>');
+        return '<label class="addreg-item' + (done ? ' done' : '') + (addPicked[r.name] ? ' on' : '') + '">' +
+          '<input type="checkbox" data-ar="' + esc(r.name) + '"' + (done ? ' disabled checked' : (addPicked[r.name] ? ' checked' : '')) + '>' +
+          '<span>' + esc(r.name) + badge + '</span>' +
+          (done ? '<span style="margin-inline-start:auto;font-size:11px">مضاف ✓</span>' : '') +
+          '</label>';
+      }).join('') : '<div class="muted" style="padding:10px">مفيش نتايج في التاب ده</div>';
+    }
+    var n = Object.keys(addPicked).length;
+    if ($('addRegMsg')) $('addRegMsg').textContent = n ? (n + ' محدد للإضافة') : '';
+    if ($('addRegsBtn')) $('addRegsBtn').disabled = !n;
+  }
+  if ($('regTabs2')) $('regTabs2').addEventListener('click', function (e) {
+    var t = e.target.closest('[data-atf]');
+    if (!t) return;
+    addTypeFilter = t.getAttribute('data-atf');
+    renderAddRegs();
+  });
+  if ($('addRegSearch')) $('addRegSearch').addEventListener('input', function () {
+    addSearch = this.value; renderAddRegs();
+  });
+  if ($('addRegList')) $('addRegList').addEventListener('change', function (e) {
+    var cb = e.target;
+    if (!cb || cb.tagName !== 'INPUT') return;
+    var name = cb.getAttribute('data-ar');
+    if (cb.checked) addPicked[name] = true; else delete addPicked[name];
+    renderAddRegs();
+  });
+  if ($('addRegsBtn')) $('addRegsBtn').addEventListener('click', function () {
+    var names = Object.keys(addPicked);
+    if (!names.length) return;
+    names.forEach(function (n) { U.regionSet(state.date, n, true); });
+    addPicked = {};
+    save();
+    renderMatrix();
+    renderAddRegs();
+    toast('اتضاف ' + names.length + ' للاختيار — الكميات القديمة زي ما هي');
+  });
+
   function showMatrix() {
     $('pickView').classList.add('hidden');
     $('matrixView').classList.remove('hidden');
     renderMatrix();
+    renderAddRegs();
     if (!qeWired) { qeWire(); qeWired = true; } else { qeFillRegions(); }
     window.scrollTo(0, 0);
   }
