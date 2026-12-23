@@ -29,6 +29,24 @@
     'تأكيد وكمّل للكميات ›': 'Confirm and continue to quantities ›',
     'المرحلة دي بتفتح بعد اللي قبلها': 'This stage opens after the previous one',
     'المرحلة دي لسه مقفولة': 'This stage is still locked',
+    /* ---- صفحة تأكيد الطلبيات ---- */
+    'لسه مفيش طلبية مؤكدة.': 'No confirmed orders yet.',
+    'مافيش طلبيات في اليوم ده. ارجع للمرحلة ٣ «إدخال الكميات» واكتب كميات المناطق الأول.':
+      'No orders for this day. Go back to stage 3 "Enter quantities" and enter the region quantities first.',
+    'لما الأصناف والكميات تبقى مظبوطة، اضغط «تأكيد» على الطلبية. الطلبية المؤكدة بتتحول للأخضر وبتتفتح للمرحلة اللي بعدها.':
+      'When items and quantities look right, press "Confirm" on the order. A confirmed order turns green and opens the next stage.',
+    'اختار الطلبية': 'Pick an order',
+    'عدّل أصناف الطلبية': 'Edit order items',
+    'أكّد الطلبية': 'Confirm the order',
+    'راجع قبل ما تكمّل': 'Review before moving on',
+    'تعديل الطلبية': 'Edit order',
+    'حفظ التعديل': 'Save changes',
+    'كل صف = طلبية لمنطقة واحدة. الرقم اللي جانبه عدد الأصناف، واللي بعده إجمالي الفرط. اختار الطلبية اللي عايز تعدّلها.':
+      'Each row is one region order. The number shows item count and total units. Pick the order you want to edit.',
+    'السطر ده بيجمع لك الصورة: كام طلبية، كام صنف، وكام فرط في اليوم كله.':
+      'This line sums it up: how many orders, how many items, and total units for the day.',
+    'مشروع العبور': 'Al-Obour project',
+    'تم': 'Done',
     'رفع الأرصدة': 'Upload stock',
     'اختيار المناطق': 'Pick regions',
     'إدخال الكميات': 'Enter quantities',
