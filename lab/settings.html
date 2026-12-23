@@ -97,7 +97,7 @@
       <button class="sec" data-p="perms" type="button"><i class="ico"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.4 19c0-3 2.5-5 5.6-5s5.6 2 5.6 5"/><path d="M16.4 6.2a3 3 0 0 1 0 5.6"/><path d="M18 14.4c2 .6 3.2 2.3 3.2 4.6"/></svg></i><span class="txt"><b>الصلاحيات</b><span>مين يشوف إيه ويعمل إيه</span></span><span class="chev">›</span></button>
       <button class="sec" data-p="items" type="button"><i class="ico"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></i><span class="txt"><b>الستاندرد والقيم</b><span>سعر الصنف وستاندرد الباليت والشرينكة</span></span><span class="chev">›</span></button>
       <button class="sec" data-p="regions" type="button"><i class="ico"><svg viewBox="0 0 24 24"><path d="M12 21s6.4-6 6.4-11a6.4 6.4 0 1 0-12.8 0C5.6 15 12 21 12 21z"/><circle cx="12" cy="10" r="2.4"/></svg></i><span class="txt"><b>المناطق</b><span>كل منطقة: مجمع ولا وكيل</span></span><span class="chev">›</span></button>
-      <button class="sec" data-p="truck" type="button"><i class="ico"><svg viewBox="0 0 24 24"><path d="M2.6 7.4h10.2v8.1H2.6z"/><path d="M12.8 10.2h3.9l3.1 3.1v2.2h-7z"/><circle cx="6.6" cy="17.8" r="1.9"/><circle cx="16.6" cy="17.8" r="1.9"/><path d="M8.5 17.8h6.2"/></svg></i><span class="txt"><b>سعة السيارة</b><span>السعة بالستاندرد (افتراضي ٢٦)</span></span><span class="chev">›</span></button>
+      <button class="sec" data-p="truck" type="button"><i class="ico"><svg viewBox="0 0 24 24"><path d="M2.6 7.4h10.2v8.1H2.6z"/><path d="M12.8 10.2h3.9l3.1 3.1v2.2h-7z"/><circle cx="6.6" cy="17.8" r="1.9"/><circle cx="16.6" cy="17.8" r="1.9"/><path d="M8.5 17.8h6.2"/></svg></i><span class="txt"><b>سعة السيارة</b><span>بالسكيب (افتراضي ٢٦) وبالفرط</span></span><span class="chev">›</span></button>
     </div>
   </div>
   <div class="backbar hidden" id="backbar"><button type="button" id="backBtn">‹ الأقسام</button><b id="secTitle"></b></div>
@@ -112,10 +112,14 @@
 
   <div class="pane" id="pane-truck">
     <div class="irow" style="grid-template-columns:1fr 120px; align-items:center">
-      <span class="nm" style="font-size:13px">سعة السيارة (ستاندرد)</span>
+      <span class="nm" style="font-size:13px">سعة السيارة بالسكيب (ستاندرد)</span>
       <input id="truckCap" inputmode="numeric" placeholder="٢٦" style="height:34px">
     </div>
-    <div class="hint">الستاندرد = عدد الفرط في الستاندرد الواحد لكل صنف. الرقم ده بيستخدم في تنبيه المرحلة ٣ لما الشحنة توصل ٩٠٪ من السعة (٢٦ ستاندرد ← التنبيه عند ٢٣٫٤). تنبيه بس — مش بيمنع الإدخال.</div>
+    <div class="irow" style="grid-template-columns:1fr 120px; align-items:center; margin-top:8px">
+      <span class="nm" style="font-size:13px">سعة السيارة بالفرط (من غير سكيب)</span>
+      <input id="truckCapFart" inputmode="numeric" placeholder="٥١٠٠" style="height:34px">
+    </div>
+    <div class="hint">السكيب بياخد مساحة الهوا، فالعربية بالفرط بتشيل أكتر. الوحدة مختلفة: السكيب بالستاندارد (افتراضي ٢٦ ستاندرد)، والفرط بالوحدة (افتراضي ٥١٠٠ وحدة، والعدد بيوصل من ٥٠٠٠ لـ ٥٢٠٠). في المرحلة ٥ بتختار وضع التحميل، والعداد بيتحسب بالوحدة المناسبة: سكيب ← تنبيه عند ٩٠٪ من السعة، فرط ← تنبيه أصفر عند ٥٠٠٠ وحمر عند ٥٢٠٠. لو مسحت رقم الفرط مفيش تنبيه غلط، بيقولك «حدد سعة الفرط في الإعدادات». تنبيه بس — مش بيمنع الإدخال.</div>
   </div>
 
   <div class="pane" id="pane-items">
@@ -132,7 +136,7 @@
 </div>
 <div class="toast hidden" id="toast"></div>
 
-<script src="i18n2.js?v=20261224c"></script>
+<script src="i18n2.js?v=20261224d"></script>
 <script src="../data.js"></script>
 <script src="../store.js"></script>
 <script src="../search.js"></script>
@@ -312,15 +316,23 @@
     }).join('');
   }
   (function () {
-    var CAPK = 'uac_truckstd_v1';
-    var inp = $('truckCap');
+    var CAPK = 'uac_truckstd_v1';      /* السعة بالسكيب */
+    var CAPF = 'uac_truckfart_v1';     /* السعة بالفرط — افتراضي ٥١٠٠ وحدة */
+    var CAPF_DEF = 5100;
+    var inp = $('truckCap'), inpf = $('truckCapFart');
     if (!inp) return;
     try { localStorage.removeItem('uac_truckcap_v1'); } catch (e) { }
     try { var v = localStorage.getItem(CAPK); inp.value = v ? v : '26'; } catch (e) { }
+    try { var vf = localStorage.getItem(CAPF); if (inpf) inpf.value = vf ? vf : String(CAPF_DEF); } catch (e) { }
     inp.addEventListener('input', function () {
       var n = Number(String(inp.value).replace(/[^0-9]/g, '')) || 0;
       try { if (n > 0) localStorage.setItem(CAPK, String(n)); else localStorage.removeItem(CAPK); } catch (e) { }
-      toast(n > 0 ? ('سعة السيارة بقت ' + n + ' ستاندرد') : 'رجعت للسعة الافتراضية ٢٦ ستاندرد');
+      toast(n > 0 ? ('سعة السكيب بقت ' + n + ' ستاندرد') : 'رجعت للسعة الافتراضية ٢٦ ستاندرد');
+    });
+    if (inpf) inpf.addEventListener('input', function () {
+      var n = Number(String(inpf.value).replace(/[^0-9]/g, '')) || 0;
+      try { if (n > 0) localStorage.setItem(CAPF, String(n)); else localStorage.removeItem(CAPF); } catch (e) { }
+      toast(n > 0 ? ('سعة الفرط بقت ' + n + ' وحدة') : 'سعة الفرط اتشالت — مش هطلع تنبيه لحد ما تحددها');
     });
   })();
   $('regions').addEventListener('click', function (e) {

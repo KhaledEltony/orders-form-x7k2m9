@@ -674,7 +674,7 @@ var _l=localStorage.getItem('uac_lang_v1')||'ar';document.documentElement.lang=_
 <script src="cloud.js?v=20261224"></script>
 <script src="auth.js?v=20261224"></script>
 <script src="shell.js?v=20261224"></script>
-<script src="lab/i18n2.js?v=20261223p"></script>
+<script src="lab/i18n2.js?v=20261224d"></script>
 <script src="data.js?v=20261224"></script>
 <script src="xlsx.full.min.js"></script>
 <script src="search.js?v=20261231"></script>
@@ -752,17 +752,33 @@ window.addEventListener('load', function () {
         return { fart: fart, std: std };
       }
       function tick() {
-        var capv = 0;
-        try { capv = Number(localStorage.getItem('uac_truckstd_v1')) || 0; } catch (e) { }
-        if (!capv) capv = 26;
-        var t2 = scan(), pct = Math.round(t2.std / capv * 100);
-        sum.innerHTML = 'إجمالي الشحنة: <b>' + nf(t2.fart) + '</b> فرط = <b>' + nf(t2.std) + '</b> ستاندرد · السعة ' + nf(capv) + ' ستاندرد';
-        if (t2.std / capv < 0.9) { cap.classList.remove('on', 'over'); return; }
-        var over = t2.std > capv;
+        var mode = 'skip';
+        try { mode = localStorage.getItem('uac_loadmode_v1') === 'fart' ? 'fart' : 'skip'; } catch (e) { }
+        var t2 = scan();
+        var capv = 0, used = t2.std, unit = 'ستاندرد', wU = 0, oU = 0;
+        if (mode === 'fart') {
+          try { capv = Number(localStorage.getItem('uac_truckfart_v1')) || 0; } catch (e) { }
+          if (!capv) capv = 5100;
+          used = t2.fart; unit = 'وحدة'; wU = 5000; oU = 5200;
+        } else {
+          try { capv = Number(localStorage.getItem('uac_truckstd_v1')) || 0; } catch (e) { }
+          if (!capv) capv = 26;
+        }
+        if (!capv) {
+          cap.classList.remove('on', 'over');
+          sum.innerHTML = 'إجمالي الشحنة: <b>' + nf(t2.fart) + '</b> وحدة = <b>' + nf(t2.std) + '</b> ستاندرد · وضع التحميل فرط — <b>حدد سعة الفرط في الإعدادات</b>';
+          return;
+        }
+        var pct = Math.round(used / capv * 100);
+        sum.innerHTML = 'إجمالي الشحنة: <b>' + nf(t2.fart) + '</b> وحدة = <b>' + nf(t2.std) + '</b> ستاندرد · السعة ' + nf(capv) + ' ' + unit;
+        var hitWarn = wU ? (used >= wU) : (used / capv >= 0.9);
+        var hitOver = oU ? (used >= oU) : (used > capv);
+        if (!hitWarn) { cap.classList.remove('on', 'over'); return; }
+        var over = hitOver;
         cap.classList.toggle('over', over);
         cap.classList.add('on');
         cap.innerHTML = (over ? 'تجاوزت سعة السيارة: ' : 'الشحنة قربت من حد السيارة: ') +
-          '<b>' + nf(t2.std) + '</b> من ' + nf(capv) + ' ستاندرد (' + ar(pct) + '٪)' +
+          '<b>' + nf(used) + '</b> من ' + nf(capv) + ' ' + unit + ' (' + ar(pct) + '٪)' +
           (over ? ' — لازم سيارة تانية أو تقليل الكمية.' : ' — الإدخال شغال عادي، بس خلي بالك.') +
           '<div class="bar"><i style="width:' + Math.min(100, pct) + '%"></i></div>';
       }

@@ -30,6 +30,26 @@
     'السعة بالستاندرد (افتراضي ٢٦)': 'Capacity in standards (default 26)',
     'امسح وابدأ من الأول': 'Clear and start over',
     'نوع المناطق': 'Region type',
+    /* ---- سعة الشاحنة ووضع التحميل (المرحلة ٥) ---- */
+    'وحدة': 'units',
+    'قربت من الحد': 'close to the limit',
+    'تجاوزت الحد': 'over the limit',
+    'وضع التحميل': 'Load mode',
+    'سكيب': 'Skids',
+    'الشحنة': 'Load',
+    'السعة': 'Capacity',
+    'سعة الفرط': 'Loose-units capacity',
+    'حدد سعة الفرط في الإعدادات': 'Set the loose-units capacity in settings',
+    'تجاوزت السعة': 'over capacity',
+    'قربت من السعة': 'close to capacity',
+    'فتح الإعدادات': 'Open settings',
+    'سعة السيارة بالسكيب (ستاندرد)': 'Truck capacity with skids (standards)',
+    'سعة السيارة بالفرط (من غير سكيب)': 'Truck capacity loose (no skids)',
+    'بالسكيب (افتراضي ٢٦) وبالفرط': 'With skids (default 26) and loose',
+    'السكيب بياخد مساحة الهوا، فالعربية بالفرط بتشيل أكتر. الوحدة مختلفة: السكيب بالستاندارد (افتراضي ٢٦ ستاندرد)، والفرط بالوحدة (افتراضي ٥١٠٠ وحدة، والعدد بيوصل من ٥٠٠٠ لـ ٥٢٠٠). في المرحلة ٥ بتختار وضع التحميل، والعداد بيتحسب بالوحدة المناسبة: سكيب ← تنبيه عند ٩٠٪ من السعة، فرط ← تنبيه أصفر عند ٥٠٠٠ وحمر عند ٥٢٠٠. لو مسحت رقم الفرط مفيش تنبيه غلط، بيقولك «حدد سعة الفرط في الإعدادات». تنبيه بس — مش بيمنع الإدخال.':
+      'Skids take up air space, so a loose load carries more. The unit differs: skids are counted in standards (default 26 standards), loose loads in units (default 5,100 units, typically 5,000 to 5,200). Stage 5 lets you pick the load mode and the counter follows that unit: skids warn at 90% of capacity, loose loads warn yellow at 5,000 and red at 5,200. If you clear the loose number there is no false warning, it just says "Set the loose-units capacity in settings". A warning only, it does not block entry.',
+    'السكيب بياخد مساحة الهوا، فالعربية بالفرط بتشيل أكتر. الستاندرد = عدد الفرط في الستاندرد الواحد لكل صنف (افتراضي ٢٦ ستاندرد). في المرحلة ٥ بتختار وضع التحميل: سكيب ولا فرط، والعداد وتنبيه الـ٩٠٪ بيتحسبوا على الرقم المختار. خانة الفرط فاضية لحد ما تبعت الرقم — وطول ما هي فاضية مفيش تنبيه غلط، بيقولك «حدد سعة الفرط في الإعدادات». تنبيه بس — مش بيمنع الإدخال.':
+      'Skids take up air space, so a loose load carries more. Stage 5 lets you pick the load mode and the counter follows that number.',
     'نوع المنطقة': 'Region type',
     'النوع بيحدد التابات والفلترة في كل التطبيق.': 'The type sets the tabs and filtering across the whole app.',
     'هيتم مسح كل المحفوظ على الجهاز: المراحل، المناطق المختارة، الأرصدة، الإعدادات، أنواع المناطق. مفيش رجوع بعد المسح.':
@@ -240,7 +260,16 @@
   var ATTRS = ['placeholder', 'title', 'aria-label'];
 
   /* أنماط متغيرة (فيها أرقام) بتترجم بالقواعد */
-    var PATS = [
+  var PATS = [
+      [/^سعة السكيب بقت (\d+) ستاندرد$/, 'Skid capacity is now $1 standards'],
+    [/^رجعت للسعة الافتراضية ٢٦ ستاندرد$/, 'Back to the default 26 standards'],
+    [/^سعة الفرط بقت (\d+) وحدة$/, 'Loose capacity is now $1 units'],
+    [/^سعة الفرط بقت (\d+) فرط$/, 'Loose capacity is now $1 units'],
+    [/^سعة الفرط اتشالت — مش هطلع تنبيه لحد ما تحددها$/, 'Loose capacity cleared — no warning until you set it'],
+    [/^وضع التحميل فرط — (.+)$/, 'Load mode loose — $1'],
+    [/^(.+) · السعة ([\d,\.٠-٩]+) ستاندرد$/, '$1 · capacity $2 standards'],
+    [/^(.+) · السعة ([\d,\.٠-٩]+) فرط$/, '$1 · capacity $2 units'],
+    [/^إجمالي الشحنة: (.+)$/, 'Shipment total: $1'],
     [/^اتحفظ ✓ (\d{1,2}:\d{2}) م$/, 'Saved ✓ $1 PM'],
     [/^اتحفظ ✓ (\d{1,2}:\d{2}) ص$/, 'Saved ✓ $1 AM'],
     [/^اتحفظ ✓ (.+) م$/, 'Saved ✓ $1 PM'],
@@ -290,7 +319,7 @@
     ['إجمالي الشحنة', 'Shipment total'],
     ['الرصيد من', 'Stock from'],
     ['ملف الأرصدة', 'stock file'],
-    ['ستاندرد', 'std'],
+    ['ستاندرد', 'standards'],
     ['فرط', 'units'],
     ['باليت', 'pallet'],
     ['السعة', 'Capacity'],

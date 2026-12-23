@@ -143,7 +143,7 @@ html[lang="en"] .seg button, html[lang="en"] .cnt, html[lang="en"] .kpi b{
 </div>
 
 <script src="./uac-en2.js?v=20261223n"></script>
-<script src="./i18n2.js?v=20261224c"></script>
+<script src="./i18n2.js?v=20261224d"></script>
 <script src="../i18n.js?v=20261224"></script>
 <script src="../store.js?v=20261224"></script>
 <script src="../cloud.js?v=20261224"></script>
@@ -188,6 +188,138 @@ html[lang="en"] .seg button, html[lang="en"] .cnt, html[lang="en"] .kpi b{
   }
   new MutationObserver(apply).observe(list, { childList: true });
   apply();
+})();
+</script>
+<style>
+  /* المرحلة ٥: شريط وضع التحميل والسعة */
+  .loadbar{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; background:var(--card); border:1px solid var(--line); border-radius:13px; padding:9px 11px; margin:0 0 9px }
+  .loadbar .lb-t{ font-size:12px; font-weight:800; color:var(--muted) }
+  .loadbar .seg2{ display:flex; gap:4px }
+  .loadbar .seg2 button{ min-height:32px; border:1px solid var(--line); background:var(--card); color:var(--muted); border-radius:9px; padding:0 11px; font-family:inherit; font-size:12.5px; font-weight:800; cursor:pointer }
+  .loadbar .seg2 button.on{ background:var(--blue); border-color:var(--blue); color:#fff }
+  .loadbar .lb-s{ flex:1; min-width:160px; font-size:12.5px; font-weight:800; color:var(--ink) }
+  .loadbar .lb-s.warn{ color:#8a5a00 }
+  .loadbar .lb-s.over{ color:#b3261e }
+  .loadbar .lb-bar{ width:100%; height:6px; border-radius:99px; background:var(--fill); overflow:hidden }
+  .loadbar .lb-bar i{ display:block; height:100%; background:var(--blue) }
+  .loadbar.warn .lb-bar i{ background:#e0a100 }
+  .loadbar.over .lb-bar i{ background:#d9342b }
+  .loadbar .lb-set{ border:1px solid var(--blue-line); background:var(--blue-soft); color:var(--blue-2); border-radius:9px; min-height:32px; padding:0 11px; font-family:inherit; font-size:12.5px; font-weight:800; cursor:pointer }
+</style>
+<script>
+/* المرحلة ٥: وضع التحميل (سكيب / فرط) + العداد + تنبيه ٩٠٪ */
+(function () {
+  'use strict';
+  var U = window.UacStore;
+  if (!U) return;
+  var MODE_K = 'uac_loadmode_v1', SKIP_K = 'uac_truckstd_v1', FART_K = 'uac_truckfart_v1';
+  function T(s) { try { return (window.UacI18n && UacI18n.t) ? UacI18n.t(s) : s; } catch (e) { return s; } }
+  function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  function nf(n) {
+    var v = Number(n) || 0;
+    var s = (Math.round(v * 100) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 });
+    return document.documentElement.lang === 'en' ? s : ar(s);
+  }
+  function getMode() { try { return localStorage.getItem(MODE_K) === 'fart' ? 'fart' : 'skip'; } catch (e) { return 'skip'; } }
+  function setMode(m) { try { localStorage.setItem(MODE_K, m); } catch (e) { } }
+  function capSkip() { var n = 0; try { n = Number(localStorage.getItem(SKIP_K)) || 0; } catch (e) { } return n > 0 ? n : 26; }
+  function capFart() { var n = 0; try { n = Number(localStorage.getItem(FART_K)) || 0; } catch (e) { } return n > 0 ? n : 5100; }
+
+  function calc() {
+    var dayEl = document.getElementById('dayInput');
+    var day = (dayEl && dayEl.value) || U.today();
+    var d = U.day(day), units = 0, std = 0;
+    (d.regions || []).forEach(function (r) {
+      var st = U.status(day, r);
+      if (st !== 'confirmed' && st !== 'loading' && st !== 'shipped') return;
+      U.loadedOf(day, r).forEach(function (x) {
+        var got = Number(x.got) || 0;
+        if (!got) return;
+        units += got;
+        var sd = 0;
+        try { sd = Number(U.itemCfg(x.code).palletStd) || 0; } catch (e) { }
+        if (!sd) {
+          try {
+            var it = (window.DATA && DATA.items || []).filter(function (i) { return i.code === x.code; })[0];
+            sd = Number(it && it.palletStd) || 0;
+          } catch (e2) { }
+        }
+        if (sd > 0) std += got / sd;
+      });
+    });
+    return { units: units, std: std };
+  }
+
+  var bar = null;
+  function build() {
+    if (bar && document.body.contains(bar)) return bar;
+    var tabs = document.getElementById('tabs');
+    if (!tabs || !tabs.parentNode) return null;
+    bar = document.createElement('div');
+    bar.className = 'loadbar'; bar.id = 'loadBar';
+    tabs.parentNode.insertBefore(bar, tabs.nextSibling);
+    bar.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-lm]');
+      if (b) { setMode(b.getAttribute('data-lm')); render(); return; }
+      if (e.target.closest('.lb-set')) {
+        try { window.parent.postMessage({ uac: 'openSettings' }, '*'); } catch (err) { }
+      }
+    });
+    return bar;
+  }
+
+  function render() {
+    var el = build();
+    if (!el) return;
+    var m = getMode(), t2 = calc();
+    var html = '<span class="lb-t">' + T('وضع التحميل') + '</span>' +
+      '<span class="seg2">' +
+      '<button type="button" data-lm="skip" class="' + (m === 'skip' ? 'on' : '') + '">' + T('سكيب') + '</button>' +
+      '<button type="button" data-lm="fart" class="' + (m === 'fart' ? 'on' : '') + '">' + T('فرط') + '</button>' +
+      '</span>';
+    el.classList.remove('warn', 'over');
+    var sum = '', barw = '', pct = 0, warn = false, over = false;
+    if (m === 'skip') {
+      var cap = capSkip();
+      pct = cap > 0 ? (t2.std / cap * 100) : 0;
+      sum = T('الشحنة') + ': <b>' + nf(t2.units) + '</b> ' + T('فرط') + ' = <b>' + nf(t2.std) + '</b> ' + T('ستاندرد') +
+        ' · ' + T('السعة') + ' <b>' + nf(cap) + '</b> ' + T('ستاندرد');
+      warn = pct >= 90; over = pct > 100;
+      if (over) sum += ' — ' + T('تجاوزت السعة');
+      else if (warn) sum += ' — ' + T('قربت من السعة') + ' (' + nf(Math.round(pct)) + '٪)';
+      barw = Math.min(100, pct) + '%';
+    } else {
+      var capf = capFart();
+      if (!capf) {
+        sum = T('حدد سعة الفرط في الإعدادات');
+        html += '<span class="lb-s warn">' + sum + '</span>' +
+          '<button type="button" class="lb-set">' + T('فتح الإعدادات') + '</button>';
+        el.innerHTML = html;
+        el.classList.add('warn');
+        return;
+      }
+      var WARN_U = 5000, OVER_U = 5200;
+      pct = capf > 0 ? (t2.units / capf * 100) : 0;
+      sum = T('الشحنة') + ': <b>' + nf(t2.units) + '</b> ' + T('وحدة') + ' · ' + T('سعة الفرط') + ' <b>' + nf(capf) + '</b> ' + T('وحدة');
+      warn = t2.units >= WARN_U; over = t2.units >= OVER_U;
+      if (over) sum += ' — ' + T('تجاوزت الحد') + ' (' + nf(OVER_U) + ' ' + T('وحدة') + ')';
+      else if (warn) sum += ' — ' + T('قربت من الحد') + ' (' + nf(WARN_U) + ' ' + T('وحدة') + ')';
+      barw = Math.min(100, pct) + '%';
+    }
+    if (warn) el.classList.add('warn');
+    if (over) el.classList.add('over');
+    html += '<span class="lb-s' + (over ? ' over' : (warn ? ' warn' : '')) + '">' + sum + '</span>' +
+      '<span class="lb-bar"><i style="width:' + barw + '"></i></span>';
+    el.innerHTML = html;
+  }
+
+  render();
+  setInterval(render, 1500);
+  document.addEventListener('uac:lang', function () { setTimeout(render, 60); });
+  var list = document.getElementById('list');
+  if (list) new MutationObserver(function () { render(); }).observe(list, { childList: true, subtree: true });
+  var di = document.getElementById('dayInput');
+  if (di) di.addEventListener('change', function () { setTimeout(render, 120); });
 })();
 </script>
 </body>

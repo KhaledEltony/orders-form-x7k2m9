@@ -252,7 +252,7 @@
 <script src="../xlsx.full.min.js"></script>
 <script src="../data.js"></script>
 <script src="data-layer.js?v=20261223i"></script>
-<script src="i18n2.js?v=20261224c"></script>
+<script src="i18n2.js?v=20261224d"></script>
 <script src="../store.js"></script>
 <script src="exceptions.js?v=20261223n"></script>
 <script src="../search.js"></script>
@@ -318,9 +318,9 @@
   var STAGES = [
     { id: 'balances', perm: 'balances', title: 'رفع الأرصدة', native: true },
     { id: 'regions', perm: 'regions', title: 'اختيار المناطق', native: true },
-    { id: 'qty', perm: 'qty', title: 'إدخال الكميات', src: './matrix.html?b=20261224c' },
-    { id: 'confirm', perm: 'confirm', title: 'تأكيد الطلبيات', src: './confirm.html?b=20261224c' },
-    { id: 'shipping', perm: 'shipping', title: 'تأكيد الشحن', src: './shipping.html?b=20261224c' },
+    { id: 'qty', perm: 'qty', title: 'إدخال الكميات', src: './matrix.html?b=20261224d' },
+    { id: 'confirm', perm: 'confirm', title: 'تأكيد الطلبيات', src: './confirm.html?b=20261224d' },
+    { id: 'shipping', perm: 'shipping', title: 'تأكيد الشحن', src: './shipping.html?b=20261224d' },
     {
       id: 'report', perm: 'report', title: 'تقرير آخر اليوم',
       tabs: [
@@ -701,7 +701,7 @@
 
     nx.addEventListener('click', function () { next(i); });
     var bv = bd.querySelector('#balView');
-    if (bv) bv.addEventListener('click', function () { openSheet('الأرصدة', 'balances-view.html?b=20261224c'); });
+    if (bv) bv.addEventListener('click', function () { openSheet('الأرصدة', 'balances-view.html?b=20261224d'); });
     paintBody();
   }
 
@@ -829,13 +829,14 @@
       return;
     }
     if (d.uac === 'closeSheet') { $('sheet').classList.add('hidden'); $('sheetFrame').src = 'about:blank'; refreshData(); return; }
-    if (d.uac === 'openAudit') { openSheet('سجل التعديلات', 'audit.html?b=20261224c'); return; }
+    if (d.uac === 'openAudit') { openSheet('سجل التعديلات', 'audit.html?b=20261224d'); return; }
+    if (d.uac === 'openSettings') { openSheet('الإعدادات', 'settings.html?b=20261224d&tab=truck'); return; }
     if (d.uac === 'settings' && d.code) {
-      openSheet('الإعدادات', 'settings.html?b=20261224c&tab=items&code=' + encodeURIComponent(d.code));
+      openSheet('الإعدادات', 'settings.html?b=20261224d&tab=items&code=' + encodeURIComponent(d.code));
     }
   });
-  $('setBtn').addEventListener('click', function () { openSheet('الإعدادات', 'settings.html?b=20261224c'); });
-  $('hubBtn').addEventListener('click', function () { openSheet('مركز القيادة', 'hub.html?b=20261224c'); });
+  $('setBtn').addEventListener('click', function () { openSheet('الإعدادات', 'settings.html?b=20261224d'); });
+  $('hubBtn').addEventListener('click', function () { openSheet('مركز القيادة', 'hub.html?b=20261224d'); });
   $('sheetClose').addEventListener('click', function () { $('sheet').classList.add('hidden'); $('sheetFrame').src = 'about:blank'; refreshData(); });
 
   /* ---------- مؤشر الحفظ التلقائي (كل المراحل + الإعدادات) ---------- */
