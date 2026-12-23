@@ -175,6 +175,16 @@
     return false;
   }
   function searchItems(q) {
+    var raw = String(q || '').trim();
+    /* بحث بالأرقام: يصفّي الأصناف اللي رصيدها أو المسحوب منها فيه الرقم ده */
+    if (/^\d[\d,\.]*$/.test(raw)) {
+      var num = String(raw).replace(/[^\d.]/g, '');
+      return ITEMS.filter(function (it) {
+        var bal = String(Math.round(Number(it.bal) || 0));
+        var drawn = String(Math.round(rowTotal(it.code)));
+        return bal.indexOf(num) !== -1 || drawn.indexOf(num) !== -1;
+      });
+    }
     var words = norm(q).split(' ').filter(function (w) { return w.length; });
     if (!words.length) return ITEMS.slice();
     var qcode = words.join(''), out = [];
@@ -320,7 +330,8 @@
     var rows = visibleItems();
     var table = $('matrix');
 
-    var head = '<thead><tr><th class="itemcol">الصنف</th><th class="rtotcol">الإجمالي</th>' + regions.map(function (r) {
+    var head = '<thead><tr><th class="itemcol">الصنف</th>' +
+      '<th class="balcol">الافتتاحي</th><th class="balcol">المسحوب</th><th class="balcol">المتبقي</th>' + regions.map(function (r) {
       var inv = invOf(r);
       var stc = ST[stOf(r)] || ST.draft;
       return '<th data-r="' + esc(r) + '">' + esc(r) +
@@ -349,16 +360,19 @@
           (lk ? ' readonly tabindex="-1"' : '') + '></td>';
       }).join('');
       var bal = Number(it.bal) || 0;
+      var drawn = rowTotal(it.code);
+      var rem = bal - drawn;
       return '<tr data-code="' + esc(it.code) + '">' +
         '<td class="itemcol"><span class="cd">' + esc(it.code) + '</span>' +
-        '<div class="nm">' + esc(it.name) + '</div>' +
-        '<div class="bal">' + (bal > 0 ? 'المتاح <b>' + fmt(bal) + '</b>' : 'رصيد المعمل فاضي') + '</div></td>' +
-        '<td class="rtot" data-rowtot="' + esc(it.code) + '">' + fmt(rowTotal(it.code)) + '</td>' +
+        '<div class="nm">' + esc(it.name) + '</div></td>' +
+        '<td class="balc" data-rowopen="' + esc(it.code) + '">' + (bal > 0 ? fmt(bal) : '—') + '</td>' +
+        '<td class="balc drawn" data-rowtot="' + esc(it.code) + '">' + (drawn > 0 ? fmt(drawn) : '—') + '</td>' +
+        '<td class="balc ' + (bal > 0 && rem < 0 ? 'neg' : '') + '" data-rowrem="' + esc(it.code) + '">' + (bal > 0 ? fmt(rem) : '—') + '</td>' +
         cells +
         '</tr>';
     }).join('') + '</tbody>';
 
-    var foot = '<tfoot><tr><th class="itemcol">إجمالي كل المناطق: <b data-grand="1">' + fmt(grandTotal()) + '</b> فرط</th><td class="rtotblank"></td>' + regions.map(function (r) {
+    var foot = '<tfoot><tr><th class="itemcol">إجمالي المسحوب في اليوم: <b data-grand="1">' + fmt(grandTotal()) + '</b> فرط</th><td class="balc" colspan="3"></td>' + regions.map(function (r) {
       return '<td data-coltot="' + esc(r) + '">' + fmt(regionTotal(r)) + '</td>';
     }).join('') + '</tr></tfoot>';
 
@@ -375,31 +389,39 @@
     if (!bar) return;
     var regions = state.regions;
     if (!regions.length) { bar.innerHTML = ''; return; }
-    var conf = 0;
-    regions.forEach(function (r) { if (stOf(r) !== 'draft') conf++; });
-    var html = '<span class="ttl">تأكيد الطلبيات ' + conf + ' / ' + regions.length + '</span>';
-    html += regions.map(function (r) {
-      var st = stOf(r), stc = ST[st] || ST.draft, n = regionFilled(r);
-      var act = '';
-      if (st === 'draft') {
-        act = '<button type="button" data-cf="' + esc(r) + '">تأكيد</button>';
-      } else {
-        if (st === 'confirmed') act = '<button type="button" class="gh" data-uc="' + esc(r) + '">تراجع</button>';
-        act += '<button type="button" class="gh" data-tk="' + esc(r) + '">طلب تعديل</button>';
-      }
-      var openTk = U.tickets({ status: 'open' }).filter(function (t) {
-        return t.day === state.date && t.region === r;
-      }).length;
-      return '<span class="rpill ' + PILL[st] + '">' +
-        '<span class="nm">' + esc(r) + '</span>' +
-        '<span class="q">' + n + ' صنف · ' + fmt(regionTotal(r)) + '</span>' +
-        '<span class="q" style="font-weight:800">' + stc.label + '</span>' +
-        (openTk ? '<span class="tkflag">طلب</span>' : '') + act + '</span>';
-    }).join('');
-    html += '<span class="grow"></span>';
-    if (conf < regions.length) {
-      html += '<button type="button" class="btn sm" id="confirmAllBtn" style="flex:none">تأكيد كل المناطق</button>';
-    }
+    var conf = 0, withItems = 0;
+    regions.forEach(function (r) {
+      if (stOf(r) !== 'draft') conf++;
+      if (regionFilled(r) > 0) withItems++;
+    });
+    var html = '<div class="cb2">' +
+      '<div class="cb2-head">' +
+        '<div class="cb2-title">تأكيد الطلبيات <b>' + conf + '</b> من <b>' + regions.length + '</b>' +
+          '<span class="cb2-sub">' + (withItems ? (withItems + ' منطقة فيها كميات') : 'لسه مفيش كميات') + '</span></div>' +
+        '<div class="cb2-act">' +
+          (conf < regions.length ? '<button type="button" class="btn" id="confirmAllBtn">تأكيد كل المناطق</button>' : '') +
+          (conf > 0 ? '<a class="btn ghost" href="confirm.html">المراجعة والتأكيد واحد واحد ›</a>' : '') +
+        '</div>' +
+      '</div>' +
+      '<div class="cb2-grid">' + regions.map(function (r) {
+        var st = stOf(r), stc = ST[st] || ST.draft, n = regionFilled(r), tot = regionTotal(r);
+        var openTk = U.tickets({ status: 'open' }).filter(function (t) {
+          return t.day === state.date && t.region === r;
+        }).length;
+        var acts = '';
+        if (st === 'draft') {
+          acts = '<button type="button" class="btn sm cb-conf" data-cf="' + esc(r) + '"' + (n ? '' : ' disabled') + '>تأكيد</button>';
+        } else {
+          if (st === 'confirmed') acts += '<button type="button" class="btn sm ghost" data-uc="' + esc(r) + '">تراجع</button>';
+          acts += '<button type="button" class="btn sm ghost" data-tk="' + esc(r) + '">طلب تعديل</button>';
+        }
+        return '<div class="rgncard ' + stc.color + '">' +
+          '<div class="rc-top"><span class="rc-name">' + esc(r) + '</span>' +
+          '<span class="chip ' + stc.color + '">' + stc.label + '</span></div>' +
+          '<div class="rc-meta">' + (n ? (n + ' صنف · ' + fmt(tot) + ' فرط') : 'لا توجد كميات') + (openTk ? ' · <b>طلب تعديل مفتوح</b>' : '') + '</div>' +
+          '<div class="rc-act">' + acts + '</div>' +
+          '</div>';
+      }).join('') + '</div></div>';
     bar.innerHTML = html;
   }
 
@@ -481,11 +503,12 @@
     if (!wrap || !n) return;
     var itemw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--itemw')) || 246;
     var avail = wrap.clientWidth - 2;
-    var w = Math.floor((avail - itemw - 84) / n);
-    w = Math.max(64, Math.min(100, w));
+    var fixed = 3 * 74;
+    var w = Math.floor((avail - itemw - fixed) / n);
+    w = Math.max(58, Math.min(96, w));
     var t = $('matrix');
     t.style.setProperty('--cellw', w + 'px');
-    t.style.width = Math.max(avail, itemw + 84 + n * w + 1) + 'px';
+    t.style.width = Math.max(avail, itemw + fixed + n * w + 1) + 'px';
   }
   window.addEventListener('resize', function () {
     if (!$('matrixView').classList.contains('hidden')) fitCells();
@@ -539,7 +562,17 @@
       if (hc) hc.textContent = regionFilled(r) + ' صنف';
     });
     document.querySelectorAll('[data-rowtot]').forEach(function (td) {
-      td.textContent = fmt(rowTotal(td.getAttribute('data-rowtot')));
+      var code = td.getAttribute('data-rowtot');
+      var d = rowTotal(code);
+      td.textContent = d > 0 ? fmt(d) : '—';
+      var rem = document.querySelector('[data-rowrem="' + cssEsc(code) + '"]');
+      if (rem) {
+        var op = document.querySelector('[data-rowopen="' + cssEsc(code) + '"]');
+        var open = parseFloat(String(op ? op.textContent : '').replace(/[^\d.-]/g, '')) || 0;
+        var rv = open - d;
+        rem.textContent = open > 0 ? fmt(rv) : '—';
+        rem.classList.toggle('neg', open > 0 && rv < 0);
+      }
     });
     var g = document.querySelector('[data-grand]');
     if (g) g.textContent = fmt(grandTotal());

@@ -189,6 +189,10 @@
     $('fAfter').textContent = fmt(tA);
     $('fExpected').textContent = fmt(tE);
     $('fTotal').textContent = fmt(tT);
+    if ($('sCount')) $('sCount').textContent = fmt(state.rows.length);
+    if ($('sAfter')) $('sAfter').textContent = fmt(tA);
+    if ($('sExpected')) $('sExpected').textContent = fmt(tE);
+    if ($('sTotal')) $('sTotal').textContent = fmt(tT);
   }
 
   /* ---------- editing ---------- */

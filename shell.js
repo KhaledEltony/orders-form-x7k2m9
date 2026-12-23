@@ -37,30 +37,68 @@
     return r ? r.name : '';
   }
 
+  /* ترتيب الخطوات — بيستخدمه زرار «رجوع خطوة» والمسار */
+  var FLOW = ['balances', 'matrix', 'confirm', 'shipping', 'admin', 'report'];
+
+  function pageLabel(id) {
+    if (id === 'home') return 'الرئيسية';
+    var p = PAGES.filter(function (x) { return x.id === id; })[0];
+    return p ? p.label : '';
+  }
+  function prevPage(id) {
+    var i = FLOW.indexOf(id);
+    if (i <= 0) return 'home';
+    return FLOW[i - 1];
+  }
+  function hrefOf(id) { return id === 'home' ? 'index.html' : (PAGES.filter(function (p) { return p.id === id; })[0] || {}).href; }
+
   function nav(activeId) {
     var el = document.getElementById('pagenav');
     if (!el) return;
     currentPage = activeId;
     var role = UacStore.role();
-    var html = '<a class="pn" href="index.html">' +
-      '<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>الرئيسية</a>';
-    PAGES.forEach(function (p) {
-      if (role && p.roles.indexOf(role) === -1) return;
-      html += '<a class="pn' + (p.id === activeId ? ' on' : '') + '" href="' + p.href + '">' +
-        '<svg viewBox="0 0 24 24">' + p.icon + '</svg>' + p.label + '</a>';
-    });
-    html += '<div class="navspacer"></div>';
+    var prev = prevPage(activeId);
+    var crumb = '<a href="index.html">الرئيسية</a>' + (activeId && activeId !== 'home' ? ' <span>›</span> <b>' + pageLabel(activeId) + '</b>' : '');
+
+    var html = '<div class="navbar">' +
+      '<a class="nb home" href="index.html" title="الرئيسية"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>الرئيسية</a>' +
+      '<button type="button" class="nb back" id="navBack" title="رجوع خطوة"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>رجوع</button>' +
+      '<div class="crumb" id="crumb">' + crumb + '</div>' +
+      '<button type="button" class="nb pages" id="navPages"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>الصفحات</button>' +
+      '<div class="navspacer"></div>';
+
     if (role) {
       html += '<div class="rolechip">الدور: <b>' + roleName(role) + '</b>' +
         '<button type="button" id="switchRole">تبديل</button></div>';
     }
     html += '<span class="syncchip" id="syncChip"></span>' + bellHtml();
     if (window.I18n) html += I18n.toggleHtml();
+    html += '</div>';
+
+    /* قائمة الصفحات (بتظهر بزرار «الصفحات») */
+    html += '<div class="navmenu hidden" id="navMenu">' + PAGES.filter(function (p) {
+      return !role || p.roles.indexOf(role) !== -1;
+    }).map(function (p) {
+      return '<a class="nm-item' + (p.id === activeId ? ' on' : '') + '" href="' + p.href + '">' +
+        '<svg viewBox="0 0 24 24">' + p.icon + '</svg>' + p.label + '</a>';
+    }).join('') + '</div>';
+
     el.innerHTML = html;
+
     var sw = document.getElementById('switchRole');
     if (sw) sw.addEventListener('click', function () { showChooser(); });
     var bl = document.getElementById('bellBtn');
     if (bl) bl.addEventListener('click', openNotifs);
+    var bk = document.getElementById('navBack');
+    if (bk) bk.addEventListener('click', function () {
+      if (window.history.length > 1 && document.referrer && document.referrer.indexOf(location.host) !== -1) history.back();
+      else location.href = hrefOf(prev) || 'index.html';
+    });
+    var pm = document.getElementById('navPages');
+    if (pm) pm.addEventListener('click', function () {
+      var m = document.getElementById('navMenu');
+      if (m) m.classList.toggle('hidden');
+    });
     if (window.I18n) I18n.wireToggles();
     wireSync();
   }

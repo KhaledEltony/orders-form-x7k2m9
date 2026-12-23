@@ -110,6 +110,18 @@ var _l=localStorage.getItem('uac_lang_v1')||'ar';document.documentElement.lang=_
     .chips{width:100%}
   }
 </style>
+
+<style>
+  .sum4{display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; margin:0 0 12px}
+  .s4{border:1px solid var(--line); background:var(--card); border-radius:13px; padding:11px 13px}
+  .s4 .n{font-size:22px; font-weight:800; direction:ltr; text-align:right; line-height:1.25}
+  .s4 .l{font-size:11.5px; color:var(--muted); font-weight:700; margin-top:2px}
+  .s4.tot{border-color:var(--blue-line); background:var(--blue-soft)}
+  .s4.tot .n{color:var(--blue-2)}
+  html[data-theme="dark"] .s4{background:var(--card); border-color:var(--line)}
+  html[data-theme="dark"] .s4.tot{background:#16233a; border-color:#22406b}
+  html[data-theme="dark"] .s4.tot .n{color:#8fb8ff}
+</style>
 </head>
 <body>
 
@@ -137,6 +149,12 @@ var _l=localStorage.getItem('uac_lang_v1')||'ar';document.documentElement.lang=_
   </section>
 
   <section id="tableView" class="hidden">
+    <div class="sum4">
+      <div class="s4"><div class="n" id="sCount">0</div><div class="l">عدد الأصناف</div></div>
+      <div class="s4"><div class="n" id="sAfter">0</div><div class="l">رصيد بعد التحميل</div></div>
+      <div class="s4"><div class="n" id="sExpected">0</div><div class="l">رصيد متوقع</div></div>
+      <div class="s4 tot"><div class="n" id="sTotal">0</div><div class="l">الإجمالي (اللي الطلبيات بتخصم منه)</div></div>
+    </div>
     <div class="toolbar">
       <input id="rowSearch" class="search" placeholder="ابحث بالكود أو اسم الصنف…" autocomplete="off">
       <div class="chips">
