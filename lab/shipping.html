@@ -148,10 +148,10 @@ html[lang="en"] .seg button, html[lang="en"] .cnt, html[lang="en"] .kpi b{
 </div>
 
 <script src="./uac-en2.js?v=20261223n"></script>
-<script src="./i18n2.js?v=20261224i"></script>
+<script src="./i18n2.js?v=20261224j"></script>
 <script src="../i18n.js?v=20261224"></script>
 <script src="../store.js?v=20261224"></script>
-<script src="learn.js?v=20261224i"></script>
+<script src="learn.js?v=20261224j"></script>
 <script src="../cloud.js?v=20261224"></script>
 <script src="../auth.js?v=20261224"></script>
 <script src="../shell.js?v=20261224"></script>
@@ -218,9 +218,7 @@ html[lang="en"] .seg button, html[lang="en"] .cnt, html[lang="en"] .kpi b{
   function T(s) { try { return (window.UacI18n && UacI18n.t) ? UacI18n.t(s) : s; } catch (e) { return s; } }
   function nf(n) {
     var v = Number(n) || 0;
-    var s = (Math.round(v * 100) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 });
-    if (document.documentElement.lang === 'en') return s;
-    return s.replace(/,/g, '\u066C').replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; });
+    return (Math.round(v * 100) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 });
   }
   function today() { var el = document.getElementById('dayInput'); return (el && el.value) || U.today(); }
 

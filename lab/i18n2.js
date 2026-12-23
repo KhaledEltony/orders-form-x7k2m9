@@ -497,8 +497,8 @@
     obs = new MutationObserver(function (muts) {
       muts.forEach(function (m) {
         [].forEach.call(m.addedNodes || [], function (nd) {
-          if (nd.nodeType === 1) { if (curLang === 'en') translateTree(nd); else numPass(nd); }
-          else if (nd.nodeType === 3 && nd.parentNode) { if (curLang === 'en') translateTree(nd.parentNode); else numPass(nd.parentNode); }
+          if (nd.nodeType === 1) { if (curLang === 'en') translateTree(nd); }
+          else if (nd.nodeType === 3 && nd.parentNode) { if (curLang === 'en') translateTree(nd.parentNode); }
         });
       });
     });
@@ -510,7 +510,7 @@
     document.documentElement.lang = (L === 'en' ? 'en' : 'ar');
     document.documentElement.dir = (L === 'en' ? 'ltr' : 'rtl');
     if (L === 'en') { translateTree(document.body); observe(true); }
-    else { observe(true); restoreTree(document.body); numPass(document.body); }
+    else { observe(true); restoreTree(document.body); }
     curLang = (L === 'en' ? 'en' : 'ar');
     try { localStorage.setItem(KEY, L); } catch (e) { }
     document.dispatchEvent(new CustomEvent('uac:lang', { detail: { lang: L } }));

@@ -141,10 +141,10 @@
 </div>
 <div class="toast hidden" id="toast"></div>
 
-<script src="i18n2.js?v=20261224i"></script>
+<script src="i18n2.js?v=20261224j"></script>
 <script src="../data.js"></script>
 <script src="../store.js"></script>
-<script src="learn.js?v=20261224i"></script>
+<script src="learn.js?v=20261224j"></script>
 <script src="../search.js"></script>
 <script>
 (function () {
@@ -331,11 +331,7 @@
     try { var v = localStorage.getItem(CAPK); inp.value = v ? v : '26'; } catch (e) { }
     try { var vf = localStorage.getItem(CAPF); if (inpf) inpf.value = vf ? vf : String(CAPF_DEF); } catch (e) { }
     function digits(s) { return String(s == null ? '' : s).replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); }).replace(/[^0-9]/g, ''); }
-    function fnum(n) {
-      var s = (Number(n) || 0).toLocaleString('en-US', { maximumFractionDigits: 0 });
-      if (document.documentElement.lang === 'en') return s;
-      return s.replace(/,/g, '\u066C').replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; });
-    }
+    function fnum(n) { return (Number(n) || 0).toLocaleString('en-US', { maximumFractionDigits: 0 }); }
     inp.addEventListener('input', function () {
       var n = Number(digits(inp.value)) || 0;
       if (window.UacLearn) UacLearn.setManual('skip', n);
