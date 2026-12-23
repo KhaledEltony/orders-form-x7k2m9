@@ -6,28 +6,32 @@
 <meta name="theme-color" content="#1259c3">
 <title>نموذج الطلبيات — العبور (تجربة)</title>
 <link rel="stylesheet" href="../ui.css">
-<link rel="stylesheet" href="ot-theme.css?v=20261223b">
+<link rel="stylesheet" href="ot-theme.css?v=20261223c">
 <style>
   :root{ --p-done-line:rgba(15,123,70,.28) }
   html[data-theme="dark"]{ --p-done-line:rgba(63,174,116,.38) }
   *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent }
   body{ background:var(--bg); margin:0; padding:0 0 calc(20px + env(safe-area-inset-bottom)); font-family:inherit }
   body{ background-color:var(--bg) }
-  .top{ position:sticky; top:0; z-index:50; padding:9px 11px 8px; border-bottom:1px solid rgba(255,255,255,.16);
-    background:linear-gradient(135deg, rgba(10,91,255,.88), rgba(6,38,90,.92));
-    backdrop-filter:saturate(180%) blur(18px); -webkit-backdrop-filter:saturate(180%) blur(18px);
-    box-shadow:0 8px 24px rgba(6,38,90,.18); color:#fff }
-  html[data-theme="dark"] .top{ background:linear-gradient(135deg, rgba(10,60,140,.92), rgba(3,16,38,.94)) }
+  .top{ position:sticky; top:0; z-index:50; padding:8px 11px; background:var(--card); border-bottom:1px solid var(--line); color:var(--ink); overflow:hidden }
+  .top::before{ content:""; position:absolute; inset:0; pointer-events:none; z-index:0;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170' viewBox='0 0 170 170'%3E%3Cg fill='none' stroke='%230A3B8F' stroke-opacity='.5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='12' y='18' width='42' height='26' rx='3'/%3E%3Cpath d='M12 30h42M33 18v26'/%3E%3Cpath d='M96 26h30m-8-7 8 7-8 7'/%3E%3Crect x='92' y='74' width='54' height='32' rx='4'/%3E%3Cpath d='M92 86h54M119 74v32'/%3E%3Ccircle cx='36' cy='118' r='7'/%3E%3Cpath d='M12 104h16v11H12z'/%3E%3Cpath d='M40 112h14m-6-6 6 6-6 6'/%3E%3C/g%3E%3C/svg%3E");
+    background-size:170px 170px; opacity:.06 }
+  html[data-theme="dark"] .top{ background:#1C1C1E; border-bottom-color:#2C2C2E }
+  html[data-theme="dark"] .top::before{ opacity:.12; filter:invert(1) brightness(2) }
+  .top > *{ position:relative; z-index:1 }
   .top .row1{ display:flex; align-items:center; gap:8px; position:relative }
-  .top .tlogo{ width:34px; height:34px; border-radius:11px; flex:none; display:flex; align-items:center; justify-content:center;
-    background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.28) }
-  .top .tlogo svg{ width:20px; height:20px; stroke:#fff; fill:none; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round }
-  .top h1{ color:#fff }
-  .top .sub{ color:rgba(255,255,255,.78) }
-  .uchip{ display:flex; align-items:center; gap:5px; flex:none; max-width:44vw; min-height:34px; padding:0 11px; border:1px solid rgba(255,255,255,.3);
-    border-radius:999px; background:rgba(255,255,255,.16); color:#fff; font-family:inherit; font-size:12px; font-weight:800; cursor:pointer }
+  .top .tlogo{ width:34px; height:34px; border-radius:11px; flex:none; display:flex; align-items:center; justify-content:center; background:var(--blue-soft); border:1px solid var(--blue-line) }
+  .top .tlogo svg{ width:20px; height:20px; stroke:var(--blue); fill:none; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round }
+  .top h1{ color:var(--ink) }
+  .top .sub{ color:var(--muted) }
+  .clock{ flex:none; font-size:11.5px; font-weight:800; color:var(--muted); direction:ltr; font-variant-numeric:tabular-nums; white-space:nowrap }
+  .langbtn{ flex:none; min-height:32px; padding:0 11px; border:1px solid var(--line); border-radius:999px; background:var(--card-2); color:var(--blue);
+    font-family:inherit; font-size:12px; font-weight:800; cursor:pointer }
+  .uchip{ display:flex; align-items:center; gap:5px; flex:none; max-width:38vw; min-height:32px; padding:0 10px; border:1px solid var(--line);
+    border-radius:999px; background:var(--card-2); color:var(--ink); font-family:inherit; font-size:12px; font-weight:800; cursor:pointer }
   .uchip span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
-  .uchip .cv{ width:15px; height:15px; stroke:#fff; fill:none; stroke-width:2.4; flex:none; transition:transform .18s }
+  .uchip .cv{ width:14px; height:14px; stroke:var(--muted); fill:none; stroke-width:2.4; flex:none; transition:transform .18s }
   .uchip.on .cv{ transform:rotate(180deg) }
   .umenu{ position:absolute; top:calc(100% + 8px); left:0; width:min(270px,86vw); background:var(--card); color:var(--ink);
     border-radius:16px; box-shadow:0 20px 48px rgba(6,38,90,.28); padding:8px; z-index:60; border:1px solid var(--line) }
@@ -41,9 +45,7 @@
   .seg3{ display:flex; gap:4px; background:var(--fill); border-radius:11px; padding:3px; margin:2px 4px 4px }
   .seg3 button{ flex:1; min-height:34px; border:0; border-radius:9px; background:transparent; color:var(--muted); font-family:inherit; font-size:12px; font-weight:800; cursor:pointer }
   .seg3 button.on{ background:var(--card); color:var(--blue); box-shadow:0 1px 4px rgba(0,0,0,.12) }
-  .top .pseg{ background:rgba(255,255,255,.16) !important; color:rgba(255,255,255,.78) !important; border:0 !important }
-  .top .pseg.done{ background:rgba(52,199,89,.92) !important; color:#fff !important }
-  .top .pseg.now{ background:#fff !important; color:var(--blue) !important; box-shadow:0 4px 12px rgba(0,0,0,.18) !important }
+
   .top .tt{ flex:1; min-width:0 }
   .top h1{ font-size:14.5px; margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
   .top .sub{ font-size:11px; color:var(--muted); font-weight:700; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
@@ -161,6 +163,8 @@
       <h1>نموذج الطلبيات — العبور</h1>
       <div class="sub" id="topSub">تجربة</div>
     </div>
+    <span class="clock" id="clock">—</span>
+    <button class="langbtn" id="langBtn" type="button" title="تبديل اللغة">English</button>
     <button class="uchip" id="uBtn" type="button" aria-haspopup="true" aria-expanded="false">
       <span id="uName">خالد · أدمن</span>
       <svg class="cv" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
@@ -787,6 +791,32 @@
     try { localStorage.setItem(THEME_KEY, b.getAttribute('data-th')); } catch (e) { }
     applyTheme();
   });
+  /* التاريخ والوقت */
+  function tickClock() {
+    var el = document.getElementById('clock'); if (!el) return;
+    var d = new Date();
+    var hh = d.getHours(), mm = d.getMinutes();
+    var ap = hh >= 12 ? 'م' : 'ص'; var h12 = hh % 12; if (h12 === 0) h12 = 12;
+    el.textContent = d.getDate() + '/' + (d.getMonth() + 1) + ' · ' + h12 + ':' + (mm < 10 ? '0' + mm : mm) + ' ' + ap;
+  }
+  tickClock(); setInterval(tickClock, 30000);
+
+  /* اللغة: الشكل جاهز، والتبديل الفعلي في شغل الفصحى/الإنجليزي */
+  var LANG_KEY = 'uac_lang_v1';
+  function paintLang() {
+    var l = 'ar'; try { l = localStorage.getItem(LANG_KEY) || 'ar'; } catch (e) { }
+    var b = document.getElementById('langBtn');
+    if (b) b.textContent = l === 'ar' ? 'English' : 'عربي';
+  }
+  paintLang();
+  document.getElementById('langBtn').addEventListener('click', function () {
+    var l = 'ar'; try { l = localStorage.getItem(LANG_KEY) || 'ar'; } catch (e) { }
+    var nx = l === 'ar' ? 'en' : 'ar';
+    try { localStorage.setItem(LANG_KEY, nx); } catch (e) { }
+    paintLang();
+    toast(nx === 'en' ? 'English interface — قيد التنفيذ' : 'الواجهة العربية');
+  });
+
   /* منيو المستخدم */
   function closeMenu() { $('uMenu').classList.add('hidden'); $('uBtn').classList.remove('on'); $('uBtn').setAttribute('aria-expanded', 'false'); }
   $('uBtn').addEventListener('click', function (e) {
