@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#1259c3">
 <title>نموذج الطلبيات — العبور (تجربة)</title>
 <link rel="stylesheet" href="../ui.css">
-<link rel="stylesheet" href="ot-theme.css?v=20261223c">
+<link rel="stylesheet" href="ot-theme.css?v=20261223d">
 <style>
   :root{ --p-done-line:rgba(15,123,70,.28) }
   html[data-theme="dark"]{ --p-done-line:rgba(63,174,116,.38) }
@@ -20,12 +20,21 @@
   html[data-theme="dark"] .top{ background:#1C1C1E; border-bottom-color:#2C2C2E }
   html[data-theme="dark"] .top::before{ opacity:.12; filter:invert(1) brightness(2) }
   .top > *{ position:relative; z-index:1 }
-  .top .row1{ display:flex; align-items:center; gap:8px; position:relative }
+  .top .row1{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; position:relative }
+  .top .tt{ flex:1 1 150px; min-width:120px }
   .top .tlogo{ width:34px; height:34px; border-radius:11px; flex:none; display:flex; align-items:center; justify-content:center; background:var(--blue-soft); border:1px solid var(--blue-line) }
   .top .tlogo svg{ width:20px; height:20px; stroke:var(--blue); fill:none; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round }
   .top h1{ color:var(--ink) }
   .top .sub{ color:var(--muted) }
   .clock{ flex:none; font-size:11.5px; font-weight:800; color:var(--muted); direction:ltr; font-variant-numeric:tabular-nums; white-space:nowrap }
+  .hbtns{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-inline-start:auto }
+  .hseg{ margin:0; padding:2px; border-radius:10px }
+  .hseg button{ min-height:30px; padding:0 9px; font-size:11px; border-radius:8px; display:flex; align-items:center; gap:4px }
+  .hseg i{ font-style:normal; font-size:13px; line-height:1 }
+  .langbtn .lshort{ display:none }
+  .icbtn{ flex:none; width:32px; height:32px; border:1px solid var(--line); border-radius:10px; background:var(--card-2);
+    color:var(--ink); font-size:15px; line-height:1; cursor:pointer; font-family:inherit }
+  .icbtn:hover{ background:var(--hover) }
   .langbtn{ flex:none; min-height:32px; padding:0 11px; border:1px solid var(--line); border-radius:999px; background:var(--card-2); color:var(--blue);
     font-family:inherit; font-size:12px; font-weight:800; cursor:pointer }
   .uchip{ display:flex; align-items:center; gap:5px; flex:none; max-width:38vw; min-height:32px; padding:0 10px; border:1px solid var(--line);
@@ -149,6 +158,19 @@
   .toast{ position:fixed; left:50%; transform:translateX(-50%); bottom:calc(18px + env(safe-area-inset-bottom)); background:#15233b; color:#fff; padding:11px 15px; border-radius:12px; font-size:13px; font-weight:700; z-index:95; max-width:92vw; text-align:center }
   .toast.hidden{ display:none }
 
+  @media (max-width:560px){
+    .top{ padding:7px 9px 6px }
+    .top .tt{ flex:1 1 120px }
+    .top h1{ font-size:13px }
+    .clock{ font-size:11px }
+    .hbtns{ gap:5px; width:100%; justify-content:flex-start }
+    .hseg button{ padding:0 8px } .hseg b{ display:none }
+    .langbtn .lfull{ display:none } .langbtn .lshort{ display:inline }
+    .langbtn{ padding:0 9px; font-size:11.5px }
+    .icbtn{ width:30px; height:30px; font-size:14px }
+    .who{ max-width:118px; min-width:96px; font-size:11.5px }
+    .top .pseg{ font-size:10px; padding:5px 8px }
+  }
   @media (min-width:680px){ .rgrid{ grid-template-columns:1fr 1fr } .modal{ align-items:center } .modal .card{ border-radius:18px } .sheet{ align-items:center } .sheet .card{ border-radius:18px; height:80vh } }
 </style>
 </head>
@@ -164,25 +186,16 @@
       <div class="sub" id="topSub">تجربة</div>
     </div>
     <span class="clock" id="clock">—</span>
-    <button class="langbtn" id="langBtn" type="button" title="تبديل اللغة">English</button>
-    <button class="uchip" id="uBtn" type="button" aria-haspopup="true" aria-expanded="false">
-      <span id="uName">خالد · أدمن</span>
-      <svg class="cv" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
-    </button>
-    <div class="umenu hidden" id="uMenu">
-      <div class="uhd">المستخدم الحالي</div>
-      <select class="who" id="who" title="اعرض الشاشة زي ما بيشوفها"></select>
-      <div class="usep"></div>
-      <button class="uitem" id="setBtn" type="button">الإعدادات</button>
-      <div class="usep"></div>
-      <div class="uhd">الوضع</div>
-      <div class="seg3" id="themeSeg">
-        <button type="button" data-th="auto">تلقائي</button>
-        <button type="button" data-th="light">نهاري</button>
-        <button type="button" data-th="dark">ليلي</button>
+    <div class="hbtns">
+      <button class="langbtn" id="langBtn" type="button" title="تبديل اللغة"><span class="lfull">English</span><span class="lshort">EN</span></button>
+      <div class="seg3 hseg" id="themeSeg" title="الوضع">
+        <button type="button" data-th="auto" title="تلقائي"><i>◐</i><b>تلقائي</b></button>
+        <button type="button" data-th="light" title="نهاري"><i>☀</i><b>نهاري</b></button>
+        <button type="button" data-th="dark" title="ليلي"><i>☾</i><b>ليلي</b></button>
       </div>
-      <div class="usep"></div>
-      <button class="uitem danger" id="newBtn" type="button">بداية جديدة</button>
+      <button class="icbtn" id="setBtn" type="button" title="الإعدادات" aria-label="الإعدادات">⚙</button>
+      <button class="icbtn" id="newBtn" type="button" title="بداية جديدة" aria-label="بداية جديدة">↺</button>
+      <select class="who" id="who" title="اعرض الشاشة زي ما بيشوفها"></select>
     </div>
   </div>
   <div class="pbar" id="pbar"></div>
@@ -771,7 +784,7 @@
       openSheet('الإعدادات', 'settings.html?tab=items&code=' + encodeURIComponent(d.code));
     }
   });
-  $('setBtn').addEventListener('click', function () { closeMenu(); openSheet('الإعدادات', 'settings.html'); });
+  $('setBtn').addEventListener('click', function () { openSheet('الإعدادات', 'settings.html'); });
   $('sheetClose').addEventListener('click', function () { $('sheet').classList.add('hidden'); $('sheetFrame').src = 'about:blank'; refreshData(); });
 
   /* أي تغيير في الإعدادات (نوع منطقة/سعر/ستاندرد) لازم يبان فورًا في المراحل */
@@ -806,7 +819,11 @@
   function paintLang() {
     var l = 'ar'; try { l = localStorage.getItem(LANG_KEY) || 'ar'; } catch (e) { }
     var b = document.getElementById('langBtn');
-    if (b) b.textContent = l === 'ar' ? 'English' : 'عربي';
+    if (b) {
+      var f = b.querySelector('.lfull');
+      if (f) f.textContent = l === 'ar' ? 'English' : 'عربي';
+      else b.textContent = l === 'ar' ? 'English' : 'عربي';
+    }
   }
   paintLang();
   document.getElementById('langBtn').addEventListener('click', function () {
@@ -817,19 +834,6 @@
     toast(nx === 'en' ? 'English interface — قيد التنفيذ' : 'الواجهة العربية');
   });
 
-  /* منيو المستخدم */
-  function closeMenu() { $('uMenu').classList.add('hidden'); $('uBtn').classList.remove('on'); $('uBtn').setAttribute('aria-expanded', 'false'); }
-  $('uBtn').addEventListener('click', function (e) {
-    e.stopPropagation();
-    var open = $('uMenu').classList.toggle('hidden') === false;
-    $('uBtn').classList.toggle('on', open);
-    $('uBtn').setAttribute('aria-expanded', open ? 'true' : 'false');
-  });
-  document.addEventListener('click', function (e) {
-    if ($('uMenu').classList.contains('hidden')) return;
-    if (e.target.closest('#uMenu')) return;
-    closeMenu();
-  });
   $('newBtn').addEventListener('click', function () { $('rsModal').classList.remove('hidden'); });
   $('rsCancel').addEventListener('click', function () { $('rsModal').classList.add('hidden'); });
   $('rsGo').addEventListener('click', function () {
