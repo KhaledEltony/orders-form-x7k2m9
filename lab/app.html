@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1259c3">
+<title>نموذج الطلبيات — العبور (تجربة)</title>
+<link rel="stylesheet" href="../ui.css">
+<style>
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent }
+  body{ background:var(--bg); margin:0; padding:0 0 calc(20px + env(safe-area-inset-bottom)); font-family:inherit }
+  .top{ position:sticky; top:0; z-index:50; background:var(--card); border-bottom:1px solid var(--line); padding:8px 11px }
+  .top .row1{ display:flex; align-items:center; gap:8px }
+  .top .row2{ display:flex; gap:6px; margin-top:7px; overflow-x:auto; scrollbar-width:none }
+  .top .row2::-webkit-scrollbar{ display:none }
+  .top .tt{ flex:1; min-width:0 }
+  .top h1{ font-size:14.5px; margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+  .top .sub{ font-size:11px; color:var(--muted); font-weight:700; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+  .chip{ border:1px solid var(--blue-line); background:var(--blue-soft); color:var(--blue-2); border-radius:999px; padding:8px 11px; font-size:12px; font-weight:800; font-family:inherit; cursor:pointer; white-space:nowrap; text-decoration:none }
+  .chip.gray{ background:var(--card); border-color:var(--line); color:var(--muted) }
+  .who{ border:1px solid var(--line); border-radius:999px; min-height:36px; padding:0 10px; font-family:inherit; font-size:12px; font-weight:800; background:var(--card); color:var(--ink); max-width:150px }
+
+  .wrap{ max-width:1000px; margin:10px auto; padding:0 10px; display:flex; flex-direction:column; gap:9px }
+  .stage{ background:var(--card); border:1px solid var(--line); border-radius:15px; overflow:hidden }
+  .stage .sh{ width:100%; min-height:60px; display:flex; align-items:center; gap:9px; padding:11px 13px; background:none; border:0; font-family:inherit; text-align:right; cursor:pointer }
+  .stage .num{ width:29px; height:29px; border-radius:10px; background:var(--card-2); color:var(--muted); font-size:13px; font-weight:800; display:flex; align-items:center; justify-content:center; flex:none }
+  .stage .hd{ flex:1; min-width:0 }
+  .stage .ttl{ display:block; font-size:14.5px; font-weight:800; color:var(--ink) }
+  .stage .sm{ display:none; font-size:12px; color:var(--muted); font-weight:700; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+  .stage .st{ font-size:11px; font-weight:800; border-radius:999px; padding:4px 9px; border:1px solid var(--line); color:var(--muted); background:var(--card-2); white-space:nowrap; flex:none }
+  .stage .cv{ width:19px; height:19px; stroke:currentColor; fill:none; stroke-width:2.4; color:var(--muted); transition:transform .18s; flex:none }
+  .stage.open .cv{ transform:rotate(180deg) }
+  .stage.done .num{ background:#eaf7ee; color:#1c6b31 }
+  .stage.done .st{ background:#eaf7ee; border-color:#bfe3c8; color:#1c6b31 }
+  .stage.done:not(.open) .sm{ display:block }
+  .stage.open{ border-color:var(--blue-line); box-shadow:0 6px 20px rgba(18,89,195,.10) }
+  .stage.open .num{ background:var(--blue); color:#fff }
+  .stage.open .st{ background:var(--blue-soft); border-color:var(--blue-line); color:var(--blue-2) }
+  .stage.locked{ background:var(--card-2) }
+  .stage.locked .sh{ cursor:not-allowed }
+  .stage.locked .ttl{ color:var(--muted) }
+  .stage.locked .cv{ visibility:hidden }
+  .bd{ display:none; padding:0 10px 12px }
+  .stage.open .bd{ display:block }
+  .lockrow{ display:none; align-items:center; gap:7px; padding:0 13px 13px; font-size:12px; color:#8b98ab; font-weight:700 }
+  .stage.locked .lockrow{ display:flex }
+  .lockrow svg{ width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:2.2; flex:none }
+
+  iframe{ width:100%; border:0; display:block; background:transparent; min-height:220px }
+  .tabs{ display:flex; gap:7px; overflow-x:auto; scrollbar-width:none; margin:0 0 8px }
+  .tabs::-webkit-scrollbar{ display:none }
+  .tab{ flex:none; border:1px solid var(--line); background:var(--card); color:#2b3a52; border-radius:999px; padding:9px 13px; font-size:12.5px; font-weight:800; font-family:inherit; cursor:pointer; min-height:40px }
+  .tab.on{ background:var(--blue); border-color:var(--blue); color:#fff }
+
+  .stagebar{ display:flex; gap:8px; margin:10px 0 0 }
+  .bigbtn{ flex:1; min-height:52px; border-radius:14px; border:1px solid var(--blue); background:var(--blue); color:#fff; font-family:inherit; font-size:15px; font-weight:800; cursor:pointer }
+  .bigbtn.ghost{ background:var(--card); color:var(--blue-2); border-color:var(--blue-line) }
+  .bigbtn[disabled]{ opacity:.45 }
+
+  /* مناطق اليوم (المرحلة ١) */
+  .rtabs{ display:flex; gap:7px; overflow-x:auto; scrollbar-width:none; margin-bottom:9px }
+  .rtab{ flex:none; border:1px solid var(--line); background:var(--card); color:#2b3a52; border-radius:999px; padding:10px 14px; font-size:12.5px; font-weight:800; font-family:inherit; cursor:pointer; min-height:42px }
+  .rtab.on{ background:var(--blue); border-color:var(--blue); color:#fff }
+  .search{ width:100%; min-height:50px; border:1px solid var(--line); border-radius:13px; background:var(--card); padding:0 13px; font-family:inherit; font-size:15px; color:var(--ink); margin-bottom:9px }
+  .rgrid{ display:grid; grid-template-columns:1fr; gap:8px }
+  .rcard{ display:flex; align-items:center; gap:9px; min-width:0; min-height:50px; border:1px solid var(--line); background:var(--card); border-radius:13px; padding:10px 11px; cursor:pointer }
+  .rcard .chk{ width:21px; height:21px; border-radius:7px; border:1.5px solid #c6d0de; flex:none; display:flex; align-items:center; justify-content:center; color:#fff; font-size:12px; font-weight:800 }
+  .rcard.on{ border-color:var(--blue-line); background:var(--blue-soft) }
+  .rcard.on .chk{ background:var(--blue); border-color:var(--blue) }
+  .rcard .nm{ flex:1; min-width:0; font-size:14px; font-weight:800; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+  .rcard .ed{ flex:none; width:38px; height:38px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--muted); font-size:14px; cursor:pointer }
+  .hint{ font-size:12px; color:var(--muted); font-weight:700; text-align:center; margin-top:8px }
+
+  .sheet{ position:fixed; inset:0; z-index:80; background:rgba(16,26,42,.45); display:flex; align-items:flex-end; justify-content:center }
+  .sheet.hidden{ display:none }
+  .sheet .card{ background:var(--card); width:100%; max-width:760px; height:88vh; border-radius:18px 18px 0 0; display:flex; flex-direction:column; overflow:hidden }
+  .sheet .hd{ display:flex; align-items:center; gap:9px; padding:11px 13px; border-bottom:1px solid var(--line) }
+  .sheet .hd b{ flex:1; font-size:14px }
+  .sheet .hd button{ border:1px solid var(--line); background:var(--card); border-radius:10px; min-height:38px; padding:0 12px; font-family:inherit; font-weight:800; font-size:13px; cursor:pointer }
+  .sheet .body{ flex:1; overflow:auto }
+  .sheet iframe{ min-height:100%; height:100% }
+  .modal{ position:fixed; inset:0; background:rgba(16,26,42,.45); display:flex; align-items:flex-end; justify-content:center; z-index:85 }
+  .modal.hidden{ display:none }
+  .modal .card{ background:var(--card); width:100%; max-width:520px; border-radius:18px 18px 0 0; padding:16px 16px calc(16px + env(safe-area-inset-bottom)) }
+  .modal h3{ margin:0 0 4px; font-size:15px }
+  .modal .row{ display:flex; gap:9px; margin-top:11px }
+  .modal .row button{ flex:1; min-height:50px; border-radius:13px; border:1px solid var(--line); background:var(--card); font-family:inherit; font-size:14.5px; font-weight:800; cursor:pointer }
+  .toast{ position:fixed; left:50%; transform:translateX(-50%); bottom:calc(18px + env(safe-area-inset-bottom)); background:#15233b; color:#fff; padding:11px 15px; border-radius:12px; font-size:13px; font-weight:700; z-index:95; max-width:92vw; text-align:center }
+  .toast.hidden{ display:none }
+
+  @media (min-width:680px){ .rgrid{ grid-template-columns:1fr 1fr } .modal{ align-items:center } .modal .card{ border-radius:18px } .sheet{ align-items:center } .sheet .card{ border-radius:18px; height:80vh } }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="row1">
+    <div class="tt">
+      <h1>نموذج الطلبيات — العبور</h1>
+      <div class="sub" id="topSub">تجربة</div>
+    </div>
+    <select class="who" id="who" title="اعرض الشاشة زي ما بيشوفها"></select>
+  </div>
+  <div class="row2">
+    <button class="chip" id="balBtn" type="button">ملف الأرصدة</button>
+    <a class="chip gray" href="users.html">المستخدمون والصلاحيات</a>
+    <button class="chip" id="prog" type="button">المرحلة ١ من ٥</button>
+  </div>
+</div>
+
+
+<div class="wrap" id="stages"></div>
+<div class="toast hidden" id="toast"></div>
+
+<div class="sheet hidden" id="sheet">
+  <div class="card">
+    <div class="hd"><b id="sheetTitle">—</b><button type="button" id="sheetClose">إغلاق</button></div>
+    <div class="body"><iframe id="sheetFrame" src="about:blank"></iframe></div>
+  </div>
+</div>
+
+<div class="modal hidden" id="typeModal">
+  <div class="card">
+    <h3 id="tmTitle">نوع المنطقة</h3>
+    <div style="font-size:12.5px;color:var(--muted)">النوع بيحدد التابات والفلترة في كل التطبيق.</div>
+    <div class="row">
+      <button type="button" data-t="complex">مجمع</button>
+      <button type="button" data-t="agent">وكيل</button>
+    </div>
+    <div class="row"><button type="button" id="tmClose">إلغاء</button></div>
+  </div>
+</div>
+
+<script src="../data.js"></script>
+<script src="../store.js"></script>
+<script src="../search.js"></script>
+<script>
+(function () {
+  'use strict';
+  var D = window.DATA || { items: [], regions: [] };
+  var U = window.UacStore || {};
+  var REGIONS = D.regions || [];
+  var USERS_KEY = 'uac_users_v1', WHO_KEY = 'uac_who_v1', UI_KEY = 'uac_lab_v1';
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  var toastT;
+  function toast(m) { var t = $('toast'); t.textContent = m; t.classList.remove('hidden'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.add('hidden'); }, 2600); }
+  function norm(s) { return String(s || '').toLowerCase().replace(/[\u064B-\u0652\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/[ىئ]/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/گ/g, 'ك').replace(/[^\p{L}\p{N}]+/gu, ' ').trim(); }
+
+  /* ---------- المستخدمون والصلاحيات ---------- */
+  function allPerms(v) { var o = {}; ['balances', 'regions', 'qty', 'confirm', 'shipping', 'inventory', 'status', 'report', 'export', 'settings'].forEach(function (k) { o[k] = v; }); return o; }
+  function loadUsers() {
+    try { var r = JSON.parse(localStorage.getItem(USERS_KEY) || 'null'); if (Array.isArray(r) && r.length) return r; } catch (e) { }
+    return [
+      { id: 'owner', name: 'خالد', role: 'admin', owner: true, perms: allPerms(true) },
+      { id: 'u1', name: 'أمين المخزن', role: 'entry', perms: { balances: true, regions: true, qty: true, confirm: true } },
+      { id: 'u2', name: 'مسؤول الشحن', role: 'ship', perms: { shipping: true, inventory: true, export: true } },
+      { id: 'u3', name: 'مدير', role: 'admin', perms: { regions: true, report: true, status: true, export: true } }
+    ];
+  }
+  var users = loadUsers();
+  var whoId = localStorage.getItem(WHO_KEY) || (users[0] && users[0].id);
+  function me() { return users.filter(function (u) { return u.id === whoId; })[0] || users[0]; }
+  function can(p) { var u = me(); if (!u) return true; if (u.owner) return true; return !!(u.perms && u.perms[p]); }
+
+  var today = (U.today ? U.today() : new Date().toISOString().slice(0, 10));
+  function selectedRegions() { try { var d = U.day ? U.day(today) : null; return (d && d.regions) ? d.regions.slice() : []; } catch (e) { return []; } }
+  function typeOf(n) { try { return U.regionType ? U.regionType(n) : ''; } catch (e) { return ''; } }
+  function badge(t) { return t === 'complex' ? '<span class="rtyp complex">مجمع</span>' : (t === 'agent' ? '<span class="rtyp agent">وكيل</span>' : '<span class="rtyp">غير محدد</span>'); }
+
+  /* ---------- المراحل ---------- */
+  var STAGES = [
+    { id: 'regions', perm: 'regions', title: 'مناطق اليوم', native: true },
+    { id: 'qty', perm: 'qty', title: 'إدخال الكميات', src: '../matrix.html' },
+    { id: 'confirm', perm: 'confirm', title: 'تأكيد الطلبيات', src: '../confirm.html' },
+    { id: 'shipping', perm: 'shipping', title: 'تأكيد الشحن', src: '../shipping.html' },
+    {
+      id: 'report', perm: 'report', title: 'تقرير آخر اليوم',
+      tabs: [
+        { t: 'التقرير', perm: 'report', src: '../report.html' },
+        { t: 'الجرد', perm: 'inventory', src: '../inventory.html' },
+        { t: 'لوحة الحالة', perm: 'status', src: '../admin.html' }
+      ]
+    }
+  ];
+  function visibleStages() { return STAGES.filter(function (s) { return can(s.perm); }); }
+
+  var ui = { open: 1, done: {}, tab: 0 };
+  try { var u0 = JSON.parse(localStorage.getItem(UI_KEY) || 'null'); if (u0 && typeof u0 === 'object') ui = u0; } catch (e) { }
+  if (!ui.done) ui.done = {};
+  function saveUI() { try { localStorage.setItem(UI_KEY, JSON.stringify(ui)); } catch (e) { } }
+
+  /* ---------- بناء الشل ---------- */
+  function buildWho() {
+    var sel = $('who');
+    sel.innerHTML = users.map(function (u) {
+      return '<option value="' + u.id + '"' + (u.id === whoId ? ' selected' : '') + '>' + esc(u.name) + '</option>';
+    }).join('');
+    sel.addEventListener('change', function () {
+      whoId = sel.value; localStorage.setItem(WHO_KEY, whoId);
+      ui.open = 1; ui.done = {}; saveUI(); build();
+    });
+  }
+
+  function build() {
+    var list = visibleStages();
+    $('stages').innerHTML = list.map(function (s, i) {
+      var n = i + 1;
+      return '<section class="stage" data-id="' + s.id + '">' +
+        '<button class="sh" type="button">' +
+        '<span class="num">' + ar(n) + '</span>' +
+        '<span class="hd"><span class="ttl">' + esc(s.title) + '</span><span class="sm"></span></span>' +
+        '<span class="st">لسه</span>' +
+        '<svg class="cv" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>' +
+        '</button>' +
+        '<div class="lockrow"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span></span></div>' +
+        '<div class="bd"></div>' +
+        '</section>';
+    }).join('');
+    [].slice.call($('stages').querySelectorAll('.stage .sh')).forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var sec = btn.closest('.stage');
+        if (sec.classList.contains('locked')) { toast('المرحلة دي بتفتح بعد اللي قبلها'); return; }
+        var i = [].indexOf.call($('stages').querySelectorAll('.stage'), sec);
+        ui.open = (ui.open === i + 1) ? null : i + 1; saveUI(); paint();
+      });
+    });
+    $('balBtn').style.display = can('balances') ? '' : 'none';
+    paint();
+  }
+
+  function paint() {
+    var list = visibleStages();
+    var secs = [].slice.call($('stages').querySelectorAll('.stage'));
+    var mu = 1;
+    for (var i = 0; i < list.length; i++) { if (ui.done[list[i].id]) mu = i + 2; else break; }
+    secs.forEach(function (sec, i) {
+      var s = list[i], n = i + 1;
+      var done = !!ui.done[s.id];
+      sec.classList.toggle('locked', n > mu);
+      sec.classList.toggle('done', done && ui.open !== n);
+      sec.classList.toggle('open', ui.open === n);
+      sec.querySelector('.st').textContent = n > mu ? 'مقفولة' : (ui.open === n ? 'قيد التنفيذ' : (done ? 'تم' : 'لسه'));
+      sec.querySelector('.sm').textContent = done ? summaryOf(s) : '';
+      sec.querySelector('.lockrow span').textContent = 'بتفتح بعد ما تخلّص «' + (list[Math.max(0, i - 1)] || {}).title + '»';
+      var bd = sec.querySelector('.bd');
+      if (ui.open === n && !bd.getAttribute('data-built')) { bd.setAttribute('data-built', '1'); buildStage(bd, s, i); }
+    });
+    $('prog').textContent = 'المرحلة ' + ar(ui.open || 1) + ' من ' + ar(list.length);
+    var u = me();
+    $('topSub').textContent = (u ? u.name : '') + ' · ' + today + ' · ' + (u && u.owner ? 'كل الصلاحيات' : 'شاشته بس');
+  }
+
+  function summaryOf(s) {
+    if (s.id === 'regions') { var r = selectedRegions(); return ar(r.length) + ' مناطق: ' + r.slice(0, 3).join('، ') + (r.length > 3 ? '…' : ''); }
+    if (s.id === 'qty') { return 'الكميات اتسجلت'; }
+    if (s.id === 'confirm') { return 'الطلبيات اتأكدت'; }
+    if (s.id === 'shipping') { return 'الشحن اتأكد'; }
+    return 'التقرير جاهز';
+  }
+
+  function next(i) {
+    var list = visibleStages();
+    ui.done[list[i].id] = true;
+    if (i + 1 < list.length) { ui.open = i + 2; saveUI(); paint(); var el = $('stages').querySelectorAll('.stage')[i + 1]; if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    else { ui.open = null; saveUI(); paint(); toast('خلصت المراحل المتاحة ليك'); }
+  }
+
+  function buildStage(bd, s, i) {
+    if (s.native) return buildRegions(bd, i);
+    if (s.tabs) return buildTabs(bd, s, i);
+    bd.innerHTML = '<iframe data-src="' + s.src + '" title="' + esc(s.title) + '"></iframe>' +
+      '<div class="stagebar"><button class="bigbtn" type="button">تم، المرحلة اللي بعدها ›</button></div>';
+    var fr = bd.querySelector('iframe');
+    loadFrame(fr);
+    bd.querySelector('.bigbtn').addEventListener('click', function () { next(i); });
+  }
+
+  function buildTabs(bd, s, i) {
+    var tabs = s.tabs.filter(function (t) { return can(t.perm); });
+    if (!tabs.length) { bd.innerHTML = '<div class="hint">مفيش حاجة متاحة هنا ليك</div>'; return; }
+    bd.innerHTML = '<div class="tabs">' + tabs.map(function (t, k) {
+      return '<button class="tab' + (k === 0 ? ' on' : '') + '" type="button" data-k="' + k + '">' + esc(t.t) + '</button>';
+    }).join('') + '</div>' +
+      '<iframe data-src="' + tabs[0].src + '" title="' + esc(tabs[0].t) + '"></iframe>' +
+      '<div class="stagebar"><button class="bigbtn" type="button">خلصت، المرحلة اللي بعدها ›</button></div>';
+    var fr = bd.querySelector('iframe');
+    loadFrame(fr);
+    bd.querySelector('.tabs').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-k]'); if (!b) return;
+      [].slice.call(bd.querySelectorAll('.tab')).forEach(function (x) { x.classList.toggle('on', x === b); });
+      fr.setAttribute('data-src', tabs[+b.getAttribute('data-k')].src);
+      fr.removeAttribute('data-loaded'); fr.src = 'about:blank';
+      loadFrame(fr);
+    });
+    bd.querySelector('.bigbtn').addEventListener('click', function () { next(i); });
+  }
+
+  /* ---------- تحميل الصفحات جوه الأقسام + شيل الهيدر بتاعها ---------- */
+  function loadFrame(fr) {
+    if (fr.getAttribute('data-loaded')) return;
+    fr.setAttribute('data-loaded', '1');
+    fr.addEventListener('load', function on() { styleFrame(fr); }, { once: true });
+    fr.src = fr.getAttribute('data-src');
+  }
+  function styleFrame(fr) {
+    var doc;
+    try { doc = fr.contentDocument; } catch (e) { return; }
+    if (!doc || !doc.head) return;
+    var st = doc.createElement('style');
+    st.textContent = '.topbar,.pagenav,.navmenu,.startbar,#uacNetBar,#uacInstall,.toast,.pager,.pagefoot{display:none!important}'
+      + 'body{padding-bottom:0!important;background:transparent!important}'
+      + '.wrap{max-width:none!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;border-radius:0!important}'
+      + '.report{padding:10px 6px!important}';
+    doc.head.appendChild(st);
+    try {
+      var sb = doc.getElementById('startBtn'), mv = doc.getElementById('matrixView');
+      if (sb && !sb.disabled && mv && mv.classList.contains('hidden')) sb.click();
+      ['backBtn'].forEach(function (id) { var b = doc.getElementById(id); if (b) b.style.display = 'none'; });
+    } catch (e) { }
+    fit(fr);
+    try {
+      doc.addEventListener('click', function () { setTimeout(function () { fit(fr); }, 120); }, true);
+      doc.addEventListener('change', function () { setTimeout(function () { fit(fr); }, 120); }, true);
+    } catch (e) { }
+    var tries = 0;
+    var iv = setInterval(function () { fit(fr); if (++tries > 8) clearInterval(iv); }, 500);
+  }
+  function fit(fr) {
+    try {
+      var d = fr.contentDocument;
+      if (!d || !d.body) return;
+      var h = Math.max(d.body.scrollHeight, d.documentElement ? d.documentElement.scrollHeight : 0);
+      if (h && Math.abs(h - parseInt(fr.style.height || '0', 10)) > 8) fr.style.height = (h + 8) + 'px';
+    } catch (e) { }
+  }
+
+  /* ---------- المرحلة ١: المناطق ---------- */
+  var rState = { tab: 'all', q: '' };
+  function buildRegions(bd, i) {
+    bd.innerHTML = '<div class="rtabs" id="rtabs"></div>' +
+      '<input class="search" id="rsearch" placeholder="ابحث باسم المنطقة أو الوكيل…" autocomplete="off">' +
+      '<div class="rgrid" id="rgrid"></div>' +
+      '<div class="hint" id="rhint"></div>' +
+      '<div class="stagebar"><button class="bigbtn" id="regNext" type="button" disabled>تأكيد وكمّل للكميات ›</button></div>';
+    var grid = bd.querySelector('#rgrid'), tabs = bd.querySelector('#rtabs'), search = bd.querySelector('#rsearch'),
+      nx = bd.querySelector('#regNext'), hint = bd.querySelector('#rhint');
+    search.value = rState.q;
+
+    function counts() { var c = { all: REGIONS.length, complex: 0, agent: 0 }; REGIONS.forEach(function (r) { var t = typeOf(r.name); if (t === 'complex') c.complex++; if (t === 'agent') c.agent++; }); return c; }
+    function paintTabs() {
+      var c = counts();
+      tabs.innerHTML = [['all', 'الكل', c.all], ['complex', 'المجمعات', c.complex], ['agent', 'الوكلاء', c.agent]].map(function (t) {
+        return '<button class="rtab' + (rState.tab === t[0] ? ' on' : '') + '" data-tab="' + t[0] + '" type="button">' + t[1] + ' (' + ar(t[2]) + ')</button>';
+      }).join('');
+    }
+    function paintGrid() {
+      var q = rState.q.trim(), sel = selectedRegions();
+      var list = REGIONS.filter(function (r) {
+        var t = typeOf(r.name);
+        if (rState.tab !== 'all' && t !== rState.tab) return false;
+        if (q && !(window.UacSearch ? UacSearch.matches(q, r.name) : (norm(r.name).indexOf(norm(q)) !== -1))) return false;
+        return true;
+      });
+      if (!list.length) { grid.innerHTML = '<div class="hint">مفيش منطقة بالاسم ده</div>'; return; }
+      grid.innerHTML = list.map(function (r) {
+        var on = sel.indexOf(r.name) !== -1;
+        return '<div class="rcard' + (on ? ' on' : '') + '" data-r="' + esc(r.name) + '" role="button" tabindex="0">' +
+          '<span class="chk">' + (on ? '✓' : '') + '</span>' +
+          '<span class="nm">' + esc(r.name) + ' ' + badge(typeOf(r.name)) + '</span>' +
+          '<button class="ed" type="button" data-ed="' + esc(r.name) + '" title="تعديل النوع">✎</button></div>';
+      }).join('');
+    }
+    function paintFoot() {
+      var n = selectedRegions().length;
+      nx.disabled = n === 0;
+      nx.textContent = n ? ('تأكيد وكمّل للكميات (' + ar(n) + ' منطقة) ›') : 'تأكيد وكمّل للكميات ›';
+      hint.textContent = n ? (ar(n) + ' منطقة مختارة') : 'اختار المناطق اللي هتوزّع لها النهاردة';
+    }
+    function paintAll() { paintTabs(); paintGrid(); paintFoot(); }
+
+    tabs.addEventListener('click', function (e) { var b = e.target.closest('[data-tab]'); if (!b) return; rState.tab = b.getAttribute('data-tab'); paintAll(); });
+    search.addEventListener('input', function (e) { rState.q = e.target.value; paintGrid(); });
+    grid.addEventListener('click', function (e) {
+      var ed = e.target.closest('[data-ed]');
+      if (ed) { e.stopPropagation(); openType(ed.getAttribute('data-ed'), paintAll); return; }
+      var c = e.target.closest('[data-r]'); if (!c) return;
+      var name = c.getAttribute('data-r'), on = selectedRegions().indexOf(name) === -1;
+      try { U.regionSet(today, name, on); } catch (err) { toast('مش عرفت أحفظ الاختيار'); return; }
+      paintAll();
+    });
+    nx.addEventListener('click', function () {
+      var miss = selectedRegions().filter(function (r) { return !typeOf(r); });
+      if (miss.length) { toast('فيه ' + ar(miss.length) + ' منطقة من غير نوع — اضغط ✎ وحدّد'); return; }
+      next(i);
+    });
+    paintAll();
+  }
+
+  var typeCtx = null;
+  function openType(name, cb) { typeCtx = { name: name, cb: cb }; $('tmTitle').textContent = 'نوع «' + name + '»'; $('typeModal').classList.remove('hidden'); }
+  [].slice.call(document.querySelectorAll('#typeModal [data-t]')).forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (!typeCtx) return;
+      try { U.setRegionType(typeCtx.name, b.getAttribute('data-t')); } catch (e) { }
+      $('typeModal').classList.add('hidden');
+      toast('نوع «' + typeCtx.name + '» بقى ' + (b.getAttribute('data-t') === 'complex' ? 'مجمع' : 'وكيل'));
+      if (typeCtx.cb) typeCtx.cb();
+      typeCtx = null;
+    });
+  });
+  $('tmClose').addEventListener('click', function () { $('typeModal').classList.add('hidden'); typeCtx = null; });
+  $('typeModal').addEventListener('click', function (e) { if (e.target === $('typeModal')) { $('typeModal').classList.add('hidden'); typeCtx = null; } });
+
+  /* ---------- نوافذ الأرصدة والإعدادات ---------- */
+  function openSheet(title, src) {
+    $('sheetTitle').textContent = title;
+    var fr = $('sheetFrame');
+    fr.removeAttribute('data-loaded');
+    fr.src = 'about:blank';
+    fr.setAttribute('data-src', src);
+    $('sheet').classList.remove('hidden');
+    fr.addEventListener('load', function () { styleFrame(fr); }, { once: true });
+    setTimeout(function () { fr.src = src; }, 30);
+  }
+  $('balBtn').addEventListener('click', function () { openSheet('ملف الأرصدة', '../balances.html'); });
+  $('sheetClose').addEventListener('click', function () { $('sheet').classList.add('hidden'); $('sheetFrame').src = 'about:blank'; });
+
+  $('prog').addEventListener('click', function () {
+    var el = $('stages').querySelectorAll('.stage')[(ui.open || 1) - 1];
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  buildWho();
+  build();
+})();
+</script>
+</body>
+</html>
