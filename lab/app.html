@@ -81,6 +81,16 @@
   .hint{ font-size:12px; color:var(--muted); font-weight:700; text-align:center; margin-top:8px }
   .rtyp.fix{ background:var(--amber-soft); border-color:#f0d9b5; color:var(--amber); cursor:pointer; font-family:inherit; font-weight:800 }
   .hint{ display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px; margin-top:10px }
+  .baltbl{ max-height:min(52vh,400px); overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; display:flex; flex-direction:column; gap:8px; padding:4px; border:1px solid var(--line); border-radius:14px; background:var(--card-2); margin-top:8px }
+  .brow{ display:grid; grid-template-columns:1fr auto; grid-template-areas:"h d" "n n"; gap:6px 8px; align-items:center; background:var(--card); border-radius:12px; padding:9px 10px }
+  .brow .bh{ grid-area:h; min-width:0 }
+  .brow .bh b{ display:block; font-size:12px; color:var(--blue); direction:ltr; text-align:right }
+  .brow .bh span{ display:block; font-size:13.5px; font-weight:800; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+  .brow .bwarn{ display:block; font-style:normal; font-size:11px; font-weight:800; color:var(--amber); margin-top:3px }
+  .brow .bn{ grid-area:n; display:flex; gap:6px }
+  .brow .bn label{ flex:1; min-width:0; font-size:10.5px; font-weight:700; color:var(--muted); text-align:center }
+  .brow .bn input{ display:block; width:100%; margin-top:3px; min-height:36px; border:1px solid var(--line); border-radius:9px; background:var(--card-2); font-family:inherit; font-size:13px; font-weight:800; text-align:center; color:var(--ink); direction:ltr }
+  .brow .bdel{ grid-area:d; width:30px; height:30px; border:0; border-radius:9px; background:var(--red-soft); color:var(--red); font-size:12px; font-weight:800; cursor:pointer }
   .hint .fixbtn{ border:1px solid #f0d9b5; background:var(--amber-soft); color:var(--amber); border-radius:10px; padding:8px 11px; font-family:inherit; font-size:12px; font-weight:800; cursor:pointer }
   .kpis{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:11px }
   .k{ border:1px solid var(--line); border-radius:13px; padding:10px 12px; background:var(--card-2) }
@@ -228,7 +238,7 @@
   /* «تم» الحقيقي من البيانات نفسها — مش من ضغطة زرار بس */
   function dataDone(s) {
     /* الأرصدة: وجود الملف = خلصت. المناطق: لازم يضغط تأكيد (مش بمجرد ما يختار). */
-    if (s.id === 'balances') return !!balInfo();
+    if (s.id === 'balances') return false; /* «تم» بضغطة المستخدم مش بمجرد رفع الملف */
     return false;
   }
   function isDone(s) { return !!(ui.done[s.id] || dataDone(s)); }
@@ -432,13 +442,13 @@
   var NAME_HEAD = /(description|item name|وصف|بيان|اسم)/;
   function parseAoa(aoa) {
     var hIdx = -1, cols = {};
-    for (var i = 0; i < Math.min(aoa.length, 15); i++) {
+    for (var i = 0; i < Math.min(aoa.length, 200); i++) {
       var row = aoa[i] || [], found = {};
       row.forEach(function (cell, j) {
         var h = norm(cell); if (!h) return;
         if (found.code === undefined && (CODE_HEAD.test(h) || h.indexOf('كود') !== -1)) found.code = j;
         else if (found.name === undefined && NAME_HEAD.test(h)) found.name = j;
-        else if (found.after === undefined && (h.indexOf('بعد') !== -1 || h === 'after')) found.after = j;
+        else if (found.after === undefined && (h.indexOf('بعد') !== -1 || h === 'after' || h.indexOf('رصيد') !== -1 || h === 'balance' || h === 'on hand')) found.after = j;
         else if (found.expected === undefined && (h.indexOf('متوقع') !== -1 || h === 'expected')) found.expected = j;
         else if (found.total === undefined && (h.indexOf('اجمال') !== -1 || h === 'total' || h === 'grand total')) found.total = j;
       });
@@ -462,31 +472,104 @@
       var expected = cols.expected !== undefined ? strictNum(line[cols.expected]) : null;
       var total = cols.total !== undefined ? strictNum(line[cols.total]) : null;
       if (!code || TOTAL_WORDS.test(norm(code)) || TOTAL_WORDS.test(norm(name))) { if (code || name || total !== null) skipped++; continue; }
-      if (after === null && expected === null && total === null) continue;
+      var noNums = (after === null && expected === null && total === null);
       after = after || 0; expected = expected || 0;
       var computed = false;
       if (total === null) { total = after + expected; computed = true; }
       if (seen[code]) { dups++; var pv = seen[code]; pv.after = after; pv.expected = expected; pv.total = total; pv.bal = total; pv.computed = computed; if (name) pv.name = name; continue; }
-      var rec = { code: code, name: name, after: after, expected: expected, total: total, bal: total, computed: computed };
+      var rec = { code: code, name: name, after: after, expected: expected, total: total, bal: total, computed: computed, noNums: noNums };
       seen[code] = rec; rows.push(rec);
     }
     return { rows: rows, hasHeader: true, skipped: skipped, dups: dups, headerRow: hIdx, cols: cols };
   }
+  /* يقرا كل شيتات الملف ويدمجهم — ملف الستوك ساعات فيه أكتر من شيت */
+  function parseWorkbook(wb) {
+    var all = [], seen = {}, stats = { sheets: [], parsed: 0, skipped: 0, dups: 0, sheetsWithData: 0 };
+    (wb.SheetNames || []).forEach(function (nm) {
+      var aoa;
+      try { aoa = XLSX.utils.sheet_to_json(wb.Sheets[nm], { header: 1, raw: true, defval: null, blankrows: false }); } catch (e) { return; }
+      if (!aoa || !aoa.length) return;
+      var p = parseAoa(aoa);
+      if (!p.rows.length) { stats.sheets.push({ name: nm, rows: 0 }); return; }
+      stats.sheetsWithData++;
+      stats.sheets.push({ name: nm, rows: p.rows.length });
+      stats.skipped += p.skipped; stats.dups += p.dups;
+      p.rows.forEach(function (r) {
+        if (seen[r.code]) { var pv = seen[r.code]; pv.after = r.after; pv.expected = r.expected; pv.total = r.total; pv.bal = r.total; if (r.name) pv.name = r.name; pv.noNums = r.noNums; return; }
+        seen[r.code] = r; all.push(r);
+      });
+    });
+    stats.parsed = all.length;
+    return { rows: all, stats: stats };
+  }
+
+  var balQ = '';
   function buildBalances(bd, i) {
-    var b = balInfo();
-    var total = b ? b.rows.reduce(function (a, r) { return a + (Number(r.total) || 0); }, 0) : 0;
     bd.innerHTML =
       '<label class="bigbtn ghost" for="balFile" style="cursor:pointer">' +
-      (b ? 'استبدال ملف الأرصدة' : 'اختار ملف الأرصدة (Excel)') + '</label>' +
+      (balInfo() ? 'استبدال ملف الأرصدة' : 'اختار ملف الأرصدة (Excel)') + '</label>' +
       '<input type="file" id="balFile" accept=".xlsx,.xls,.csv" style="display:none">' +
-      (b ?
+      '<div id="balBody"></div>' +
+      '<div class="stagebar"><button class="bigbtn" id="balNext" type="button" disabled>تمام، كمّل لاختيار المناطق ›</button></div>';
+    var body = bd.querySelector('#balBody'), nx = bd.querySelector('#balNext');
+
+    function saveBal(obj) { try { localStorage.setItem(BAL_KEY, JSON.stringify(obj)); } catch (e) { } }
+
+    function paintBody() {
+      var b = balInfo();
+      if (!b) { body.innerHTML = '<div class="hint">ارفع شيت الستوك — بيتقرأ مرة واحدة وبيتحفظ على الجهاز</div>'; nx.disabled = true; return; }
+      var q = norm(balQ);
+      var rows = b.rows.filter(function (r) { return !q || norm(r.code).indexOf(q) !== -1 || norm(r.name).indexOf(q) !== -1; });
+      var sum = function (k) { return b.rows.reduce(function (a, r) { return a + (Number(r[k]) || 0); }, 0); };
+      var bad = b.rows.filter(function (r) { return r.noNums; }).length;
+      body.innerHTML =
         '<div class="kpis">' +
         '<div class="k"><b>' + ar(b.rows.length) + '</b><span>صنف في الملف</span></div>' +
-        '<div class="k"><b>' + ar(total.toLocaleString('en-US')) + '</b><span>إجمالي الرصيد</span></div>' +
+        '<div class="k"><b>' + ar(sum('after').toLocaleString('en-US')) + '</b><span>بعد التحميل</span></div>' +
+        '<div class="k"><b>' + ar(sum('expected').toLocaleString('en-US')) + '</b><span>متوقع</span></div>' +
+        '<div class="k"><b>' + ar(sum('total').toLocaleString('en-US')) + '</b><span>الإجمالي</span></div>' +
         '</div>' +
-        '<div class="hint">' + esc(b.fileName || '') + ' — للعرض الكامل اضغط «عرض الأرصدة» فوق</div>'
-        : '<div class="hint">ارفع شيت الستوك — بيتقرأ مرة واحدة وبيتحفظ على الجهاز</div>') +
-      '<div class="stagebar"><button class="bigbtn" id="balNext" type="button"' + (b ? '' : ' disabled') + '>تمام، كمّل لاختيار المناطق ›</button></div>';
+        '<div class="hint" style="justify-content:flex-start">' + esc(b.fileName || '') +
+        (b.stats && b.stats.sheetsWithData > 1 ? ' · ' + ar(b.stats.sheetsWithData) + ' شيت' : '') +
+        (bad ? ' · ' + ar(bad) + ' سطر من غير أرقام' : '') +
+        (b.stats && b.stats.skipped ? ' · ' + ar(b.stats.skipped) + ' سطر اتجاهل (عنوان/إجمالي)' : '') +
+        (b.stats && b.stats.dups ? ' · ' + ar(b.stats.dups) + ' كود مكرر' : '') + '</div>' +
+        '<input class="search" id="balSearch" placeholder="ابحث بالكود أو باسم الصنف…" autocomplete="off" value="' + esc(balQ) + '">' +
+        '<div class="baltbl">' + rows.map(function (r) {
+          return '<div class="brow" data-code="' + esc(r.code) + '">' +
+            '<div class="bh"><b>' + esc(r.code) + '</b><span>' + esc(r.name || '—') + '</span>' +
+            (r.noNums ? '<em class="bwarn">من غير أرقام — عدّلها أو شيلها</em>' : '') + '</div>' +
+            '<div class="bn">' +
+            '<label>بعد التحميل<input data-f="after" inputmode="numeric" value="' + (r.after === null ? '' : r.after) + '"></label>' +
+            '<label>متوقع<input data-f="expected" inputmode="numeric" value="' + (r.expected === null ? '' : r.expected) + '"></label>' +
+            '<label>الإجمالي<input data-f="total" inputmode="numeric" value="' + (r.total === null ? '' : r.total) + '"></label>' +
+            '</div>' +
+            '<button class="bdel" type="button" data-del="1" title="شيل السطر">✕</button>' +
+            '</div>';
+        }).join('') + (rows.length ? '' : '<div class="hint">مفيش سطر بالبحث ده</div>') + '</div>';
+      nx.disabled = !b.rows.length;
+      var sr = body.querySelector('#balSearch');
+      sr.addEventListener('input', function () { balQ = sr.value; var v = sr.value; paintBody(); var f = body.querySelector('#balSearch'); if (f) { f.value = v; f.focus(); } });
+    }
+
+    body.addEventListener('input', function (e) {
+      var inp = e.target.closest('input[data-f]'); if (!inp) return;
+      var row = inp.closest('[data-code]'), code = row.getAttribute('data-code'), b = balInfo(); if (!b) return;
+      var rec = b.rows.filter(function (r) { return r.code === code; })[0]; if (!rec) return;
+      var v = inp.value.replace(/[^\d.\-]/g, '');
+      rec[inp.getAttribute('data-f')] = v === '' ? null : Number(v);
+      rec.bal = rec.total;
+      rec.noNums = (rec.after === null && rec.expected === null && rec.total === null);
+      saveBal(b);
+    });
+    body.addEventListener('change', function () { paintBody(); });
+    body.addEventListener('click', function (e) {
+      var del = e.target.closest('[data-del]'); if (!del) return;
+      var row = del.closest('[data-code]'), code = row.getAttribute('data-code'), b = balInfo(); if (!b) return;
+      b.rows = b.rows.filter(function (r) { return r.code !== code; });
+      saveBal(b); paintBody();
+      toast('اتشال ' + code + ' من القايمة');
+    });
 
     bd.querySelector('#balFile').addEventListener('change', function (e) {
       var f = e.target.files && e.target.files[0]; if (!f) return;
@@ -494,20 +577,19 @@
       rd.onload = function (ev) {
         try {
           var wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
-          var ws = wb.Sheets[wb.SheetNames[0]];
-          var aoa = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null, blankrows: false });
-          var p = parseAoa(aoa);
-          if (!p.rows.length) { toast(p.hasHeader ? 'في عناوين بس مفيش صفوف فيها كود وأرقام' : 'مش عرفت أقرا عناوين الأعمدة — لازم «Item Number / كود» و«الرصيد بعد التحميل» و«الاجمالي»'); return; }
-          var obj = { fileName: f.name, importedAt: new Date().toLocaleString('ar-EG'), sheet: wb.SheetNames[0], rows: p.rows, cols: p.cols, headerRow: p.headerRow, dups: p.dups };
-          localStorage.setItem(BAL_KEY, JSON.stringify(obj));
-          toast('اتقرأ ' + p.rows.length + ' صنف من «' + f.name + '»');
-          bd.removeAttribute('data-built'); paint();
+          var parsed = parseWorkbook(wb);
+          if (!parsed.rows.length) { toast('مفيش صفوف فيها كود — لازم عمود «Item Number / كود» في الملف'); return; }
+          var obj = { fileName: f.name, importedAt: new Date().toLocaleString('ar-EG'), sheet: (wb.SheetNames || []).join(' + '), rows: parsed.rows, stats: parsed.stats };
+          saveBal(obj);
+          toast('اتقرأ ' + parsed.rows.length + ' صنف من «' + f.name + '»');
+          paintBody();
         } catch (err) { toast('مش عرفت أقرا الملف: ' + (err && err.message ? err.message : 'خطأ')); }
       };
       rd.readAsArrayBuffer(f);
     });
-    var nx = bd.querySelector('#balNext');
-    if (nx) nx.addEventListener('click', function () { next(i); });
+
+    nx.addEventListener('click', function () { next(i); });
+    paintBody();
   }
 
   /* ---------- المرحلة: المناطق ---------- */
