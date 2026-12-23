@@ -52,6 +52,10 @@
     'طلبية محتاجة تدخل': 'Order needs attention',
     'نقص مخزون': 'Stock shortage',
     'خطأ شحن': 'Shipping problem',
+    'اتعدلت بعد التأكيد': 'Edited after confirmation',
+    'اتعدلت كمياتها بعد التأكيد — راجعها واتأكد تاني': 'Its quantities changed after confirmation — review and confirm again',
+    'راجع الطلبية': 'Review order',
+    'مفيش طلبيات اتعدلت بعد التأكيد.': 'No orders edited after confirmation.',
     'ناقص قبل البدء': 'Missing before start',
     'مفيش طلبيات مستنية تأكيد.': 'No orders waiting for confirmation.',
     'مفيش نقص مخزون في الأصناف المطلوبة.': 'No stock shortage in the requested items.',
@@ -214,6 +218,10 @@
     [/^(\d+)\s*من\s*(\d+)\s*صنف$/, '$1 of $2 items'],
     [/^(\d+)\s*منطقة\s*·\s*(\d+)\s*صنف مُدخل\s*·\s*الإجمالي\s*(\d+)\s*فرط(.*)$/, '$1 regions · $2 items entered · total $3 units$4'],
     [/^(\d+)\s*مناطق?:\s*(.*)$/, '$1 regions: $2'],
+    [/^الخطوة\s*(\d+)\s*من\s*(\d+)$/, 'Step $1 of $2'],
+    [/^محفوظ على الجهاز\s*·\s*([\d\u0660-\u0669]+)\s*تغيير في الانتظار$/, 'Saved on this device · $1 pending change'],
+    [/^(\d+)\s*مناطق?\s*في اليوم$/, '$1 regions today'],
+    [/^(\d+)\s*صنف\s*·\s*([\d,.]+)\s*فرط$/, '$1 item(s) · $2 units'],
     [/^(\d+)\s*صنف$/, '$1 items'],
     [/^(\d+)\s*منطقة$/, '$1 regions'],
     [/^اتحفظ\s*✓\s*(.+)$/, 'Saved ✓ $1'],
@@ -287,7 +295,13 @@
 
   function lang() { try { return localStorage.getItem(KEY) || 'ar'; } catch (e) { return 'ar'; } }
   function norm(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
-  function lookup(s) { var k = norm(s); return Object.prototype.hasOwnProperty.call(DICT, k) ? DICT[k] : null; }
+  function lookup(s) {
+    var k = norm(s);
+    if (Object.prototype.hasOwnProperty.call(DICT, k)) return DICT[k];
+    var E = window.UAC_EN;
+    if (E && Object.prototype.hasOwnProperty.call(E, k)) return E[k];
+    return null;
+  }
 
   function translateTree(root) {
     if (!root) return;

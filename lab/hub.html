@@ -82,7 +82,8 @@
     var chips =
       chip('red', r.orders.length, 'طلبية محتاجة تدخل', 'g-orders') +
       chip('amber', r.stock.length, 'نقص مخزون', 'g-stock') +
-      chip('blue', r.ship.length, 'خطأ شحن', 'g-ship');
+      chip('blue', r.ship.length, 'خطأ شحن', 'g-ship') +
+      chip('amber', (r.edited || []).length, 'اتعدلت بعد التأكيد', 'g-edited');
     if (r.blockers.length) chips = chip('red', r.blockers.length, 'ناقص قبل البدء', 'g-block') + chips;
     $('chips').innerHTML = chips;
     [].forEach.call($('chips').querySelectorAll('.chip'), function (c) {
@@ -104,6 +105,10 @@
         '<span class="num">' + ar(o.codes) + '</span> صنف · <span class="num">' + ar(o.units) + '</span> وحدة · مستنية تأكيد',
         'افتح التأكيد', 'confirm');
     }).join('') : '<div class="empty">مفيش طلبيات مستنية تأكيد.</div>');
+
+    out += grp('g-edited', 'اتعدلت بعد التأكيد', (r.edited || []).length, (r.edited || []).length ? r.edited.map(function (o) {
+      return row(esc(o.region), 'اتعدلت كمياتها بعد التأكيد — راجعها واتأكد تاني', 'راجع الطلبية', 'confirm');
+    }).join('') : '<div class="empty">مفيش طلبيات اتعدلت بعد التأكيد.</div>');
 
     out += grp('g-stock', 'نقص مخزون', r.stock.length, r.stock.length ? r.stock.slice(0, 40).map(function (s) {
       return row('<span class="num">' + esc(s.code) + '</span> · ' + esc(s.name || 'صنف'),

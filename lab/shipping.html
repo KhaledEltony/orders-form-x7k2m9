@@ -61,6 +61,8 @@ var _l=localStorage.getItem('uac_lang_v1')||'ar';document.documentElement.lang=_
   }
   .modal-ft{ position:sticky; bottom:0; background:var(--card); border-top:1px solid var(--line); z-index:6 }
   @media (max-width:560px){ .modal-card{ max-height:92vh; display:flex; flex-direction:column } .modal-bd{ overflow:auto } }
+  html[dir="ltr"] .tab, html[dir="ltr"] .kpi .l, html[dir="ltr"] .ohd .tot{ direction:ltr; text-align:left }
+  html[dir="ltr"] .ohd .rgn{ direction:rtl }
 </style>
 </head>
 <body>
@@ -133,9 +135,9 @@ var _l=localStorage.getItem('uac_lang_v1')||'ar';document.documentElement.lang=_
   </div>
 </div>
 
-<script src="../uac-en.js?v=20261224"></script>
+<script src="./uac-en2.js?v=20261223n"></script>
+<script src="./i18n2.js?v=20261223n"></script>
 <script src="../i18n.js?v=20261224"></script>
-<script src="./i18n2.js?v=20261223j"></script>
 <script src="../store.js?v=20261224"></script>
 <script src="../cloud.js?v=20261224"></script>
 <script src="../auth.js?v=20261224"></script>

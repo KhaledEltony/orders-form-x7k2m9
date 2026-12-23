@@ -918,6 +918,7 @@
     [].forEach.call(frs, function (f) {
       try {
         if (f.contentWindow && f.contentWindow.UacI18n) f.contentWindow.UacI18n.apply(l);
+        else if (f.contentWindow && f.contentWindow.I18n && f.contentWindow.I18n.setLang) f.contentWindow.I18n.setLang(l);
       } catch (e) { }
     });
   }

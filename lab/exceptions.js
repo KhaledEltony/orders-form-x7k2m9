@@ -33,7 +33,17 @@
     var d = (u.day ? u.day(date) : null) || { regions: [], qty: {}, status: {}, meta: {}, ship: {} };
     var bal = balances(), NM = names();
     var regions = (d.regions || []).slice();
-    var orders = [], stock = [], ship = [], blockers = [];
+    var orders = [], stock = [], ship = [], blockers = [], edited = [];
+    /* آخر تأكيد وآخر تعديل لكل منطقة من السجل نفسه */
+    var lastConf = {}, lastEdit = {};
+    try {
+      (u.audit ? u.audit(null) : []).forEach(function (a) {
+        if (!a || !a.region) return;
+        var t = Date.parse(a.at) || 0;
+        if (a.field === 'status' && a.val === 'confirmed') { if (!lastConf[a.region] || t > lastConf[a.region]) lastConf[a.region] = t; }
+        if (a.field === 'qty' || a.field === 'ship' || a.field === 'meta') { if (!lastEdit[a.region] || t > lastEdit[a.region]) lastEdit[a.region] = t; }
+      });
+    } catch (err) { }
 
     if (!regions.length) blockers.push({ why: 'noregions' });
     if (bal === null) blockers.push({ why: 'nobalances' });
@@ -49,6 +59,10 @@
           region: r, why: 'draft', codes: codes.length,
           units: codes.reduce(function (s, c) { return s + Number(q[c] || 0); }, 0)
         });
+      }
+      /* ١ب) طلبية اتعدلت بعد التأكيد */
+      if (st === 'confirmed' && lastConf[r] && lastEdit[r] && lastEdit[r] > lastConf[r]) {
+        edited.push({ region: r, why: 'edited', at: lastEdit[r] });
       }
       /* ٢) نقص مخزون: المطلوب أكبر من المتاح في ملف الأرصدة */
       if (bal) {
@@ -74,8 +88,8 @@
     });
 
     return {
-      date: date, orders: orders, stock: stock, ship: ship, blockers: blockers,
-      count: orders.length + stock.length + ship.length + blockers.length
+      date: date, orders: orders, edited: edited, stock: stock, ship: ship, blockers: blockers,
+      count: orders.length + edited.length + stock.length + ship.length + blockers.length
     };
   }
 
