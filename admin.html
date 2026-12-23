@@ -56,6 +56,14 @@ var _l=localStorage.getItem('uac_lang_v1')||'ar';document.documentElement.lang=_
   .tk-b{font-size:12.5px; color:#3b4a63; line-height:1.6}
   .tk-b .chg{display:inline-block; border:1px solid var(--line); background:var(--card-2); border-radius:8px; padding:3px 8px; margin:3px 4px 0 0; font-weight:700; direction:ltr}
   .tk-a{display:flex; gap:8px; margin-top:9px}
+
+  .acct{width:100%; border-collapse:collapse; font-size:13px}
+  .acct th{background:var(--card-2); color:var(--muted); font-size:11.5px; font-weight:800; text-align:right; padding:8px 10px; border-bottom:1px solid var(--line)}
+  .acct td{padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:middle}
+  .acct tr:last-child td{border-bottom:0}
+  .acct .nm{font-weight:800}
+  .acct .nm small{display:block; font-size:10.5px; color:var(--muted); font-weight:700; direction:ltr}
+  .acct select{padding:6px 9px; border:1px solid var(--line); border-radius:9px; font-weight:700; background:var(--card); color:var(--ink)}
 </style>
 </head>
 <body>
@@ -113,6 +121,12 @@ var _l=localStorage.getItem('uac_lang_v1')||'ar';document.documentElement.lang=_
 
 <div class="toast hidden" id="toast"></div>
 
+<div class="card" id="accountsCard">
+  <h2>الحسابات والصلاحيات</h2>
+  <div class="muted" style="margin-bottom:8px">كل واحد يدخل بحساب جوجل بيظهر هنا موقوف لحد ما تحدّد دوره وتفعّله. الدور هو اللي بيحدد الصفحات المسموحة والقاعدة نفسها بترفض غيره.</div>
+  <div id="accountsBox"></div>
+</div>
+
 <script src="uac-en.js?v=20261224"></script>
 <script src="i18n.js?v=20261224"></script>
 <script src="store.js?v=20261224"></script>
@@ -120,6 +134,7 @@ var _l=localStorage.getItem('uac_lang_v1')||'ar';document.documentElement.lang=_
 <script src="auth.js?v=20261224"></script>
 <script src="shell.js?v=20261224"></script>
 <script src="admin.js?v=20261224"></script>
+<script src="accounts.js?v=20261224"></script>
 <script src="pwa.js?v=20261224"></script>
 </body>
 </html>
