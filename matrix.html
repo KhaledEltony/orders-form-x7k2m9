@@ -83,6 +83,15 @@ var _l=localStorage.getItem('uac_lang_v1')||'ar';document.documentElement.lang=_
   .typick{display:flex; gap:10px}
   .typick label{display:flex; align-items:center; gap:7px; border:1px solid var(--line); border-radius:11px; padding:10px 14px; font-size:13.5px; cursor:pointer; background:var(--card)}
   .typick input{accent-color:var(--blue)}
+  /* تعديل مناطق اليوم: قائمة المناطق المختارة + نوع كل واحدة */
+  .reglist{display:flex; flex-direction:column; gap:8px}
+  .regrow{display:flex; align-items:center; gap:10px; border:1px solid var(--line); border-radius:12px; padding:9px 12px; background:var(--card)}
+  .regrow .rn{flex:1; min-width:0; font-size:13.5px; font-weight:800; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .regrow .tp{display:flex; gap:6px; flex:none}
+  .regrow .tp label{display:flex; align-items:center; gap:5px; border:1px solid var(--line); border-radius:9px; padding:6px 10px; font-size:12px; font-weight:700; cursor:pointer; background:var(--card); color:var(--muted)}
+  .regrow .tp input{accent-color:var(--blue); margin:0}
+  .regrow .tp label.on{background:var(--blue-soft); border-color:var(--blue-line); color:var(--blue-2)}
+  .reglist-empty{color:var(--muted); font-size:13px; text-align:center; padding:18px}
   .addreg{border:1px solid var(--blue); background:var(--blue); color:#fff; border-radius:11px; padding:11px 14px; font-size:13.5px; font-weight:800; white-space:nowrap}
   .addreg:hover{background:var(--blue-2); border-color:var(--blue-2)}
   .newtag{display:inline-block; border:1px solid #cbe8d8; background:var(--green-soft); color:var(--green); border-radius:999px; padding:1px 7px; font-size:10.5px; font-weight:800; margin-inline-start:6px; vertical-align:middle}
@@ -508,9 +517,7 @@ var _l=localStorage.getItem('uac_lang_v1')||'ar';document.documentElement.lang=_
 <!-- 2) matrix entry -->
 <section id="matrixView" class="hidden">
   <div class="mtoolbar">
-    <button class="iconbtn" id="backBtn">‹ تغيير المناطق</button>
-    <div class="msearch"><input id="itemSearch" class="search" placeholder="ابحث عن صنف بالكود أو بكلمتين من الاسم…" autocomplete="off"></div>
-    <button class="fchip" id="showAllBtn">إظهار كل الأصناف</button>
+    <button class="iconbtn" id="backBtn">‹ تعديل مناطق</button>
     <a class="balsrc hidden" id="balSrc" href="balances.html"></a>
     <div class="mstat" id="mStat"></div>
     <span class="savechip" id="saveChip">حفظ تلقائي</span>
@@ -577,6 +584,23 @@ var _l=localStorage.getItem('uac_lang_v1')||'ar';document.documentElement.lang=_
     <div class="modal-ft" style="display:flex; gap:8px; justify-content:flex-end; padding:12px 16px">
       <button class="btn ghost" type="button" data-close="regModal">إلغاء</button>
       <button class="btn" type="button" id="regSave">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal hidden" id="regListModal">
+  <div class="modal-card" style="max-width:520px">
+    <div class="modal-hd">
+      <h2>تعديل مناطق اليوم</h2>
+      <button class="close" data-close="regListModal">×</button>
+    </div>
+    <div class="modal-bd">
+      <div class="muted" style="font-size:12.5px; margin-bottom:10px">حدّد نوع كل منطقة: <b>مجمع</b> أو <b>وكيل</b>. التغيير بيتحفظ فورًا.</div>
+      <div class="reglist" id="regListBody"></div>
+    </div>
+    <div class="modal-ft" style="display:flex; gap:8px; justify-content:space-between; padding:12px 16px">
+      <button class="btn ghost" type="button" id="regListMore">إضافة / حذف مناطق</button>
+      <button class="btn" type="button" data-close="regListModal">تم</button>
     </div>
   </div>
 </div>

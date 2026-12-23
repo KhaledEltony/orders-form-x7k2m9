@@ -419,13 +419,53 @@
     $('pickView').classList.remove('hidden');
     renderPick();
   }
-  $('backBtn').addEventListener('click', showPick);
-  $('itemSearch').addEventListener('input', function (e) { itemFilter = e.target.value; renderMatrix(); });
-  $('itemSearch').addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') { e.target.value = ''; itemFilter = ''; renderMatrix(); }
-    if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); }
+  $('backBtn').addEventListener('click', openRegList);
+
+  /* ---- تعديل مناطق اليوم: نوع كل منطقة (مجمع / وكيل) من نفس الزرار ---- */
+  function renderRegList() {
+    var box = $('regListBody');
+    if (!box) return;
+    var list = state.regions.slice();
+    if (!list.length) {
+      box.innerHTML = '<div class="reglist-empty">مفيش مناطق مختارة لليوم — اضغط «إضافة / حذف مناطق» واختار.</div>';
+      return;
+    }
+    box.innerHTML = list.map(function (r) {
+      var tp = U.regionType(r);
+      return '<div class="regrow" data-r="' + esc(r) + '">' +
+        '<span class="rn">' + esc(r) + '</span>' +
+        '<span class="tp">' +
+        '<label class="' + (tp === 'complex' ? 'on' : '') + '"><input type="radio" name="rt_' + esc(r) + '" value="complex"' + (tp === 'complex' ? ' checked' : '') + '>مجمع</label>' +
+        '<label class="' + (tp === 'agent' ? 'on' : '') + '"><input type="radio" name="rt_' + esc(r) + '" value="agent"' + (tp === 'agent' ? ' checked' : '') + '>وكيل</label>' +
+        '</span></div>';
+    }).join('');
+  }
+  function openRegList() {
+    renderRegList();
+    $('regListModal').classList.remove('hidden');
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-close="regListModal"]'), function (b) {
+    b.addEventListener('click', function () { $('regListModal').classList.add('hidden'); renderPick(); });
   });
-  $('showAllBtn').addEventListener('click', function () {
+  if ($('regListMore')) $('regListMore').addEventListener('click', function () {
+    $('regListModal').classList.add('hidden');
+    showPick();
+  });
+  if ($('regListBody')) $('regListBody').addEventListener('change', function (e) {
+    var inp = e.target.closest('input[type="radio"]');
+    if (!inp) return;
+    var row = inp.closest('.regrow');
+    var name = row.getAttribute('data-r');
+    var val = inp.value;
+    U.setRegionType(name, val);
+    Array.prototype.forEach.call(row.querySelectorAll('.tp label'), function (l) {
+      l.classList.toggle('on', l.querySelector('input').checked);
+    });
+    renderPick();
+    if (typeof renderAddRegs === 'function') { try { renderAddRegs(); } catch (e) { } }
+    toast('نوع «' + name + '» بقى ' + (val === 'complex' ? 'مجمع' : 'وكيل'));
+  });
+  if ($('showAllBtn')) $('showAllBtn').addEventListener('click', function () {
     showAll = !showAll;
     $('showAllBtn').classList.toggle('on', showAll);
     $('showAllBtn').textContent = showAll ? 'إظهار اللي ليه رصيد بس' : 'إظهار كل الأصناف';
@@ -466,10 +506,10 @@
 
     if (!rows.length) {
       table.innerHTML = head + '<tbody><tr><td class="itemcol" colspan="' + (regions.length + 3) + '" style="padding:18px;text-align:center;color:#6b7a90">' +
-        'لا يوجد صنف مطابق لـ«' + esc(String(itemFilter).trim()) + '» — جرّب جزء من الكلمة أو الكود.' +
+        (String(itemFilter).trim() ? ('لا يوجد صنف مطابق لـ«' + esc(String(itemFilter).trim()) + '» — جرّب جزء من الكلمة أو الكود.') : 'مفيش أصناف تظهر بالإعدادات الحالية — اضغط «إظهار كل الأصناف».') +
         '<br><br><button type="button" class="btn sm ghost" id="mClear2">مسح البحث</button></td></tr></tbody>';
       var c2 = $('mClear2');
-      if (c2) c2.addEventListener('click', function () { itemFilter = ''; $('itemSearch').value = ''; renderMatrix(); });
+      if (c2) c2.addEventListener('click', function () { itemFilter = ''; if ($('itemSearch')) $('itemSearch').value = ''; renderMatrix(); });
       updateStats();
       return;
     }
@@ -673,7 +713,7 @@
     $('mStat').innerHTML = '<b>' + state.regions.length + '</b> منطقة · <b>' + filled + '</b> صنف مُدخل · الإجمالي <b>' + fmt(grandTotal()) + '</b> فرط' + extra;
     var cl = $('mClear');
     if (cl) cl.addEventListener('click', function () {
-      itemFilter = ''; $('itemSearch').value = ''; renderMatrix();
+      itemFilter = ''; if ($('itemSearch')) $('itemSearch').value = ''; renderMatrix();
     });
   }
   function refreshTotals() {
