@@ -692,6 +692,12 @@ var _l=localStorage.getItem('uac_lang_v1')||'ar';document.documentElement.lang=_
     table.matrix thead th{ white-space:nowrap; font-size:10.5px }
     table.matrix td.itemcol .nm{ font-size:11.5px }
   }
+  #capWarn{ display:none; margin:10px 16px 0; padding:11px 13px; border-radius:12px; font-size:13px; font-weight:800; line-height:1.7; border:1px solid #f5dcb5; background:#fff7ea; color:#8a5a00 }
+  #capWarn.on{ display:block }
+  #capWarn.over{ border-color:#f3c9c4; background:#fdf0ee; color:#a02a1e }
+  #capWarn .bar{ height:7px; border-radius:999px; background:#f0e2c8; margin-top:7px; overflow:hidden }
+  #capWarn .bar i{ display:block; height:100%; background:#e0a300; border-radius:999px }
+  #capWarn.over .bar i{ background:#c0392b }
   #mEmpty{ display:none; margin:10px 16px 0; padding:14px; border:1px dashed var(--line); border-radius:14px;
            background:var(--card); text-align:center; font-size:13px; font-weight:800; color:var(--muted); line-height:1.8 }
   #mEmpty.on{ display:block }
@@ -708,6 +714,37 @@ window.addEventListener('load', function () {
     box.innerHTML = 'مفيش أصناف محمّلة — ارفع ملف الأرصدة الأول، وبعدها الجدول هيتملي لوحده.' +
       '<br><button type="button" class="btn" id="mGoBal">ارفع ملف الأرصدة ›</button>';
     wrap.parentNode.insertBefore(box, wrap);
+    /* تنبيه سعة السيارة عند ٩٠٪ — تحذير بس، مش بيمنع الإدخال */
+    (function () {
+      var w = document.getElementById('mwrap');
+      if (!w) return;
+      var cap = document.createElement('div');
+      cap.id = 'capWarn';
+      w.parentNode.insertBefore(cap, w);
+      function total() {
+        var s = 0;
+        [].forEach.call(document.querySelectorAll('.qin'), function (i) { s += Number(String(i.value).replace(/[^0-9.]/g, '')) || 0; });
+        return s;
+      }
+      function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+      function tick() {
+        var capv = 0;
+        try { capv = Number(localStorage.getItem('uac_truckcap_v1')) || 0; } catch (e) { }
+        if (!capv) { cap.classList.remove('on', 'over'); return; }
+        var t2 = total(), pct = Math.round(t2 / capv * 100);
+        if (t2 / capv < 0.9) { cap.classList.remove('on', 'over'); return; }
+        var over = t2 > capv;
+        cap.classList.toggle('over', over);
+        cap.classList.add('on');
+        cap.innerHTML = (over ? 'تجاوزت سعة السيارة: ' : 'الشحنة قربت من حد السيارة: ') +
+          '<b>' + ar(t2.toLocaleString('en-US')) + '</b> من ' + ar(capv.toLocaleString('en-US')) + ' فرط (' + ar(pct) + '٪)' +
+          (over ? ' — لازم سيارة تانية أو تقليل الكمية.' : ' — الإدخال شغال عادي، بس خلي بالك.') +
+          '<div class="bar"><i style="width:' + Math.min(100, pct) + '%"></i></div>';
+      }
+      document.addEventListener('input', function (e) { if (e.target && e.target.classList && e.target.classList.contains('qin')) tick(); }, true);
+      setInterval(tick, 1200);
+      tick();
+    })();
     var t = document.getElementById('matrix');
     function check() {
       var rows = t ? t.querySelectorAll('tbody tr').length : 0;
