@@ -66,6 +66,21 @@
   };
 
   /* ---------- parse the uploaded workbook ---------- */
+  /* رقم صارم: لو الخلية نص فيه حروف أو أكتر من رقم، مش رقم — عشان ما نقراش أرقام من الوصف */
+  function strictNum(v) {
+    if (v === null || v === undefined || v === '') return null;
+    if (typeof v === 'number') return isFinite(v) ? v : null;
+    var s = String(v).replace(/[\u0660-\u0669]/g, function (c) { return String('\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(c)); })
+      .replace(/[\u06F0-\u06F9]/g, function (c) { return String('\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9'.indexOf(c)); })
+      .replace(/[,\u066C\u060C\s]/g, '');
+    if (!/^-?\d+(\.\d+)?$/.test(s)) return null;
+    var n = parseFloat(s);
+    return isFinite(n) ? n : null;
+  }
+
+  var CODE_HEAD = /^(item\s*(number|no|code)|code|sku|كود|رقم الصنف|رقم)/;
+  var NAME_HEAD = /(description|item name|وصف|بيان|اسم)/;
+
   function parseAoa(aoa) {
     var hIdx = -1, cols = {};
     for (var i = 0; i < Math.min(aoa.length, 15); i++) {
@@ -74,15 +89,15 @@
       row.forEach(function (cell, j) {
         var h = norm(cell);
         if (!h) return;
-        if (found.code === undefined && (h.indexOf('كود') !== -1 || h === 'code' || h.indexOf('item code') !== -1)) found.code = j;
-        else if (found.name === undefined && (h.indexOf('اسم') !== -1 || h.indexOf('صنف') !== -1 || h.indexOf('بيان') !== -1 || h.indexOf('description') !== -1)) found.name = j;
-        else if (found.after === undefined && h.indexOf('بعد') !== -1) found.after = j;
-        else if (found.expected === undefined && h.indexOf('متوقع') !== -1) found.expected = j;
-        else if (found.total === undefined && (h.indexOf('اجمالي') !== -1 || h === 'total' || h.indexOf('الاجمالي') !== -1)) found.total = j;
+        if (found.code === undefined && (CODE_HEAD.test(h) || h.indexOf('كود') !== -1)) found.code = j;
+        else if (found.name === undefined && NAME_HEAD.test(h)) found.name = j;
+        else if (found.after === undefined && (h.indexOf('بعد') !== -1 || h === 'after')) found.after = j;
+        else if (found.expected === undefined && (h.indexOf('متوقع') !== -1 || h === 'expected')) found.expected = j;
+        else if (found.total === undefined && (h.indexOf('اجمال') !== -1 || h === 'total' || h === 'grand total')) found.total = j;
       });
       if (found.code !== undefined) {
         hIdx = i;
-        /* آخر عمود فيه عنوان في صف العناوين = عمود «الإجمالي» */
+        /* آخر عمود فيه عنوان في صف العناوين = عمود «الإجمالي» لو العنوان مش واضح */
         var lastCol = -1;
         row.forEach(function (cell, j) { if (cell !== null && cell !== undefined && String(cell).trim() !== '') lastCol = j; });
         if (found.total === undefined) found.total = lastCol;
@@ -90,9 +105,10 @@
         break;
       }
     }
-    if (hIdx === -1) { hIdx = -1; cols = { code: 0, after: 1, expected: 2, total: 3 }; }
+    /* لو العناوين مش مفهومة: منخمّنش أعمدة بالأرقام — بنرجع فاضي والواجهة تقول للمستخدم */
+    if (hIdx === -1) return { rows: [], header: {}, hasHeader: false, skipped: 0, dups: 0, headerRow: -1 };
 
-    var rows = [], seen = {}, skipped = 0;
+    var rows = [], seen = {}, skipped = 0, dups = 0;
     var TOTAL_WORDS = /(اجمال|إجمال|مجموع|total|sum)/;
     for (var r = hIdx + 1; r < aoa.length; r++) {
       var line = aoa[r] || [];
@@ -100,28 +116,34 @@
       var code = (codeRaw === null || codeRaw === undefined) ? '' : String(codeRaw).replace(/\s+/g, '').trim();
       var nameRaw = cols.name !== undefined ? line[cols.name] : '';
       var name = (nameRaw === null || nameRaw === undefined) ? '' : String(nameRaw).trim();
+      var after = cols.after !== undefined ? strictNum(line[cols.after]) : null;
+      var expected = cols.expected !== undefined ? strictNum(line[cols.expected]) : null;
+      var total = cols.total !== undefined ? strictNum(line[cols.total]) : null;
       /* صف الإجمالي اللي في آخر الشيت مش صنف — بيتشال */
       var looksTotal = TOTAL_WORDS.test(norm(code)) || TOTAL_WORDS.test(norm(name));
-      if (!code || looksTotal) { if (code || name) skipped++; continue; }
-      var after = cols.after !== undefined ? toNum(line[cols.after]) : null;
-      var expected = cols.expected !== undefined ? toNum(line[cols.expected]) : null;
-      var total = cols.total !== undefined ? toNum(line[cols.total]) : null;
+      if (!code || looksTotal) {
+        if (code || name || total !== null) skipped++;
+        continue;
+      }
       if (after === null && expected === null && total === null) continue;
       after = after || 0; expected = expected || 0;
       var computed = false;
-      if (total === null || (total === 0 && (after || expected))) {
-        total = after + expected; computed = true;
-      }
+      if (total === null) { total = after + expected; computed = true; }
       if (seen[code]) {
-        seen[code].after += after; seen[code].expected += expected; seen[code].total += total;
-        seen[code].bal = seen[code].total;
+        /* نفس الكود في أكتر من صف: بناخد صف واحد بس — مش بنجمع (الجمع هو اللي بيطلّع أرقام غريبة) */
+        dups++;
+        var prevRec = seen[code];
+        prevRec.after = after; prevRec.expected = expected; prevRec.total = total;
+        prevRec.bal = total; prevRec.computed = computed;
+        if (name) prevRec.name = name;
+        prevRec.dupRows = (prevRec.dupRows || 1) + 1;
         continue;
       }
       /* رصيد الصنف = «الإجمالي» بتاعه هو، من نفس الصف */
       var rec = { code: code, name: name, after: after, expected: expected, total: total, bal: total, computed: computed };
       seen[code] = rec; rows.push(rec);
     }
-    return { rows: rows, header: cols, hasHeader: hIdx >= 0, skipped: skipped };
+    return { rows: rows, header: cols, hasHeader: hIdx >= 0, skipped: skipped, dups: dups, headerRow: hIdx };
   }
 
   function handleFile(file) {
@@ -133,8 +155,13 @@
         var ws = wb.Sheets[wb.SheetNames[0]];
         var aoa = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null, blankrows: false });
         var parsed = parseAoa(aoa);
-        if (!parsed.rows.length) { toast('لا توجد صفوف بها كود وأرقام في هذا الملف'); return; }
-        state = { fileName: file.name, importedAt: nowStamp(), sheet: wb.SheetNames[0], rows: parsed.rows };
+        if (!parsed.rows.length) {
+          toast(parsed.hasHeader
+            ? 'في الملف عناوين أعمدة بس مفيش صفوف فيها كود وأرقام'
+            : 'مش عرفت أقرا عناوين الأعمدة — لازم صف فيه «Item Number / كود» و«الرصيد بعد التحميل» و«الاجمالي»');
+          return;
+        }
+        state = { fileName: file.name, importedAt: nowStamp(), sheet: wb.SheetNames[0], rows: parsed.rows, cols: parsed.header, headerRow: parsed.headerRow, dups: parsed.dups };
         save(); render();
         var computed = parsed.rows.filter(function (x) { return x.computed; }).length;
         toast('اتقرأ ' + parsed.rows.length + ' صنف من «' + file.name + '»' + (parsed.skipped ? ' — اتشال ' + parsed.skipped + ' صف إجمالي' : '') + (computed ? ' — ' + computed + ' صف الإجمالي اتحسب تلقائي' : ''));
@@ -176,6 +203,17 @@
     $('emptyView').classList.add('hidden');
     $('tableView').classList.remove('hidden');
     $('fileInfo').textContent = 'ملف: ' + state.fileName + ' · آخر تحديث ' + (state.importedAt || '');
+    if ($('readInfo')) {
+      var c = state.cols || {};
+      var mapTxt = 'الأعمدة المقروءة: الكود ' + (c.code != null ? (c.code + 1) : '—') +
+        ' · الوصف ' + (c.name != null ? (c.name + 1) : '—') +
+        ' · بعد التحميل ' + (c.after != null ? (c.after + 1) : '—') +
+        ' · متوقع ' + (c.expected != null ? (c.expected + 1) : '—') +
+        ' · الإجمالي ' + (c.total != null ? (c.total + 1) : '—') +
+        ' · صف العناوين ' + ((state.headerRow || 0) + 1);
+      if (state.dups) mapTxt += ' · أكواد متكررة: ' + state.dups + ' (اتاخد صف واحد لكل كود) ';
+      $('readInfo').textContent = mapTxt;
+    }
 
     var rows = visibleRows();
     $('rows').innerHTML = rows.map(function (r) {

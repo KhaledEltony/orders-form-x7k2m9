@@ -112,5 +112,34 @@
   $('calcItem').addEventListener('change', calc);
   $('calcQty').addEventListener('input', calc);
 
+  /* قراءة تقسيم التغليف من وصف الصنف:
+     «( 4+1 ) قطعة * 12 حزمة» → الديسبلاي 5 وحدات، والشرينكة 12 ديسبلاي */
+  function parseName(name) {
+    var out = {};
+    var s = String(name || '');
+    var plus = s.match(/\(\s*(\d+)\s*\+\s*(\d+)\s*\)/);
+    if (plus) out.perDisplay = Number(plus[1]) + Number(plus[2]);
+    var pack = s.match(/(\d+)\s*(?:حزمة|حزمه|شرينكة|شرنكة|شرنك|حزمة|pcs|piece)/i);
+    if (pack) out.dispPerShrink = Number(pack[1]);
+    if (!plus) {
+      var one = s.match(/(?:عدد|في)\s*(\d+)\s*(?:في القطعة|بالقطعة)/);
+      if (one) out.perDisplay = Number(one[1]);
+    }
+    return out;
+  }
+  $('parseBtn').addEventListener('click', function () {
+    var n = 0;
+    ITEMS.forEach(function (it) {
+      var cur = U.itemCfg(it.code);
+      var got = parseName(it.name);
+      var patch = {};
+      if (got.perDisplay && !cur.perDisplay) patch.perDisplay = got.perDisplay;
+      if (got.dispPerShrink && !cur.dispPerShrink) patch.dispPerShrink = got.dispPerShrink;
+      if (Object.keys(patch).length) { U.setItemCfg(it.code, patch); n++; }
+    });
+    render();
+    toast(n ? ('اتقرأ التقسيم لـ ' + n + ' صنف — راجعه وعدّل اللي مش مظبوط') : 'مفيش أرقام واضحة في الأوصاف' + ' (أو التقسيم متظبط بالفعل)');
+  });
+
   render();
 })();
