@@ -144,21 +144,26 @@
 <script src="data.js"></script>
 <script src="store.js"></script>
 <script>
+
 (function () {
   var KEY = 'uac_onepage_sample';
   var REGIONS = (window.DATA && window.DATA.regions) || [];
   var U = window.UacStore || {};
-  var st = { sel: [], tab: 'all', q: '', confirmed2: false };
-  try { var s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) st = s; } catch (e) { }
+  var st = { sel: [], tab: 'all', q: '', confirmed2: false, open: 2 };
+  try { var s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') { st.sel = s.sel || []; st.tab = s.tab || 'all'; st.q = s.q || ''; st.confirmed2 = !!s.confirmed2; st.open = (s.open === null || s.open === undefined) ? (st.confirmed2 ? 3 : 2) : s.open; } } catch (e) { }
   function saveSt() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { } }
   function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function esc(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function typeOf(n) { try { return U.regionType ? U.regionType(n) : ''; } catch (e) { return ''; } }
 
   var grid = document.getElementById('rgrid'), tabs = document.getElementById('tabs');
   var search = document.getElementById('rsearch'), nextBtn = document.getElementById('next2');
   var hint = document.getElementById('hint2');
+  var stages = [].slice.call(document.querySelectorAll('.stage'));
+  var LAST = 8;
+  function stageEl(n) { return stages.filter(function (x) { return +x.getAttribute('data-n') === n; })[0]; }
 
+  /* ---------- المرحلة ٢: المناطق ---------- */
   function counts() {
     var c = { all: REGIONS.length, complex: 0, agent: 0 };
     REGIONS.forEach(function (r) { var t = typeOf(r.name); if (t === 'complex') c.complex++; if (t === 'agent') c.agent++; });
@@ -194,9 +199,9 @@
     nextBtn.textContent = n ? ('تأكيد المرحلة والانتقال (' + ar(n) + ' منطقة) ›') : 'تأكيد المرحلة والانتقال ›';
     hint.textContent = n ? (ar(n) + ' منطقة مختارة') : 'اختار المناطق اللي هتوزّع لها النهاردة';
   }
-  function renderAll() { renderTabs(); renderGrid(); renderFoot(); }
+  function renderPick() { renderTabs(); renderGrid(); renderFoot(); }
 
-  tabs.addEventListener('click', function (e) { var b = e.target.closest('[data-tab]'); if (!b) return; st.tab = b.getAttribute('data-tab'); saveSt(); renderAll(); });
+  tabs.addEventListener('click', function (e) { var b = e.target.closest('[data-tab]'); if (!b) return; st.tab = b.getAttribute('data-tab'); saveSt(); renderPick(); });
   search.addEventListener('input', function (e) { st.q = e.target.value; renderGrid(); });
   grid.addEventListener('click', function (e) {
     var c = e.target.closest('[data-r]'); if (!c) return;
@@ -205,58 +210,66 @@
     saveSt(); renderGrid(); renderFoot();
   });
 
-  var stages = [].slice.call(document.querySelectorAll('.stage'));
-  function stageEl(n) { return stages.filter(function (s) { return +s.getAttribute('data-n') === n; })[0]; }
-  function openStage(n, scroll) {
-    var s = stageEl(n); if (!s || s.classList.contains('locked')) return;
-    s.classList.add('open');
-    if (scroll) s.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-  function setProgress() {
-    var open = stages.filter(function (s) { return s.classList.contains('open'); })[0];
-    var n = open ? +open.getAttribute('data-n') : 1;
-    document.getElementById('prog').textContent = 'المرحلة ' + n + ' من ٨';
-  }
-  stages.forEach(function (s) {
-    s.querySelector('.sh').addEventListener('click', function () {
-      if (s.classList.contains('locked')) return;
-      if (s.classList.contains('open') && !s.classList.contains('done')) return;
-      s.classList.toggle('open');
-      setProgress();
-    });
-  });
-  document.getElementById('prog').addEventListener('click', function () {
-    var open = stages.filter(function (s) { return s.classList.contains('open'); })[0];
-    if (open) open.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  });
-
-  nextBtn.addEventListener('click', function () {
-    st.confirmed2 = true; saveSt();
-    var s2 = stageEl(2), s3 = stageEl(3);
-    s2.classList.remove('open'); s2.classList.add('done');
-    s2.querySelector('.st').textContent = 'تم';
-    document.getElementById('sum2').textContent = sumText();
-    s3.classList.remove('locked'); s3.classList.add('open');
-    s3.querySelector('.st').textContent = 'قيد التنفيذ';
-    var lr = s3.querySelector('.lockrow'); if (lr) lr.style.display = 'none';
-    s3.insertAdjacentHTML('beforeend', '<div class="bd" style="display:block"><div style="font-size:13px;color:var(--muted)">هنا جدول الأصناف والكميات للمناطق المختارة (المرحلة الجاية).</div></div>');
-    setProgress();
-    setTimeout(function () { s3.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 120);
-  });
-
+  /* ---------- حالة المراحل ---------- */
   function sumText() {
     var n = st.sel.length;
     var head = n === 1 ? 'منطقة واحدة' : (n === 2 ? 'منطقتين' : (n <= 10 ? ar(n) + ' مناطق' : ar(n) + ' منطقة'));
     return '٢) مناطق اليوم — ' + head + ': ' + st.sel.slice(0, 4).join('، ') + (n > 4 ? '…' : '');
   }
-  if (st.confirmed2) {
-    var s2 = stageEl(2); s2.classList.remove('open'); s2.classList.add('done');
-    s2.querySelector('.st').textContent = 'تم';
-    document.getElementById('sum2').textContent = sumText();
+  function maxUnlocked() { return st.confirmed2 ? 3 : 2; }
+
+  function renderStages() {
+    var mu = maxUnlocked();
+    stages.forEach(function (el) {
+      var n = +el.getAttribute('data-n');
+      var done = (n === 1) || (n === 2 && st.confirmed2);
+      el.classList.toggle('locked', n > mu);
+      el.classList.toggle('done', done && st.open !== n);
+      el.classList.toggle('open', st.open === n);
+      var badge = el.querySelector('.st');
+      if (n > mu) badge.textContent = 'مقفولة';
+      else if (n === st.open) badge.textContent = 'قيد التنفيذ';
+      else if (done) badge.textContent = 'تم';
+      else badge.textContent = 'لسه';
+    });
+    var s2 = stageEl(2);
+    if (s2) document.getElementById('sum2').textContent = st.confirmed2 ? sumText() : '';
+    var s3 = stageEl(3);
+    if (s3) {
+      var lr = s3.querySelector('.lockrow');
+      if (lr) lr.style.display = (3 > mu) ? '' : 'none';
+      var hasBody = !!s3.querySelector('.bd');
+      if (3 <= mu && !hasBody) {
+        s3.insertAdjacentHTML('beforeend', '<div class="bd"><div style="font-size:13px;color:var(--muted)">هنا جدول الأصناف والكميات للمناطق المختارة (المرحلة الجاية).</div></div>');
+      }
+    }
+    document.getElementById('prog').textContent = 'المرحلة ' + ar(st.open || 1) + ' من ٨';
   }
+
+  stages.forEach(function (el) {
+    el.querySelector('.sh').addEventListener('click', function () {
+      var n = +el.getAttribute('data-n');
+      if (n > maxUnlocked()) return;
+      st.open = (st.open === n) ? null : n;
+      saveSt(); renderStages();
+    });
+  });
+  document.getElementById('prog').addEventListener('click', function () {
+    var el = stageEl(st.open || 1);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  nextBtn.addEventListener('click', function () {
+    if (!st.sel.length) return;
+    st.confirmed2 = true; st.open = 3; saveSt();
+    renderStages();
+    setTimeout(function () { var el = stageEl(3); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 120);
+  });
+
   search.value = st.q;
-  renderAll(); setProgress();
+  renderPick(); renderStages();
 })();
+
 </script>
 </body>
 </html>
