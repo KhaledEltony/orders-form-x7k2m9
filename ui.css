@@ -26,7 +26,7 @@ input,select,textarea{font-family:inherit}
 
 /* page nav */
 .pagenav{position:sticky; top:0; z-index:60; display:block; padding:7px 12px; background:var(--card); border-bottom:1px solid var(--line); box-shadow:0 2px 8px rgba(15,23,36,.05)}
-.navbar{display:flex; align-items:center; gap:7px; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none}
+.navbar{display:flex; align-items:center; gap:6px; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none}
 .navbar::-webkit-scrollbar{display:none}
 .nb{display:inline-flex; align-items:center; gap:5px; border:1px solid var(--line); background:var(--card); color:#2b3a52; border-radius:10px; padding:7px 11px; font-size:12.5px; font-weight:800; font-family:inherit; cursor:pointer; white-space:nowrap; flex:none; text-decoration:none}
 .nb:hover{background:var(--hover)}
@@ -255,3 +255,136 @@ html[data-theme="dark"] .savechip.ok{background:#12241a; border-color:#1e4a30; c
 .donebar .dbnote{font-size:11.5px; color:#3f6b52}
 html[data-theme="dark"] .donebar .dbx{background:#12241a; border-color:#1e4a30; color:#9fe3bb}
 html[data-theme="dark"] .donebar .dbnote{color:#7fb797}
+
+/* ============================================================
+   Material 3 — طبقة التصميم الموحّدة (رموز + مكوّنات)
+   بتتكلم بنفس أسماء المتغيّرات القديمة، فمفيش صفحة اتكسرت.
+   ============================================================ */
+:root{
+  /* ألوان الأدوار (M3 color roles) */
+  --m3-primary:#1259c3; --m3-on-primary:#ffffff;
+  --m3-primary-container:#dbe4ff; --m3-on-primary-container:#001849;
+  --m3-secondary:#4c5f7d; --m3-secondary-container:#dfe6f3; --m3-on-secondary-container:#101f36;
+  --m3-surface:#f8fafe; --m3-surface-1:#f1f4f9; --m3-surface-2:#ecf0f7; --m3-surface-3:#e6ebf3;
+  --m3-on-surface:#12203a; --m3-on-surface-var:#5c6b82;
+  --m3-outline:#7a8698; --m3-outline-variant:#dde3ec;
+  --m3-success:#0f7b46; --m3-warning:#9a5b00; --m3-error:#b3261e;
+  /* ارتفاعات */
+  --m3-e1:0 1px 2px rgba(16,24,40,.05), 0 1px 3px rgba(16,24,40,.07);
+  --m3-e2:0 2px 6px rgba(16,24,40,.08), 0 1px 2px rgba(16,24,40,.05);
+  --m3-e3:0 10px 28px rgba(16,24,40,.14), 0 2px 6px rgba(16,24,40,.08);
+  /* أنصاف الأقطار */
+  --m3-r-xs:8px; --m3-r-sm:12px; --m3-r-md:16px; --m3-r-lg:24px; --m3-r-xl:28px; --m3-full:999px;
+  --m3-motion:.18s cubic-bezier(.2,0,0,1);
+}
+html[data-theme="dark"]{
+  --m3-primary:#aec6ff; --m3-on-primary:#002e69;
+  --m3-primary-container:#004494; --m3-on-primary-container:#dbe4ff;
+  --m3-secondary:#b9c7dc; --m3-secondary-container:#33415a; --m3-on-secondary-container:#dbe4ff;
+  --m3-surface:#0d1117; --m3-surface-1:#12171e; --m3-surface-2:#171d25; --m3-surface-3:#1d242e;
+  --m3-on-surface:#e7eaf0; --m3-on-surface-var:#9aa6b8;
+  --m3-outline:#8a93a3; --m3-outline-variant:#28313d;
+  --m3-e1:0 1px 2px rgba(0,0,0,.4);
+  --m3-e2:0 2px 8px rgba(0,0,0,.45);
+  --m3-e3:0 12px 30px rgba(0,0,0,.55);
+}
+
+html{-webkit-tap-highlight-color:transparent}
+body{transition:background var(--m3-motion), color var(--m3-motion)}
+:where(a,button,input,select,textarea,[tabindex]):focus-visible{
+  outline:2px solid var(--blue); outline-offset:2px; border-radius:var(--m3-r-xs);
+}
+
+/* --- أسطح وارتفاع --- */
+.card,.kpi,.sboard,.report,.rbox,.tk,.empty,.sum,.ocard,.modal-card,.kpis>div{
+  border-radius:var(--m3-r-md) !important;
+  border-color:var(--m3-outline-variant) !important;
+  box-shadow:var(--m3-e1);
+}
+.empty{border-style:dashed !important; box-shadow:none}
+.modal-card{border-radius:var(--m3-r-xl) !important; box-shadow:var(--m3-e3)}
+.topbar,.pagenav,.navmenu{background:var(--m3-surface-1); border-color:var(--m3-outline-variant)}
+.pagenav{box-shadow:var(--m3-e1)}
+
+/* --- أزرار (M3 filled / outlined / text) --- */
+.btn{border-radius:var(--m3-full); min-height:40px; padding:10px 20px; font-weight:800; letter-spacing:.1px;
+  box-shadow:none; transition:box-shadow var(--m3-motion), background var(--m3-motion), transform var(--m3-motion)}
+.btn:hover{box-shadow:var(--m3-e1)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent; color:var(--blue-2); border-color:var(--m3-outline-variant)}
+.btn.ghost:hover{background:var(--hover)}
+.btn.sm{min-height:32px; padding:6px 14px; border-radius:var(--m3-full)}
+.btn.red{background:transparent}
+
+/* --- شرائح الحالة (assist chips) --- */
+.chip{border-radius:var(--m3-r-xs); padding:4px 10px; font-size:11.5px}
+
+/* --- تابات (segmented) --- */
+.tab{border-radius:var(--m3-full); border-color:var(--m3-outline-variant); transition:background var(--m3-motion), color var(--m3-motion)}
+.tab.on{box-shadow:var(--m3-e1)}
+
+/* --- حقول الإدخال (M3 outlined) --- */
+.field input,.field textarea,.field select,.qin,
+input[type="text"],input[type="number"],input[type="date"],input[type="url"],select,textarea{
+  border-radius:var(--m3-r-sm); border-color:var(--m3-outline-variant); transition:border-color var(--m3-motion), box-shadow var(--m3-motion);
+  background:var(--card); color:var(--ink);
+}
+.field input:focus,.field textarea:focus,.field select:focus,
+input[type="text"]:focus,input[type="number"]:focus,input[type="date"]:focus,input[type="url"]:focus,select:focus,textarea:focus{
+  border-color:var(--blue); box-shadow:0 0 0 3px var(--blue-soft); outline:none;
+}
+
+/* --- شريط التنقّل --- */
+.nb,.pn,.nm-item{border-radius:var(--m3-r-full); border-color:var(--m3-outline-variant); transition:background var(--m3-motion)}
+.nb.home{box-shadow:var(--m3-e1)}
+.nm-item{border-radius:var(--m3-r-sm)}
+.rolechip{border-radius:var(--m3-full); background:var(--m3-primary-container); color:var(--m3-on-primary-container); border-color:transparent}
+.rolechip button{color:inherit}
+.syncchip{border-radius:var(--m3-full)}
+.bell{border-radius:var(--m3-full)}
+
+/* --- تنبيهات --- */
+.toast{border-radius:var(--m3-r-sm); box-shadow:var(--m3-e3); background:#1b2431}
+.lockbar{border-radius:var(--m3-r-sm)}
+
+/* --- الوضع الليلي: تصحيح الألوان المكتوبة يدويًا في الصفحات --- */
+html[data-theme="dark"] .tab{color:#c8d0dc}
+html[data-theme="dark"] .tab.on{color:#fff}
+html[data-theme="dark"] .invlink{color:#aec6ff; border-color:#2a4a7a; background:#16263f}
+html[data-theme="dark"] table.sb th,html[data-theme="dark"] table.r th,html[data-theme="dark"] table.cz-t th,
+html[data-theme="dark"] table.r th{color:#9aa6b8}
+html[data-theme="dark"] table.sb td,html[data-theme="dark"] .oline,html[data-theme="dark"] table.r td{border-color:#232b36}
+html[data-theme="dark"] .tk.open{background:#211d13; border-color:#463c22}
+html[data-theme="dark"] .lockbar{border-color:#1e4a30; background:#102a1e; color:#7fe0a6}
+html[data-theme="dark"] .lockbar.warn{border-color:#4a3a1a; background:#2a2113; color:#f0b573}
+html[data-theme="dark"] .nb,html[data-theme="dark"] .pn{color:#c8d0dc}
+html[data-theme="dark"] .btn.ghost{color:#aec6ff}
+html[data-theme="dark"] .btn.red{color:#f0a29d; border-color:#4a2a28}
+html[data-theme="dark"] .topdate input{background:var(--card); color:var(--ink)}
+html[data-theme="dark"] .modal{background:rgba(0,0,0,.62)}
+html[data-theme="dark"] .crumb b{color:var(--ink)}
+
+/* --- مساعدات --- */
+.m3-e1{box-shadow:var(--m3-e1)} .m3-e2{box-shadow:var(--m3-e2)} .m3-e3{box-shadow:var(--m3-e3)}
+
+/* --- مسار التنقّل (خبزات) --- */
+.crumb{display:flex; align-items:center; gap:1px; overflow-x:auto; max-width:56vw; scrollbar-width:none; padding:0 2px}
+.crumb::-webkit-scrollbar{display:none}
+.crumb a.past{color:var(--muted); text-decoration:none}
+.crumb a.past:hover{color:var(--blue-2); text-decoration:underline}
+.crumb b.cur{display:inline-flex; align-items:center; color:var(--ink); font-weight:800}
+
+
+/* --- مسار التنقّل: كامل على الشاشات الواسعة ومختصر على الضيقة --- */
+.crumb{max-width:31vw; overflow:hidden}
+.crumb b.cur{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:22vw; display:inline-block; vertical-align:middle}
+.crumb a.past{white-space:nowrap}
+@media (max-width:900px){ .crumb .pastwrap{display:none} .crumb b.cur{max-width:46vw} }
+@media (max-width:720px){ .crumb{max-width:34vw} .crumb b.cur{max-width:30vw} }
+
+/* --- موبايل: تنقّل مختصر --- */
+@media (max-width:560px){
+  .crumb{display:none}
+  .nb{padding:7px 9px}
+  .navbar{gap:5px}
+}

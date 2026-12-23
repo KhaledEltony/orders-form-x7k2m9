@@ -3,26 +3,53 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1259c3">
+<meta name="theme-color" content="#1259c3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="طلبيات العبور">
 <meta name="robots" content="noindex, nofollow">
 <title>طلبيات المناطق — مشروع العبور</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231259c3'/><path d='M18 46V26M32 46V18M46 46V32' stroke='white' stroke-width='5' stroke-linecap='round'/></svg>">
+<script>/* theme+lang before paint — وبيتقبلوا من الرابط: ?theme=dark&lang=en */
+try{
+var _q=location.search||'';
+var _qt=(_q.match(/[?&]theme=(dark|light)/)||[])[1];
+var _ql=(_q.match(/[?&]lang=(ar|en)/)||[])[1];
+if(_qt){localStorage.setItem('uac_theme_v1',_qt);}
+if(_ql){localStorage.setItem('uac_lang_v1',_ql);}
+var _t=localStorage.getItem('uac_theme_v1')||'light';document.documentElement.setAttribute('data-theme',_t);
+var _l=localStorage.getItem('uac_lang_v1')||'ar';document.documentElement.lang=_l;document.documentElement.dir=(_l==='ar'?'rtl':'ltr');}catch(e){}
+</script>
+<link rel="stylesheet" href="ui.css?v=20261224">
 <style>
   :root{
     --blue:#1259c3; --blue-2:#0d47a1; --blue-soft:#eaf2ff; --blue-line:#c9dcfb;
     --ink:#0f1724; --muted:#6b7a90; --bg:#f4f7fc; --card:#fff; --line:#dde5ef;
     --green:#12864a; --green-soft:#eafaf1; --amber:#b26a00; --amber-soft:#fff7e8;
   }
+  /* النصوص الزرقاء الغامقة مش بتنقرأ على الخلفية الغامقة — بتفتح هنا */
+  html[data-theme="dark"] .hint{color:#9dc0ff; background:#14233a; border-color:#22406b}
+  html[data-theme="dark"] .n{color:#9dc0ff; background:#1b2b45}
+  html[data-theme="dark"] .step{background:var(--card); border-color:var(--line)}
+  html[data-theme="dark"] .step:hover{border-color:var(--blue)}
+  html[data-theme="dark"] .step .go{color:#9dc0ff}
+  html[data-theme="dark"] .chip.g{color:#7fe0a6; border-color:#1e4a30; background:#12241a}
+  html[data-theme="dark"] .chip.a{color:#f0b573; border-color:#4a3a1a; background:#241c12}
+  html[data-theme="dark"] .chip{color:#aab4c4}
+  html[data-theme="dark"] .top{background:#0f3f8f}
   @media (prefers-color-scheme: dark){
-    :root{ --ink:#e8eef8; --muted:#93a2b8; --bg:#0d1218; --card:#151c25; --line:#243040;
-           --blue-soft:#16233a; --blue-line:#22406b; --green-soft:#12241a; --amber-soft:#241c12; }
-    /* النصوص الزرقاء الغامقة مش بتنقرأ على الخلفية الغامقة — بتفتح هنا */
-    .hint{color:#9dc0ff}
-    .n{color:#9dc0ff; background:#1b2b45}
-    .step .go{color:#9dc0ff}
-    .chip.g{color:#7fe0a6; border-color:#1e4a30; background:#12241a}
-    .chip.a{color:#f0b573; border-color:#4a3a1a; background:#241c12}
-    .chip{color:#aab4c4}
+    html:not([data-theme="light"]) .hint{color:#9dc0ff; background:#14233a; border-color:#22406b}
+    html:not([data-theme="light"]) .n{color:#9dc0ff; background:#1b2b45}
+    html:not([data-theme="light"]) .step{background:var(--card); border-color:var(--line)}
+    html:not([data-theme="light"]) .step .go{color:#9dc0ff}
+    html:not([data-theme="light"]) .chip.g{color:#7fe0a6; border-color:#1e4a30; background:#12241a}
+    html:not([data-theme="light"]) .chip.a{color:#f0b573; border-color:#4a3a1a; background:#241c12}
+    html:not([data-theme="light"]) .chip{color:#aab4c4}
+    html:not([data-theme="light"]) .top{background:#0f3f8f}
   }
   *{box-sizing:border-box}
   body{margin:0; font-family:Arial, "Segoe UI", Tahoma, sans-serif; background:var(--bg); color:var(--ink); line-height:1.7}
@@ -43,6 +70,9 @@
   .step .go{color:var(--blue-2); font-weight:800; font-size:12.5px; flex:none}
   .step.opt{opacity:.96}
   .sep{font-size:12px; font-weight:800; color:var(--muted); margin:16px 4px 8px}
+  .tbtn{border:1px solid rgba(255,255,255,.35); background:rgba(255,255,255,.12); color:#fff; width:38px; height:38px;
+        border-radius:999px; font-size:16px; line-height:1; flex:none; display:flex; align-items:center; justify-content:center}
+  .tbtn:hover{background:rgba(255,255,255,.22)}
   .foot{margin-top:18px; font-size:11.5px; color:var(--muted); text-align:center; line-height:1.9}
   .chip{display:inline-block; border:1px solid var(--line); background:var(--card); border-radius:999px; padding:3px 9px; font-size:11px; font-weight:700; color:var(--muted); margin:0 2px}
   .chip.g{color:var(--green); border-color:#bfe4cd; background:var(--green-soft)}
@@ -58,6 +88,9 @@
       <h1>طلبيات المناطق — مشروع العبور</h1>
       <div class="sub">الشركة العربية المتحدة للصناعات الغذائية · إدارة المخازن</div>
     </div>
+    <button type="button" class="tbtn" id="themeBtn" title="الوضع الليلي" aria-label="تبديل الوضع الليلي">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path id="themeIco" d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z"/></svg>
+    </button>
   </div>
 </header>
 
@@ -124,5 +157,27 @@
   </div>
 </div>
 
+<script>
+(function(){
+  var b=document.getElementById('themeBtn'), ic=document.getElementById('themeIco');
+  function paint(){
+    var d=document.documentElement.getAttribute('data-theme')==='dark';
+    b.title=d?'الوضع النهاري':'الوضع الليلي';
+    b.setAttribute('aria-label',b.title);
+    ic.setAttribute('d', d
+      ? 'M12 4v2M12 18v2M4 12h2M18 12h2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M17.7 6.3l-1.4 1.4M7.7 16.3l-1.4 1.4M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z'
+      : 'M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z');
+  }
+  paint();
+  b.addEventListener('click',function(){
+    var d=document.documentElement.getAttribute('data-theme')==='dark';
+    var t=d?'light':'dark';
+    document.documentElement.setAttribute('data-theme',t);
+    try{localStorage.setItem('uac_theme_v1',t);}catch(e){}
+    paint();
+  });
+})();
+</script>
+<script src="pwa.js?v=20261224"></script>
 </body>
 </html>

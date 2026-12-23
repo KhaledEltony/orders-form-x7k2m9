@@ -6,9 +6,15 @@
 <meta name="robots" content="noindex, nofollow">
 <title>تقرير آخر اليوم — طلبيات المناطق</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231259c3'/><path d='M18 46V26M32 46V18M46 46V32' stroke='white' stroke-width='5' stroke-linecap='round'/></svg>">
-<link rel="stylesheet" href="ui.css?v=20261223">
-<script>/* theme+lang before paint */
-try{var _t=localStorage.getItem('uac_theme_v1')||'light';document.documentElement.setAttribute('data-theme',_t);
+<link rel="stylesheet" href="ui.css?v=20261224">
+<script>/* theme+lang before paint — وبيتقبلوا من الرابط: ?theme=dark&lang=en */
+try{
+var _q=location.search||'';
+var _qt=(_q.match(/[?&]theme=(dark|light)/)||[])[1];
+var _ql=(_q.match(/[?&]lang=(ar|en)/)||[])[1];
+if(_qt){localStorage.setItem('uac_theme_v1',_qt);}
+if(_ql){localStorage.setItem('uac_lang_v1',_ql);}
+var _t=localStorage.getItem('uac_theme_v1')||'light';document.documentElement.setAttribute('data-theme',_t);
 var _l=localStorage.getItem('uac_lang_v1')||'ar';document.documentElement.lang=_l;document.documentElement.dir=(_l==='ar'?'rtl':'ltr');}catch(e){}
 </script>
 <style>
@@ -81,12 +87,13 @@ var _l=localStorage.getItem('uac_lang_v1')||'ar';document.documentElement.lang=_
   <div class="report" id="report"></div>
 </div>
 
-<script src="uac-en.js?v=20261223"></script>
-<script src="i18n.js?v=20261223"></script>
-<script src="store.js?v=20261223"></script>
-<script src="cloud.js?v=20261223"></script>
-<script src="shell.js?v=20261223"></script>
-<script src="data.js?v=20261223"></script>
-<script src="report.js?v=20261223"></script>
+<script src="uac-en.js?v=20261224"></script>
+<script src="i18n.js?v=20261224"></script>
+<script src="store.js?v=20261224"></script>
+<script src="cloud.js?v=20261224"></script>
+<script src="shell.js?v=20261224"></script>
+<script src="data.js?v=20261224"></script>
+<script src="report.js?v=20261224"></script>
+<script src="pwa.js?v=20261224"></script>
 </body>
 </html>

@@ -1,0 +1,27 @@
+{
+  "id": "/orders-form-x7k2m9/",
+  "name": "طلبيات المناطق — مشروع العبور",
+  "short_name": "طلبيات العبور",
+  "description": "إدخال طلبيات المناطق وتأكيدها ومتابعة الشحن — الشركة العربية المتحدة للصناعات الغذائية",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "any",
+  "background_color": "#f1f4f9",
+  "theme_color": "#1259c3",
+  "categories": ["business", "productivity"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "جدول الطلبيات", "short_name": "الإدخال", "url": "./matrix.html" },
+    { "name": "تأكيد الطلبيات", "short_name": "تأكيد", "url": "./confirm.html" },
+    { "name": "تأكيد الشحن", "short_name": "الشحن", "url": "./shipping.html" },
+    { "name": "لوحة الحالة", "short_name": "الحالة", "url": "./admin.html" }
+  ]
+}

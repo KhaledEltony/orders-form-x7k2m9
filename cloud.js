@@ -188,7 +188,11 @@
   function status() {
     var S = U();
     var pend = S ? S.outbox().length : 0;
-    if (!configured()) return { on: false, text: 'بيانات هذا الجهاز فقط', pending: 0, last: lastAt(), err: '' };
+    if (!configured()) return {
+      on: false,
+      text: pend ? ('محفوظ على الجهاز · ' + pend + ' تغيير في الانتظار') : 'بيانات هذا الجهاز فقط',
+      pending: pend, last: lastAt(), err: ''
+    };
     if (err()) return { on: true, text: 'تعذّر الاتصال — الشغل محفوظ وهيتابع', pending: pend, last: lastAt(), err: err() };
     var t = lastAt();
     var hm = '';

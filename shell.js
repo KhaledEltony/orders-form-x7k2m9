@@ -52,13 +52,28 @@
   }
   function hrefOf(id) { return id === 'home' ? 'index.html' : (PAGES.filter(function (p) { return p.id === id; })[0] || {}).href; }
 
+  /* مسار التنقّل: الرئيسية ‹ الخطوة السابقة ‹ الصفحة الحالية */
+  function trail(activeId) {
+    var sep = '<span>‹</span>';
+    var out = ['<a href="index.html">الرئيسية</a>'];
+    var i = FLOW.indexOf(activeId);
+    if (i === -1) return out[0];
+    var html = out[0];
+    if (i > 0) {
+      var pid = FLOW[i - 1];
+      html += '<span class="pastwrap">' + sep + '<a class="past" href="' + hrefOf(pid) + '">' + pageLabel(pid) + '</a></span>';
+    }
+    html += sep + '<b class="cur">' + pageLabel(activeId) + '</b>';
+    return html;
+  }
+
   function nav(activeId) {
     var el = document.getElementById('pagenav');
     if (!el) return;
     currentPage = activeId;
     var role = UacStore.role();
     var prev = prevPage(activeId);
-    var crumb = '<a href="index.html">الرئيسية</a>' + (activeId && activeId !== 'home' ? ' <span>›</span> <b>' + pageLabel(activeId) + '</b>' : '');
+    var crumb = trail(activeId);
 
     var html = '<div class="navbar">' +
       '<a class="nb home" href="index.html" title="الرئيسية"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>الرئيسية</a>' +
@@ -84,6 +99,9 @@
     }).join('') + '</div>';
 
     el.innerHTML = html;
+    try { document.body.setAttribute('data-page', activeId || ''); } catch (e) { }
+    var cr = document.getElementById('crumb');
+    if (cr) { try { cr.scrollLeft = cr.scrollWidth; } catch (e) { } }
 
     var sw = document.getElementById('switchRole');
     if (sw) sw.addEventListener('click', function () { showChooser(); });
@@ -191,6 +209,11 @@
 
   /* بيستخدمه كل صفحة: بيرجع الدور، أو بيوقف الصفحة لو مفيش دور/مش مسموح */
   function require(activeId, allowed) {
+    /* رابط مباشر بدور معيّن: matrix.html?role=admin — بيثبت الدور على الجهاز */
+    try {
+      var q = (location.search.match(/[?&]role=(entry|ship|admin)\b/) || [])[1];
+      if (q && q !== UacStore.role()) UacStore.setRole(q);
+    } catch (e) { }
     var role = UacStore.role();
     if (!role) {
       Array.prototype.forEach.call(document.body.children, function (ch) {
