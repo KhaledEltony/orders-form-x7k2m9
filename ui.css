@@ -388,3 +388,13 @@ html[data-theme="dark"] .crumb b{color:var(--ink)}
   .nb{padding:7px 9px}
   .navbar{gap:5px}
 }
+
+/* شريط الخطوة — مسار واحد مرقّم */
+.stepchip{display:flex; align-items:center; gap:7px; border:1px solid var(--line); background:var(--card-2); border-radius:10px; padding:6px 11px; font-size:12px; flex:none; white-space:nowrap}
+.stepchip b{font-weight:800; color:var(--blue-2)}
+.stepchip span{color:var(--muted); font-weight:700}
+.nb.next{background:var(--green); border-color:var(--green); color:#fff}
+.nb.next:hover{filter:brightness(.95)}
+html[data-theme="dark"] .stepchip{background:var(--card-2); border-color:var(--line)}
+html[data-theme="dark"] .nb.next{background:var(--green); border-color:var(--green); color:#fff}
+@media (max-width:640px){ .stepchip span{display:none} }

@@ -97,7 +97,7 @@
         '<td class="it"><span>' + (i + 1) + '. ' + esc(IT[x.code] || T('صنف غير موجود في قائمة الأصناف')) + '</span><span class="cd">' + esc(x.code) + '</span></td>' +
         '<td style="text-align:center"><input class="qin" type="number" inputmode="numeric" min="0" step="1" data-code="' + esc(x.code) + '" value="' + x.qty + '"' + (ro ? ' disabled' : '') + '></td>' +
         '<td class="sk" data-sk="' + esc(x.code) + '">' + num2(sk) + '<small>' + sub + '</small></td>' +
-        '<td class="num" data-fart="' + esc(x.code) + '">' + fmt(x.qty) + '</td>' +
+        '<td class="num" data-fart="' + esc(x.code) + '">' + fmt(x.qty) + fartSub(x.code, x.qty) + '</td>' +
         '</tr>';
     }).join('');
 
@@ -144,6 +144,16 @@
     wire();
   }
 
+  /* تفكيك الكمية على هرم التغليف (شرينكة / ديسبلاي / وحدة) */
+  function fartSub(code, qty) {
+    try {
+      var p = U.packOf(code);
+      if (!p.perDisplay || !p.dispPerShrink) return '';
+      var b = U.breakdown(code, qty);
+      return '<small>' + esc(b.text) + '</small>';
+    } catch (e) { return ''; }
+  }
+
   /* ---------- live recalculation while typing ---------- */
   function recalcRow(code) {
     var v = Number((document.querySelector('.qin[data-code="' + code + '"]') || {}).value) || 0;
@@ -155,7 +165,7 @@
     var skEl = document.querySelector('[data-sk="' + code + '"]');
     if (skEl) skEl.innerHTML = num2(sk) + '<small>' + sub + '</small>';
     var fEl = document.querySelector('[data-fart="' + code + '"]');
-    if (fEl) fEl.textContent = fmt(v);
+    if (fEl) fEl.innerHTML = fmt(v) + fartSub(code, v);
     recalcTotals();
   }
   function recalcTotals() {

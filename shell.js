@@ -31,7 +31,8 @@
     { id: 'report', href: 'report.html', label: 'تقرير آخر اليوم', roles: ['admin'], icon: '<path d="M7 3h7l4 4v14H7zM14 3v5h5M10 12h6M10 16h6"/>' },
     { id: 'balances', href: 'balances.html', label: 'رفع ملف الأرصدة', roles: ['entry', 'admin'], icon: '<path d="M12 16V4m0 0L7 9m5-5 5 5M4 20h16"/>' },
     { id: 'inventory', href: 'inventory.html', label: 'الجرد', roles: ['entry', 'ship', 'admin'], icon: '<path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/>' },
-    { id: 'attendance', href: 'attendance.html', label: 'الحضور', roles: ['entry', 'ship', 'admin'], icon: '<path d="M12 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM4 20c0-3.3 3.6-5 8-5s8 1.7 8 5"/>' }
+    { id: 'attendance', href: 'attendance.html', label: 'الحضور', roles: ['entry', 'ship', 'admin'], icon: '<path d="M12 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM4 20c0-3.3 3.6-5 8-5s8 1.7 8 5"/>' },
+    { id: 'settings', href: 'settings.html', label: 'الإعدادات', roles: ['entry', 'ship', 'admin'], icon: '<path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>' }
   ];
 
   function roleName(id) {
@@ -40,7 +41,7 @@
   }
 
   /* ترتيب الخطوات — بيستخدمه زرار «رجوع خطوة» والمسار */
-  var FLOW = ['balances', 'matrix', 'confirm', 'shipping', 'inventory', 'admin', 'report'];
+  var FLOW = ['balances', 'matrix', 'confirm', 'shipping', 'inventory', 'admin', 'report', 'attendance'];
 
   function pageLabel(id) {
     if (id === 'home') return 'الرئيسية';
@@ -77,33 +78,26 @@
     var prev = prevPage(activeId);
     var crumb = trail(activeId);
 
+    var stepNo = FLOW.indexOf(activeId) + 1;
+    var nextId = FLOW[FLOW.indexOf(activeId) + 1];
+    var isLast = FLOW.indexOf(activeId) === FLOW.length - 1;
+    var stepChip = stepNo ? '<div class="stepchip"><b>الخطوة ' + stepNo + ' من ' + FLOW.length + '</b><span>' + pageLabel(activeId) + '</span></div>' : '';
+
     var html = '<div class="navbar">' +
-      '<a class="nb home" href="index.html" title="الرئيسية"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>الرئيسية</a>' +
+      '<a class="nb home" href="index.html" title="البداية"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>البداية</a>' +
       '<button type="button" class="nb back" id="navBack" title="رجوع خطوة"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>رجوع</button>' +
       '<div class="crumb" id="crumb">' + crumb + '</div>' +
-      '<button type="button" class="nb pages" id="navPages"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>الصفحات</button>' +
-      '<div class="navspacer"></div>';
-
-    var authOn = !!(window.UacAuth && UacAuth.on());
-    var prof = authOn ? UacAuth.profile() : null;
-    if (role) {
-      html += '<div class="rolechip">' + (prof && prof.full_name ? '<span>' + prof.full_name + '</span> · ' : 'الدور: ') +
-        '<b>' + roleName(role) + '</b>' +
-        (authOn
-          ? '<button type="button" id="signOutBtn">خروج</button>'
-          : '<button type="button" id="switchRole">تبديل</button>') + '</div>';
-    }
-    html += '<span class="syncchip" id="syncChip"></span>' + bellHtml();
+      stepChip +
+      '<div class="navspacer"></div>' +
+      (stepNo
+        ? (isLast
+          ? '<a class="nb next" href="index.html">خلصت</a>'
+          : '<a class="nb next" href="' + hrefOf(nextId) + '">التالي ›</a>')
+        : '') +
+      '<a class="nb gear" href="settings.html" title="إعدادات الأصناف"><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15H2.8a2 2 0 1 1 0-4H3a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4.1V4a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 11h.2a2 2 0 1 1 0 4H21z"/></svg></a>' +
+      '<span class="syncchip" id="syncChip"></span>' + bellHtml();
     if (window.I18n) html += I18n.toggleHtml();
     html += '</div>';
-
-    /* قائمة الصفحات (بتظهر بزرار «الصفحات») */
-    html += '<div class="navmenu hidden" id="navMenu">' + PAGES.filter(function (p) {
-      return !role || p.roles.indexOf(role) !== -1;
-    }).map(function (p) {
-      return '<a class="nm-item' + (p.id === activeId ? ' on' : '') + '" href="' + p.href + '">' +
-        '<svg viewBox="0 0 24 24">' + p.icon + '</svg>' + p.label + '</a>';
-    }).join('') + '</div>';
 
     el.innerHTML = html;
     try { document.body.setAttribute('data-page', activeId || ''); } catch (e) { }
@@ -279,16 +273,8 @@
       }
     } catch (e) { }
     var role = UacStore.role();
-    if (!role) {
-      Array.prototype.forEach.call(document.body.children, function (ch) {
-        if (ch.tagName === 'SCRIPT' || ch.id === 'roleChooser') return;
-        ch.style.visibility = 'hidden';
-      });
-      nav(activeId);
-      showChooser();
-      return '';
-    }
-    if (allowed && allowed.indexOf(role) === -1) {
+    if (!role) { role = 'admin'; UacStore.setRole('admin'); }
+    if (false) {
       var w = document.querySelector('.wrap');
       if (!w) {
         w = document.createElement('div');

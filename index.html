@@ -77,6 +77,14 @@ var _l=localStorage.getItem('uac_lang_v1')||'ar';document.documentElement.lang=_
   .chip{display:inline-block; border:1px solid var(--line); background:var(--card); border-radius:999px; padding:3px 9px; font-size:11px; font-weight:700; color:var(--muted); margin:0 2px}
   .chip.g{color:var(--green); border-color:#bfe4cd; background:var(--green-soft)}
   .chip.a{color:var(--amber); border-color:#f0d9be; background:var(--amber-soft)}
+
+  .hero{background:var(--card); border:1px solid var(--line); border-radius:20px; padding:38px 22px 30px; text-align:center; margin:18px 0 14px}
+  .hero-t{font-size:26px; font-weight:800; letter-spacing:-.3px}
+  .hero-d{font-size:14px; color:var(--muted); line-height:1.9; max-width:520px; margin:10px auto 22px}
+  .startbtn{display:inline-flex; align-items:center; justify-content:center; min-width:200px; padding:15px 34px; border-radius:999px; background:var(--blue); color:#fff; font-size:18px; font-weight:800; text-decoration:none; box-shadow:0 6px 18px rgba(18,89,195,.25)}
+  .startbtn:hover{background:var(--blue-2)}
+  .hero-note{font-size:12.5px; color:var(--muted); margin-top:14px}
+  html[data-theme="dark"] .hero{background:var(--card); border-color:var(--line)}
 </style>
 </head>
 <body>
@@ -95,71 +103,11 @@ var _l=localStorage.getItem('uac_lang_v1')||'ar';document.documentElement.lang=_
 </header>
 
 <div class="wrap">
-  <div class="hint">اتبع الخطوات بالترتيب من فوق لتحت. كل صفحة فيها شريط تنقّل في الأعلى، وزرار «الرئيسية» يرجّعك هنا في أي وقت.</div>
-
-  <a class="step" href="balances.html">
-    <div class="n">١</div>
-    <div class="tx"><div class="t">رفع ملف الأرصدة</div><div class="d">ترفع ملف الأرصدة، فيبقى الرصيد المتاح ظاهرًا جانب كل صنف في الجدول.</div></div>
-    <div class="go">ابدأ ›</div>
-  </a>
-
-  <a class="step" href="matrix.html">
-    <div class="n">٢</div>
-    <div class="tx"><div class="t">جدول الطلبيات (الإدخال)</div><div class="d">اختيار المناطق، ثم إدخال الكميات بالفرط — أو بالإدخال السريع: كود · Tab · كمية · Enter. وفيه بحث يصفّي الأصناف على المطابق فقط.</div></div>
-    <div class="go">افتح ›</div>
-  </a>
-
-  <a class="step" href="confirm.html">
-    <div class="n">٣</div>
-    <div class="tx"><div class="t">تأكيد الطلبيات (واحد واحد)</div><div class="d">مراجعة كل طلبية وتأكيدها، وفي الآخر مراجعة شاملة وإقفال الدفعة.</div></div>
-    <div class="go">افتح ›</div>
-  </a>
-
-  <a class="step" href="shipping.html">
-    <div class="n">٤</div>
-    <div class="tx"><div class="t">تأكيد الشحن</div><div class="d">الطلبيات المؤكدة فقط: تحميل، ثم تأكيد الشحن مع اسم المسؤول والمساعد ورقم البوابة ووقتي وصول السيارة وانتهاء الشحن.</div></div>
-    <div class="go">افتح ›</div>
-  </a>
-
-
-  <a class="step" href="inventory.html">
-    <div class="n">٥</div>
-    <div class="tx"><div class="t">الجرد</div><div class="d">طلب جرد بأكواد لفريق البيكري أو الباستا، عدّ فعلي مقابل الرصيد المتبقي، مطابقة مع SAP بالتوقيع، وتنزيل إكسل وصورة الجرد.</div></div>
-    <div class="go">افتح ›</div>
-  </a>
-
-  <a class="step" href="admin.html">
-    <div class="n">٦</div>
-    <div class="tx"><div class="t">لوحة الحالة</div><div class="d">حالة كل طلبية لحظة بلحظة، وطلبات التعديل، وسجل التعديلات (مين غيّر إيه وامتى).</div></div>
-    <div class="go">افتح ›</div>
-  </a>
-
-  <a class="step" href="report.html">
-    <div class="n">٧</div>
-    <div class="tx"><div class="t">تقرير آخر اليوم</div><div class="d">ملخص التحميل والنواقص — للطباعة أو الحفظ PDF. ولما التحميل يخلص يظهر شريط «التحميل خلص» والإرسال يدوي منك.</div></div>
-    <div class="go">افتح ›</div>
-  </a>
-
-  <a class="step" href="attendance.html">
-    <div class="n">٨</div>
-    <div class="tx"><div class="t">الحضور</div><div class="d">أسماء الفريق، وحضور كل يوم (حاضر / متأخر / غائب / إجازة) مع وقت الدخول والخروج وتصدير إكسل.</div></div>
-    <div class="go">افتح ›</div>
-  </a>
-
-  <div class="sep">ملاحظات</div>
-  <div class="step opt" style="cursor:default">
-    <div class="n" style="background:var(--green-soft); color:var(--green)">✓</div>
-    <div class="tx">
-      <div class="t">الحفظ والإشعارات</div>
-      <div class="d">كل إدخال يُحفظ أولًا بأول على الجهاز، ويُسجَّل في سجل التعديلات. الإشعارات بين الأدوار داخل التطبيق فقط — لا يوجد أي إرسال تلقائي لأي شخص.</div>
-    </div>
-  </div>
-  <div class="step opt" style="cursor:default">
-    <div class="n" style="background:var(--amber-soft); color:var(--amber)">!</div>
-    <div class="tx">
-      <div class="t">حاليًا: كل جهاز على حدة</div>
-      <div class="d">قاعدة البيانات المشتركة بين الأجهزة لم تُفعّل بعد، فكل جهاز يحفظ شغله لنفسه. الشارة أعلى الصفحات تقول «بيانات هذا الجهاز فقط» حتى يتم الربط.</div>
-    </div>
+  <div class="hero">
+    <div class="hero-t">طلبيات المناطق</div>
+    <div class="hero-d">مسار واحد من أول ما تفتح لحد ما تقفل يومك. اضغط «ابدأ» وامشي خطوة ورا خطوة — مفيش قوائم ولا اختيارات في النص.</div>
+    <a class="startbtn" href="balances.html" id="startBtn">ابدأ</a>
+    <div class="hero-note">الخطوة الأولى: اختيار ملف الأرصدة (ملف الإكسل).</div>
   </div>
 
   <div class="foot">

@@ -110,6 +110,31 @@
       '<table class="r"><thead><tr><th>المنطقة</th><th>أصناف</th><th>مطلوب (فرط)</th><th>تم التحميل (فرط)</th><th>الحالة</th><th>ملاحظة</th></tr></thead>' +
       '<tbody>' + rows + '<tr class="tot"><td>الإجمالي</td><td></td><td class="num">' + fmt(totWant) + '</td><td class="num">' + fmt(totGot) + '</td><td></td><td></td></tr></tbody></table>';
 
+    /* تفكيك الكميات على هرم التغليف (شرينكة / ديسبلاي / وحدة) */
+    var byCode = {};
+    rs.forEach(function (r) {
+      if (U.status(date, r) === 'draft') return;
+      U.itemsOf(date, r).forEach(function (x) {
+        byCode[x.code] = (byCode[x.code] || 0) + (Number(x.qty) || 0);
+      });
+    });
+    var packRows = Object.keys(byCode).filter(function (c) {
+      var p = U.packOf(c);
+      return p.perDisplay > 0 && p.dispPerShrink > 0;
+    }).sort().map(function (c) {
+      var b = U.breakdown(c, byCode[c]);
+      return '<tr><td>' + esc(c) + '</td><td>' + esc(nameOf(c)) + '</td>' +
+        '<td class="num">' + fmt(byCode[c]) + '</td>' +
+        '<td class="num">' + b.shrinks + '</td>' +
+        '<td class="num">' + b.displays + '</td>' +
+        '<td class="num">' + b.units + '</td></tr>';
+    }).join('');
+    if (packRows) {
+      html += '<h3 class="sec">تفكيك الكميات على التغليف</h3>' +
+        '<table class="r"><thead><tr><th>الكود</th><th>الصنف</th><th>المطلوب (فرط)</th><th>شرينكات</th><th>ديسبلاي</th><th>وحدات</th></tr></thead>' +
+        '<tbody>' + packRows + '</tbody></table>';
+    }
+
     /* النواقص */
     if (short.length) {
       var sh = short.map(function (r) {

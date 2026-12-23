@@ -75,23 +75,36 @@
         var h = norm(cell);
         if (!h) return;
         if (found.code === undefined && (h.indexOf('كود') !== -1 || h === 'code' || h.indexOf('item code') !== -1)) found.code = j;
+        else if (found.name === undefined && (h.indexOf('اسم') !== -1 || h.indexOf('صنف') !== -1 || h.indexOf('بيان') !== -1 || h.indexOf('description') !== -1)) found.name = j;
         else if (found.after === undefined && h.indexOf('بعد') !== -1) found.after = j;
         else if (found.expected === undefined && h.indexOf('متوقع') !== -1) found.expected = j;
         else if (found.total === undefined && (h.indexOf('اجمالي') !== -1 || h === 'total' || h.indexOf('الاجمالي') !== -1)) found.total = j;
       });
-      if (found.code !== undefined) { hIdx = i; cols = found; break; }
+      if (found.code !== undefined) {
+        hIdx = i;
+        /* آخر عمود فيه عنوان في صف العناوين = عمود «الإجمالي» */
+        var lastCol = -1;
+        row.forEach(function (cell, j) { if (cell !== null && cell !== undefined && String(cell).trim() !== '') lastCol = j; });
+        if (found.total === undefined) found.total = lastCol;
+        cols = found;
+        break;
+      }
     }
     if (hIdx === -1) { hIdx = -1; cols = { code: 0, after: 1, expected: 2, total: 3 }; }
 
-    var rows = [], seen = {};
+    var rows = [], seen = {}, skipped = 0;
+    var TOTAL_WORDS = /(اجمال|إجمال|مجموع|total|sum)/;
     for (var r = hIdx + 1; r < aoa.length; r++) {
       var line = aoa[r] || [];
       var codeRaw = line[cols.code];
-      if (codeRaw === null || codeRaw === undefined) continue;
-      var code = String(codeRaw).replace(/\s+/g, '').trim();
-      if (!code) continue;
-      var after = toNum(line[cols.after]);
-      var expected = toNum(line[cols.expected]);
+      var code = (codeRaw === null || codeRaw === undefined) ? '' : String(codeRaw).replace(/\s+/g, '').trim();
+      var nameRaw = cols.name !== undefined ? line[cols.name] : '';
+      var name = (nameRaw === null || nameRaw === undefined) ? '' : String(nameRaw).trim();
+      /* صف الإجمالي اللي في آخر الشيت مش صنف — بيتشال */
+      var looksTotal = TOTAL_WORDS.test(norm(code)) || TOTAL_WORDS.test(norm(name));
+      if (!code || looksTotal) { if (code || name) skipped++; continue; }
+      var after = cols.after !== undefined ? toNum(line[cols.after]) : null;
+      var expected = cols.expected !== undefined ? toNum(line[cols.expected]) : null;
       var total = cols.total !== undefined ? toNum(line[cols.total]) : null;
       if (after === null && expected === null && total === null) continue;
       after = after || 0; expected = expected || 0;
@@ -99,11 +112,16 @@
       if (total === null || (total === 0 && (after || expected))) {
         total = after + expected; computed = true;
       }
-      if (seen[code]) { seen[code].after += after; seen[code].expected += expected; seen[code].total += total; continue; }
-      var rec = { code: code, after: after, expected: expected, total: total, computed: computed };
+      if (seen[code]) {
+        seen[code].after += after; seen[code].expected += expected; seen[code].total += total;
+        seen[code].bal = seen[code].total;
+        continue;
+      }
+      /* رصيد الصنف = «الإجمالي» بتاعه هو، من نفس الصف */
+      var rec = { code: code, name: name, after: after, expected: expected, total: total, bal: total, computed: computed };
       seen[code] = rec; rows.push(rec);
     }
-    return { rows: rows, header: cols, hasHeader: hIdx >= 0 };
+    return { rows: rows, header: cols, hasHeader: hIdx >= 0, skipped: skipped };
   }
 
   function handleFile(file) {
@@ -119,7 +137,7 @@
         state = { fileName: file.name, importedAt: nowStamp(), sheet: wb.SheetNames[0], rows: parsed.rows };
         save(); render();
         var computed = parsed.rows.filter(function (x) { return x.computed; }).length;
-        toast('اتقرأ ' + parsed.rows.length + ' صنف من «' + file.name + '»' + (computed ? ' — ' + computed + ' صف الإجماليه اتحسب تلقائي' : ''));
+        toast('اتقرأ ' + parsed.rows.length + ' صنف من «' + file.name + '»' + (parsed.skipped ? ' — اتشال ' + parsed.skipped + ' صف إجمالي' : '') + (computed ? ' — ' + computed + ' صف الإجمالي اتحسب تلقائي' : ''));
       } catch (err) {
         toast('مش عرفت أقرا الملف: ' + (err && err.message ? err.message : 'خطأ'));
       }
@@ -161,7 +179,7 @@
 
     var rows = visibleRows();
     $('rows').innerHTML = rows.map(function (r) {
-      var name = NAME_BY_CODE[r.code] || 'كود غير موجود في قائمة الأصناف';
+      var name = r.name || NAME_BY_CODE[r.code] || 'كود غير موجود في قائمة الأصناف';
       return '<tr data-code="' + esc(r.code) + '">' +
         '<td class="c-code"><span>' + esc(r.code) + '</span></td>' +
         '<td class="c-name">' + esc(name) + '</td>' +
@@ -211,10 +229,11 @@
     var v = toNum(inp.value);
     if (v === null) v = 0;
     if (k === 'total') {
-      rec.total = v; rec.computed = false;
+      rec.total = v; rec.bal = v; rec.computed = false;
     } else {
       rec[k] = v;
       rec.total = (Number(rec.after) || 0) + (Number(rec.expected) || 0);
+      rec.bal = rec.total;
       rec.computed = true;
       var tot = tr.querySelector('[data-k="total"]');
       if (tot) tot.value = rec.total ? String(rec.total) : '';

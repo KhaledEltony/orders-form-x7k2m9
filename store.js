@@ -124,6 +124,7 @@
           S.invCounts = Array.isArray(S.invCounts) ? S.invCounts : [];
           S.employees = Array.isArray(S.employees) ? S.employees : [];
           S.attendance = (S.attendance && typeof S.attendance === 'object') ? S.attendance : {};
+          S.itemsCfg = (S.itemsCfg && typeof S.itemsCfg === 'object') ? S.itemsCfg : {};
           S.seq = S.seq || 1;
           if (!S.module) S.module = DEFAULT_MODULE;
           if (!S.date) S.date = today();
@@ -620,6 +621,53 @@
   }
 
   /* ============================================================
+     إعدادات الأصناف — الوصف وتقسيم التغليف
+     هرم التغليف: وحدة ← ديسبلاي ← شرينكة ← باليت
+     ============================================================ */
+  function itemsCfg() { var s = get(); if (!s.itemsCfg || typeof s.itemsCfg !== 'object') s.itemsCfg = {}; return s.itemsCfg; }
+  function itemCfg(code) { return itemsCfg()[code] || {}; }
+  function setItemCfg(code, patch) {
+    var all = itemsCfg();
+    var cur = all[code] || {};
+    Object.keys(patch || {}).forEach(function (k) { cur[k] = patch[k]; });
+    all[code] = cur;
+    logOp('itemcfg', get().date, '', code, cur, null);
+    save();
+    return cur;
+  }
+  function packOf(code) {
+    var c = itemCfg(code);
+    return {
+      perDisplay: Number(c.perDisplay) || 0,
+      dispPerShrink: Number(c.dispPerShrink) || 0,
+      palletStd: Number(c.palletStd) || 0
+    };
+  }
+  /* يفكك كمية الفرط على هرم التغليف: كام شرينكة + كام ديسبلاي + كام وحدة فرط */
+  function breakdown(code, qty) {
+    var p = packOf(code), n = Math.abs(Number(qty) || 0);
+    var out = { shrinks: 0, displays: 0, units: n, ok: true, perShrink: 0, perDisplay: p.perDisplay, pallets: 0, text: '' };
+    if (p.perDisplay > 0 && p.dispPerShrink > 0) {
+      var perShrink = p.perDisplay * p.dispPerShrink;
+      out.perShrink = perShrink;
+      out.shrinks = Math.floor(n / perShrink);
+      var rem = n - out.shrinks * perShrink;
+      out.displays = Math.floor(rem / p.perDisplay);
+      out.units = rem - out.displays * p.perDisplay;
+      out.ok = (out.units === 0);
+    }
+    if (p.palletStd > 0) out.pallets = Math.floor(n / p.palletStd);
+    var parts = [];
+    if (out.shrinks) parts.push(out.shrinks + ' شرينكة');
+    if (out.displays) parts.push(out.displays + ' ديسبلاي');
+    if (out.units) parts.push(out.units + ' وحدة');
+    out.text = (p.perDisplay > 0 && p.dispPerShrink > 0)
+      ? (parts.length ? parts.join(' + ') : 'صفر')
+      : 'التقسيم مش متظبط';
+    return out;
+  }
+
+  /* ============================================================
      الفريق والحضور — أسماء الفريق + حضور كل يوم
      ============================================================ */
   function employees() { var s = get(); if (!Array.isArray(s.employees)) s.employees = []; return s.employees; }
@@ -671,6 +719,7 @@
     devId: devId, setDevName: setDevName,
     notifs: notifs, unreadCount: unreadCount, markRead: markRead, notify: notify,
     audit: audit,
+    itemsCfg: itemsCfg, itemCfg: itemCfg, setItemCfg: setItemCfg, packOf: packOf, breakdown: breakdown,
     invCounts: invCounts, invById: invById, addInvCount: addInvCount, setInvActual: setInvActual,
     finishInv: finishInv, decideInv: decideInv,
     employees: employees, addEmployee: addEmployee, removeEmployee: removeEmployee,

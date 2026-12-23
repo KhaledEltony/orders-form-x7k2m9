@@ -57,12 +57,12 @@
   function balMap() {
     var m = {}, b = balances();
     ITEMS.forEach(function (it) { m[it.code] = Number(it.bal) || 0; });
-    if (b) b.rows.forEach(function (r) { m[r.code] = Number(r.after) || 0; });
+    if (b) b.rows.forEach(function (r) { m[r.code] = Number(r.bal != null ? r.bal : (r.total != null ? r.total : r.after)) || 0; });
     return m;
   }
   function balSourceText() {
     var b = balances();
-    if (b) return 'الرصيد المتبقي من ملف الأرصدة: «' + b.fileName + '» · آخر تحديث ' + (b.importedAt || '');
+    if (b) return 'الرصيد المتبقي (عمود الإجمالي) من ملف الأرصدة: «' + b.fileName + '» · آخر تحديث ' + (b.importedAt || '');
     return 'مفيش ملف أرصدة مرفوع — الرصيد المعروض من ملف التوزيع. ارفع ملف الأرصدة من صفحة «رفع ملف الأرصدة» عشان يبقى الرصيد المحدث.';
   }
 
