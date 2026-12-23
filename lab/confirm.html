@@ -106,6 +106,7 @@
 </div>
 <div class="toast" id="toast"></div>
 
+<script src="lab/i18n2.js?v=20261223i"></script>
 <script src="data.js?v=20261224"></script>
 <script src="store.js?v=20261224"></script>
 <script>
@@ -216,7 +217,15 @@
   /* ---------- row actions ---------- */
   $('list').addEventListener('click', function (e) {
     var ed = e.target.closest('[data-ed]'), cf = e.target.closest('[data-cf]'), dl = e.target.closest('[data-dl]');
-    if (ed) { openEdit(ed.getAttribute('data-ed')); return; }
+    if (ed) {
+      var rn = ed.getAttribute('data-ed');
+      if (U.status(date, rn) !== 'draft') {
+        if (!confirm('الطلبية «' + rn + '» مؤكدة. لو عدّلت أصنافها هترجع مسودة وتحتاج تأكيد تاني. تكمل؟')) return;
+        U.setStatus(date, rn, 'draft');
+        render();
+      }
+      openEdit(rn); return;
+    }
     if (cf) {
       var r = cf.getAttribute('data-cf'), st = U.status(date, r);
       if (st === 'draft') { U.setStatus(date, r, 'confirmed'); toast('اتأكدت طلبية «' + r + '»'); }

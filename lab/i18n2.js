@@ -1,0 +1,270 @@
+/* ============================================================
+   i18n2.js — تبديل اللغة الفوري (عربي فصحى ↔ English) بدون إعادة تحميل
+   - بيترجم النصوص الظاهرة في الصفحة (بما فيها اللي بتترسم بالجافاسكريبت)
+   - بيقلب اتجاه الصفحة RTL/LTR
+   - بيحفظ الاختيار في uac_lang_v1
+   ============================================================ */
+(function () {
+  'use strict';
+  var KEY = 'uac_lang_v1';
+  var DICT = {
+    /* ---- الشريط العلوي والمراحل ---- */
+    'نموذج الطلبيات — العبور': 'Order Form — Al-Obour',
+    'رفع الأرصدة': 'Upload stock',
+    'اختيار المناطق': 'Pick regions',
+    'إدخال الكميات': 'Enter quantities',
+    'تأكيد الطلبيات': 'Confirm orders',
+    'تأكيد الشحن': 'Confirm shipping',
+    'تقرير آخر اليوم': 'End-of-day report',
+    'الصلاحيات': 'Permissions',
+    'الستاندرد والقيم': 'Standards & values',
+    'المناطق': 'Regions',
+    'سعة السيارة': 'Truck capacity',
+    'الإعدادات': 'Settings',
+    'بداية جديدة': 'Start over',
+    'حفظ تلقائي': 'Autosave',
+    'قيد التنفيذ': 'In progress',
+    'مقفولة': 'Locked',
+    'تم': 'Done',
+    'الكود': 'Code',
+    'الصنف': 'Item',
+    'السعر': 'Price',
+    'الباليت': 'Pallet',
+    'الافتتاحي': 'Opening',
+    'المسحوب': 'Drawn',
+    'المتبقي': 'Remaining',
+    'ستاندرد البالته': 'Pallet std',
+    'منطقة': 'region',
+    'مناطق': 'regions',
+    'صنف': 'item',
+    'أصناف': 'items',
+    'فرط': 'units',
+    'ستاندرد': 'std',
+    'مؤكدة': 'Confirmed',
+    'مسودة': 'Draft',
+    'مجمع': 'Complex',
+    'وكيل': 'Agent',
+    'غير محدد': 'Not set',
+    'الكل': 'All',
+    'المجمعات': 'Complexes',
+    'الوكلاء': 'Agents',
+    'تعديل': 'Edit',
+    'حذف': 'Delete',
+    'تأكيد': 'Confirm',
+    'إلغاء التأكيد': 'Unconfirm',
+    'إلغاء': 'Cancel',
+    'حفظ التعديل': 'Save changes',
+    'أضف': 'Add',
+    'الكمية': 'Quantity',
+    'إغلاق': 'Close',
+    '‹ الأقسام': '‹ Sections',
+    'ابحث بالكود أو باسم الصنف…': 'Search by code or item name…',
+    'ابحث باسم المنطقة أو الوكيل…': 'Search by region or agent…',
+    'مين يشوف إيه ويعمل إيه': 'Who can see and do what',
+    'سعر الصنف وستاندرد الباليت والشرينكة': 'Item price, pallet standard and shrink',
+    'كل منطقة: مجمع ولا وكيل': 'Each region: complex or agent',
+    'السعة بالستاندرد (افتراضي ٢٦)': 'Capacity in standards (default 26)',
+    'سعة السيارة (ستاندرد)': 'Truck capacity (standards)',
+    'عرض شيت الأرصدة ›': 'View stock sheet ›',
+    'اختار ملف الأرصدة (Excel)': 'Choose stock file (Excel)',
+    'استبدال ملف الأرصدة': 'Replace stock file',
+    'تمام، كمّل لاختيار المناطق ›': 'Done, continue to regions ›',
+    'تأكيد وكمّل للكميات ›': 'Confirm and continue to quantities ›',
+    'تم، المرحلة اللي بعدها ›': 'Done, next stage ›',
+    'خلصت، المرحلة اللي بعدها ›': 'Finished, next stage ›',
+    '‹ تعديل مناطق': '‹ Edit regions',
+    'تصدير PDF': 'Export PDF',
+    'تصدير إكسل': 'Export Excel',
+    'حفظ تلقائي': 'Autosave',
+    'التقرير': 'Report',
+    'الجرد': 'Stock count',
+    'لوحة الحالة': 'Status board',
+    /* ---- المرحلة ٤ ---- */
+    'اختار الطلبية': 'Pick an order',
+    'عدّل أصناف الطلبية': 'Edit order items',
+    'أكّد الطلبية': 'Confirm the order',
+    'راجع قبل ما تكمّل': 'Review before moving on',
+    'تعديل طلبية': 'Edit order',
+    'مفيش طلبيات في اليوم ده. ارجع للمرحلة ٣ «إدخال الكميات» واكتب كميات المناطق الأول.':
+      'No orders today. Go back to stage 3 "Enter quantities" and enter region quantities first.',
+    'كل صف تحت = طلبية منطقة واحدة. الرقم اللي جانبها عدد الأصناف، واللي بعده إجمالي الفرط. اختار الطلبية اللي عايز تعدلها.':
+      'Each row is one region order. The numbers show item count and total units. Pick the order you want to edit.',
+    'من زرار «تعديل» بتفتح نافذة فيها أكواد الطلبية: تغيّر الكمية، تحذف صنف، أو تضيف كود جديد بالكمية.':
+      'The "Edit" button opens a window with the order codes: change a quantity, delete an item, or add a new code with its quantity.',
+    'لما الأصناف والكميات تبقى مظبوطة، اضغط «تأكيد» على الطلبية. الطلبية المؤكدة بتتحول للأخضر وبتتفتح للمرحلة اللي بعدها.':
+      'When items and quantities are right, press "Confirm". A confirmed order turns green and unlocks the next stage.',
+    'السطر ده بيجمع لك الصورة: كام طلبية، كام صنف، وكام فرط في اليوم كله.':
+      'This line sums it up: how many orders, items and units in the whole day.',
+    'اختار «تعديل» من أي طلبية فوق.': 'Choose "Edit" on any order above.',
+    'لسه مفيش طلبية مؤكدة.': 'No confirmed order yet.',
+    'طلبيات': 'Orders',
+    'إجمالي فرط': 'Total units',
+    'مؤكدة': 'Confirmed',
+    'مشروع العبور': 'Al-Obour project',
+    'تلقائي': 'Auto',
+    'نهاري': 'Light',
+    'ليلي': 'Dark',
+    'عرض الأرصدة': 'View stock',
+    'اتحفظ': 'Saved',
+    'الحفظ مش شغال': 'Save failed',
+    'باليت': 'pallet',
+    'ستاندرد': 'std',
+    'إجمالي الشحنة': 'Shipment total',
+    'السعة': 'Capacity',
+    'الرصيد من': 'Stock from',
+    'ملف الأرصدة': 'stock file',
+    'تعديل': 'Edit',
+    'مفيش أصناف محمّلة — ارفع ملف الأرصدة الأول، وبعدها الجدول هيتملي لوحده.': 'No items loaded — upload the stock file first, the table will fill in automatically.',
+    'ارفع ملف الأرصدة ›': 'Upload stock file ›',
+    'حفظ تلقائي': 'Autosave'
+  };
+
+  var ATTRS = ['placeholder', 'title', 'aria-label'];
+
+  /* أنماط متغيرة (فيها أرقام) بتترجم بالقواعد */
+  var PATS = [
+    [/^إجمالي الشحنة:\s*(.+?)\s*فرط\s*=\s*(.+?)\s*ستاندرد\s*·\s*السعة\s*(.+?)\s*ستاندرد$/, 'Shipment total: $1 units = $2 std · Capacity $3 std'],
+    [/^الشحنة قربت من حد السيارة:\s*(.+?)\s*من\s*(.+?)\s*ستاندرد\s*\((\d+)٪\)/, 'Shipment is near the truck limit: $1 of $2 std ($3%)'],
+    [/^تجاوزت سعة السيارة:\s*(.+?)\s*من\s*(.+?)\s*ستاندرد\s*\((\d+)٪\)/, 'Truck capacity exceeded: $1 of $2 std ($3%)'],
+    [/^الرصيد من:\s*(.+?)\s*·\s*تعديل$/, 'Stock from: $1 · edit'],
+    [/^(\d+)\s*من\s*(\d+)\s*صنف$/, '$1 of $2 items'],
+    [/^(\d+)\s*منطقة\s*·\s*(\d+)\s*صنف مُدخل\s*·\s*الإجمالي\s*(\d+)\s*فرط(.*)$/, '$1 regions · $2 items entered · total $3 units$4'],
+    [/^(\d+)\s*مناطق?:\s*(.*)$/, '$1 regions: $2'],
+    [/^(\d+)\s*صنف$/, '$1 items'],
+    [/^(\d+)\s*منطقة$/, '$1 regions'],
+    [/^اتحفظ\s*✓\s*(.+)$/, 'Saved ✓ $1'],
+    [/^باقي\s*(\d+)\s*طلبية\.$/, '$1 orders left.'],
+    [/^([\u0660-\u0669\d]+)\.\s*(.+)$/, '__NUMDOT__'],
+    [/^([\d\u0660-\u0669.,\u066B]+)\s*فرط$/, '$1 units']
+  ];
+
+  /* كلمات بتتبدل جوه النص الطويل (لما الجملة مش مطابقة بالكامل) */
+  var WORDS = [
+    ['إجمالي الشحنة', 'Shipment total'],
+    ['الرصيد من', 'Stock from'],
+    ['ملف الأرصدة', 'stock file'],
+    ['ستاندرد', 'std'],
+    ['فرط', 'units'],
+    ['باليت', 'pallet'],
+    ['السعة', 'Capacity'],
+    ['صنف', 'items'],
+    ['منطقة', 'regions'],
+    ['تعديل', 'edit'],
+    ['مؤكدة', 'Confirmed'],
+    ['مسودة', 'Draft']
+  ];
+  function wordsTranslate(txt) {
+    var out = txt;
+    WORDS.forEach(function (w) { out = out.split(w[0]).join(w[1]); });
+    return toLatin(out);
+  }
+  function toLatin(s) {
+    return String(s).replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); })
+                    .replace(/٫/g, '.');
+  }
+  function patternTranslate(raw) {
+    var t = norm(raw);
+    for (var i = 0; i < PATS.length; i++) {
+      var m = t.match(PATS[i][0]);
+      if (m) return toLatin(t.replace(PATS[i][0], PATS[i][1]));
+    }
+    return null;
+  }
+  var saved = new WeakMap();      /* text node -> original arabic */
+  var savedAttr = new WeakMap();  /* element -> {attr: original} */
+
+  function lang() { try { return localStorage.getItem(KEY) || 'ar'; } catch (e) { return 'ar'; } }
+  function norm(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
+  function lookup(s) { var k = norm(s); return Object.prototype.hasOwnProperty.call(DICT, k) ? DICT[k] : null; }
+
+  function translateTree(root) {
+    if (!root) return;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        if (!n.nodeValue || !norm(n.nodeValue)) return NodeFilter.FILTER_REJECT;
+        var p = n.parentNode && n.parentNode.nodeName;
+        if (p === 'SCRIPT' || p === 'STYLE') return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var nodes = [], n;
+    while ((n = walker.nextNode())) nodes.push(n);
+    nodes.forEach(function (node) {
+      if (!saved.has(node)) saved.set(node, node.nodeValue);
+      var ar = saved.get(node), en = lookup(ar);
+      if (en) { node.nodeValue = node.nodeValue.replace(norm(ar), en); return; }
+      var pat = patternTranslate(ar);
+      if (pat) {
+        if (pat === '__NUMDOT__') {
+          var mm = norm(ar).match(/^([\u0660-\u0669\d]+)\.\s*(.+)$/);
+          var rest = mm ? (lookup(mm[2]) || wordsTranslate(mm[2])) : norm(ar);
+          node.nodeValue = (mm ? toLatin(mm[1]) : '') + '. ' + rest;
+        } else { node.nodeValue = pat; }
+        return;
+      }
+      if (/[\u0600-\u06FF]/.test(ar)) {
+        var wt = wordsTranslate(ar);
+        if (wt !== ar) { node.nodeValue = wt; return; }
+      }
+      /* أرقام عربية → لاتينية */
+      if (/[٠-٩]/.test(node.nodeValue)) node.nodeValue = toLatin(node.nodeValue);
+    });
+    var els = root.querySelectorAll ? root.querySelectorAll('*') : [];
+    [].forEach.call(els, function (el) {
+      ATTRS.forEach(function (a) {
+        if (!el.hasAttribute || !el.hasAttribute(a)) return;
+        var map = savedAttr.get(el) || {};
+        if (!(a in map)) map[a] = el.getAttribute(a);
+        savedAttr.set(el, map);
+        var en2 = lookup(map[a]);
+        if (en2) el.setAttribute(a, en2);
+      });
+    });
+  }
+
+  function restoreTree(root) {
+    if (!root) return;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var n;
+    while ((n = walker.nextNode())) { if (saved.has(n)) n.nodeValue = saved.get(n); }
+    var els = root.querySelectorAll ? root.querySelectorAll('*') : [];
+    [].forEach.call(els, function (el) {
+      var map = savedAttr.get(el);
+      if (map) Object.keys(map).forEach(function (a) { el.setAttribute(a, map[a]); });
+    });
+  }
+
+  var obs = null;
+  function observe(on) {
+    if (obs) { obs.disconnect(); obs = null; }
+    if (!on || !window.MutationObserver) return;
+    obs = new MutationObserver(function (muts) {
+      muts.forEach(function (m) {
+        [].forEach.call(m.addedNodes || [], function (nd) {
+          if (nd.nodeType === 1) translateTree(nd);
+          else if (nd.nodeType === 3 && nd.parentNode) translateTree(nd.parentNode);
+        });
+      });
+    });
+    obs.observe(document.body, { childList: true, subtree: true });
+  }
+
+  function apply(l) {
+    var L = l || lang();
+    document.documentElement.lang = (L === 'en' ? 'en' : 'ar');
+    document.documentElement.dir = (L === 'en' ? 'ltr' : 'rtl');
+    if (L === 'en') { translateTree(document.body); observe(true); }
+    else { observe(false); restoreTree(document.body); }
+    try { localStorage.setItem(KEY, L); } catch (e) { }
+    document.dispatchEvent(new CustomEvent('uac:lang', { detail: { lang: L } }));
+    return L;
+  }
+  function toggle() { return apply(lang() === 'ar' ? 'en' : 'ar'); }
+
+  window.UacI18n = { lang: lang, apply: apply, toggle: toggle, t: function (s) { return lang() === 'en' ? (lookup(s) || s) : s; }, dict: DICT };
+
+  /* تطبيق عند التحميل لو اللغة إنجليزي */
+  function boot() { if (lang() === 'en') apply('en'); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();

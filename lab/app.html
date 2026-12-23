@@ -243,7 +243,8 @@
 
 <script src="../xlsx.full.min.js"></script>
 <script src="../data.js"></script>
-<script src="data-layer.js?v=20261223h"></script>
+<script src="data-layer.js?v=20261223i"></script>
+<script src="i18n2.js?v=20261223i"></script>
 <script src="../store.js"></script>
 <script src="../search.js"></script>
 <script>
@@ -308,8 +309,8 @@
   var STAGES = [
     { id: 'balances', perm: 'balances', title: 'رفع الأرصدة', native: true },
     { id: 'regions', perm: 'regions', title: 'اختيار المناطق', native: true },
-    { id: 'qty', perm: 'qty', title: 'إدخال الكميات', src: './matrix.html?b=20261223h' },
-    { id: 'confirm', perm: 'confirm', title: 'تأكيد الطلبيات', src: './confirm.html?b=20261223h' },
+    { id: 'qty', perm: 'qty', title: 'إدخال الكميات', src: './matrix.html?b=20261223i' },
+    { id: 'confirm', perm: 'confirm', title: 'تأكيد الطلبيات', src: './confirm.html?b=20261223i' },
     { id: 'shipping', perm: 'shipping', title: 'تأكيد الشحن', src: '../shipping.html' },
     {
       id: 'report', perm: 'report', title: 'تقرير آخر اليوم',
@@ -478,6 +479,7 @@
     fr.src = fr.getAttribute('data-src');
   }
   function styleFrame(fr) {
+    try { var L0 = (window.UacI18n ? UacI18n.lang() : 'ar'); if (L0 === 'en' && fr.contentWindow && fr.contentWindow.UacI18n) fr.contentWindow.UacI18n.apply('en'); } catch (e) { }
     var doc;
     try { doc = fr.contentDocument; } catch (e) { return; }
     if (!doc || !doc.head) return;
@@ -680,7 +682,7 @@
 
     nx.addEventListener('click', function () { next(i); });
     var bv = bd.querySelector('#balView');
-    if (bv) bv.addEventListener('click', function () { openSheet('الأرصدة', 'balances-view.html?b=20261223h'); });
+    if (bv) bv.addEventListener('click', function () { openSheet('الأرصدة', 'balances-view.html?b=20261223i'); });
     paintBody();
   }
 
@@ -794,10 +796,10 @@
       return;
     }
     if (d.uac === 'settings' && d.code) {
-      openSheet('الإعدادات', 'settings.html?b=20261223h&tab=items&code=' + encodeURIComponent(d.code));
+      openSheet('الإعدادات', 'settings.html?b=20261223i&tab=items&code=' + encodeURIComponent(d.code));
     }
   });
-  $('setBtn').addEventListener('click', function () { openSheet('الإعدادات', 'settings.html?b=20261223h'); });
+  $('setBtn').addEventListener('click', function () { openSheet('الإعدادات', 'settings.html?b=20261223i'); });
   $('sheetClose').addEventListener('click', function () { $('sheet').classList.add('hidden'); $('sheetFrame').src = 'about:blank'; refreshData(); });
 
   /* ---------- مؤشر الحفظ التلقائي (كل المراحل + الإعدادات) ---------- */
@@ -874,12 +876,20 @@
     }
   }
   paintLang();
+  function pushLang(l) {
+    try { if (window.UacI18n) UacI18n.apply(l); } catch (e) { }
+    var frs = document.querySelectorAll('iframe');
+    [].forEach.call(frs, function (f) {
+      try {
+        if (f.contentWindow && f.contentWindow.UacI18n) f.contentWindow.UacI18n.apply(l);
+      } catch (e) { }
+    });
+  }
   document.getElementById('langBtn').addEventListener('click', function () {
-    var l = 'ar'; try { l = localStorage.getItem(LANG_KEY) || 'ar'; } catch (e) { }
-    var nx = l === 'ar' ? 'en' : 'ar';
-    try { localStorage.setItem(LANG_KEY, nx); } catch (e) { }
+    var nx = (window.UacI18n ? UacI18n.toggle() : 'ar');
     paintLang();
-    toast(nx === 'en' ? 'English interface — قيد التنفيذ' : 'الواجهة العربية');
+    pushLang(nx);
+    toast(nx === 'en' ? 'English interface' : 'الواجهة العربية');
   });
 
   $('newBtn').addEventListener('click', function () { $('rsModal').classList.remove('hidden'); });
