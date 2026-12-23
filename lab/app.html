@@ -780,6 +780,12 @@
   /* شاشة الأرصدة بقت من جوه المرحلة ١ */
   window.addEventListener('message', function (e) {
     var d = e.data || {};
+    if (d.uac === 'openStage' && d.id) {
+      var list = STAGES.filter(function (s) { return can(s.perm); });
+      var k = -1; list.forEach(function (s, i) { if (s.id === d.id) k = i; });
+      if (k >= 0) { ui.open = k + 1; saveUI(); paint(); var el = $('stages').querySelectorAll('.stage')[k]; if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      return;
+    }
     if (d.uac === 'settings' && d.code) {
       openSheet('الإعدادات', 'settings.html?tab=items&code=' + encodeURIComponent(d.code));
     }
