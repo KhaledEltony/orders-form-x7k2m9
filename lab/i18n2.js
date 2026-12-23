@@ -135,6 +135,13 @@
     [/^اتحفظ\s*✓\s*(.+)$/, 'Saved ✓ $1'],
     [/^باقي\s*(\d+)\s*طلبية\.$/, '$1 orders left.'],
     [/^([\u0660-\u0669\d]+)\.\s*(.+)$/, '__NUMDOT__'],
+    [/^(\d+)\s*مناطق?\s*·\s*(\d+)\s*صنف\s*مُدخل\s*·\s*الإجمالي\s*(\d+)\s*فرط(.*)$/, '$1 regions · $2 items entered · total $3 units$4'],
+    [/^(\d+)\s*مناطق?\s*·\s*(\d+)\s*أصناف?\s*·\s*الإجمالي\s*(\d+)\s*فرط(.*)$/, '$1 regions · $2 items · total $3 units$4'],
+    [/^(\d+)\s*مناطق?\s*·\s*(\d+)\s*صنف\s*·\s*الإجمالي\s*(\d+)\s*فرط(.*)$/, '$1 regions · $2 items · total $3 units$4'],
+    [/^(\d+)\s*صنف\s*مُدخل$/, '$1 items entered'],
+    [/^(\d+)\s*مناطق?\s*·\s*الإجمالي\s*(\d+)\s*فرط$/, '$1 regions · total $2 units'],
+    [/^الإجمالي\s*(\d+)\s*فرط$/, 'Total $1 units'],
+    [/^ملف:\s*(.+)$/, 'File: $1'],
     [/^([\d\u0660-\u0669.,\u066B]+)\s*فرط$/, '$1 units']
   ];
 
@@ -151,7 +158,21 @@
     ['منطقة', 'regions'],
     ['تعديل', 'edit'],
     ['مؤكدة', 'Confirmed'],
-    ['مسودة', 'Draft']
+    ['مسودة', 'Draft'],
+    ['مُدخل', 'entered'],
+    ['مُدخلة', 'entered'],
+    ['الإجمالي', 'total'],
+    ['الأصناف', 'items'],
+    ['المناطق', 'regions'],
+    ['طلبيات', 'orders'],
+    ['طلبية', 'order'],
+    ['محفوظ', 'saved'],
+    ['حفظ', 'Save'],
+    ['إلغاء', 'Cancel'],
+    ['رجوع', 'Back'],
+    ['التالي', 'Next'],
+    ['خطأ', 'Error'],
+    ['تنبيه', 'Warning']
   ];
   function wordsTranslate(txt) {
     var out = txt;
@@ -264,6 +285,14 @@
   window.UacI18n = { lang: lang, apply: apply, toggle: toggle, t: function (s) { return lang() === 'en' ? (lookup(s) || s) : s; }, dict: DICT };
 
   /* تطبيق عند التحميل لو اللغة إنجليزي */
+  /* لو الشل غيّر اللغة في تبويب/إطار تاني */
+  window.addEventListener('storage', function (e) {
+    if (e && e.key === KEY && (e.newValue === 'ar' || e.newValue === 'en')) apply(e.newValue);
+  });
+  window.addEventListener('message', function (e) {
+    var d = e && e.data; if (!d || typeof d !== 'object') return;
+    if (d.type === 'uac:lang' && (d.lang === 'ar' || d.lang === 'en')) apply(d.lang);
+  });
   function boot() { if (lang() === 'en') apply('en'); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
