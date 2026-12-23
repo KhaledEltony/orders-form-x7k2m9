@@ -8,6 +8,36 @@
   'use strict';
   var KEY = 'uac_lang_v1';
   var DICT = {
+    /* ---- الهيدر + شاشة الإعدادات (صفوف موبايل) ---- */
+    'كل الصلاحيات': 'All permissions',
+    'شاشته بس': 'their screens only',
+    'أدمن': 'Admin',
+    'أمين مخزن': 'Storekeeper',
+    'مسؤول شحن': 'Shipping officer',
+    'مدير': 'Manager',
+    'مستخدم': 'User',
+    'دايمًا': 'Always',
+    'عربي': 'Arabic',
+    'بعد التحميل': 'After loading',
+    'متوقع': 'Expected',
+    'الصلاحيات': 'Permissions',
+    'مين يشوف إيه ويعمل إيه': 'Who sees what and does what',
+    'الستاندرد والقيم': 'Standards and values',
+    'سعر الصنف وستاندرد الباليت والشرينكة': 'Item price, pallet standard and shrink',
+    'المناطق': 'Regions',
+    'كل منطقة: مجمع ولا وكيل': 'Each region: complex or agent',
+    'سعة السيارة': 'Truck capacity',
+    'السعة بالستاندرد (افتراضي ٢٦)': 'Capacity in standards (default 26)',
+    'امسح وابدأ من الأول': 'Clear and start over',
+    'نوع المناطق': 'Region type',
+    'نوع المنطقة': 'Region type',
+    'النوع بيحدد التابات والفلترة في كل التطبيق.': 'The type sets the tabs and filtering across the whole app.',
+    'هيتم مسح كل المحفوظ على الجهاز: المراحل، المناطق المختارة، الأرصدة، الإعدادات، أنواع المناطق. مفيش رجوع بعد المسح.':
+      'This clears everything saved on this device: stages, picked regions, stock, settings and region types. It cannot be undone.',
+    'اللي مش متعلّم له بيختفي خالص من شاشته. خالد دايمًا شايف كل حاجة.':
+      'Anything not ticked disappears from their screens. Khaled always sees everything.',
+    'الستاندرد = عدد الفرط في الستاندرد الواحد لكل صنف. الرقم ده بيستخدم في تنبيه المرحلة ٣ لما الشحنة توصل ٩٠٪ من السعة (٢٦ ستاندرد ← التنبيه عند ٢٣٫٤). تنبيه بس — مش بيمنع الإدخال.':
+      'A standard is how many units one standard holds for an item. Stage 3 warns you when the load reaches 90% of capacity (26 standards gives a warning at 23.4). A warning only, it does not block entry.',
     /* ---- الشريط العلوي والمراحل ---- */
     'نموذج الطلبيات — العبور': 'Order Form — Al-Obour',
     /* ---- جُمل كاملة (الاستبدال كلمة بكلمة بيكسر الجملة) ---- */
@@ -210,7 +240,17 @@
   var ATTRS = ['placeholder', 'title', 'aria-label'];
 
   /* أنماط متغيرة (فيها أرقام) بتترجم بالقواعد */
-  var PATS = [
+    var PATS = [
+    [/^محفوظ على الجهاز · (\d+) تغيير في الانتظار · (\d+) للرفع$/, 'Saved on device · $1 pending · $2 to upload'],
+    [/^محفوظ على الجهاز · (\d+) تغيير في الانتظار$/, 'Saved on device · $1 pending changes'],
+    [/^(.+) · (\d{4}-\d{2}-\d{2}) · كل الصلاحيات$/, '$1 · $2 · All permissions'],
+    [/^(.+) · (\d{4}-\d{2}-\d{2}) · شاشته بس$/, '$1 · $2 · their screens only'],
+    [/^(\d{1,2}\/\d{1,2}) · ([\d\u0660-\u0669]{1,2}:[\d\u0660-\u0669]{2}) م$/, '$1 · $2 PM'],
+    [/^(\d{1,2}\/\d{1,2}) · ([\d\u0660-\u0669]{1,2}:[\d\u0660-\u0669]{2}) ص$/, '$1 · $2 AM'],
+    [/^(.+) · أدمن$/, '$1 · Admin'],
+    [/^(.+) · أمين مخزن$/, '$1 · Storekeeper'],
+    [/^(.+) · مسؤول شحن$/, '$1 · Shipping officer'],
+    [/^(.+) · مدير$/, '$1 · Manager'],
     [/^إجمالي الشحنة:\s*(.+?)\s*فرط\s*=\s*(.+?)\s*ستاندرد\s*·\s*السعة\s*(.+?)\s*ستاندرد$/, 'Shipment total: $1 units = $2 std · Capacity $3 std'],
     [/^الشحنة قربت من حد السيارة:\s*(.+?)\s*من\s*(.+?)\s*ستاندرد\s*\((\d+)٪\)/, 'Shipment is near the truck limit: $1 of $2 std ($3%)'],
     [/^تجاوزت سعة السيارة:\s*(.+?)\s*من\s*(.+?)\s*ستاندرد\s*\((\d+)٪\)/, 'Truck capacity exceeded: $1 of $2 std ($3%)'],

@@ -6,16 +6,23 @@
 <meta name="theme-color" content="#1259c3">
 <title>الإعدادات — العبور (تجربة)</title>
 <link rel="stylesheet" href="../ui.css">
-<link rel="stylesheet" href="ot-theme.css?v=20261223b">
+<link rel="stylesheet" href="ot-theme.css?v=20261224c">
 <style>
   *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent }
-  body{ margin:0; background:var(--bg); padding:0 0 30px; font-family:inherit; overflow-x:hidden }
+  body{ margin:0; background:var(--bg); padding:0 0 30px; font-family:var(--font,system-ui,-apple-system,sans-serif); overflow-x:hidden }
   .top{ position:sticky; top:0; z-index:30; background:var(--card); border-bottom:1px solid var(--line); padding:10px 12px }
-  .top h1{ font-size:15px; margin:0 0 8px }
-  .secmenu{ display:flex; flex-direction:column; gap:8px; padding:2px 0 6px }
-  .sec{ display:block; width:100%; text-align:right; border:1px solid var(--line); background:var(--card); border-radius:14px; padding:14px 15px; font-family:inherit; cursor:pointer }
-  .sec b{ display:block; font-size:15px; font-weight:800; color:var(--ink) }
-  .sec span{ display:block; font-size:11.5px; color:var(--muted); font-weight:700; margin-top:3px }
+  .top h1{ font-size:15px; margin:0 auto 8px; max-width:900px }
+  /* منيو الأقسام — صفوف موبايل (اختيار ٢) */
+  .secmenu{ display:flex; flex-direction:column; padding:0 0 6px; max-width:900px; margin:0 auto }
+  .sgroup{ background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden }
+  .sec{ display:flex; align-items:center; gap:11px; width:100%; text-align:start; border:0; border-bottom:1px solid var(--line); background:var(--card); padding:11px 13px; min-height:54px; font-family:inherit; cursor:pointer }
+  .sec:last-child{ border-bottom:0 }
+  .sec .ico{ flex:none; width:30px; height:30px; border-radius:9px; display:flex; align-items:center; justify-content:center; background:var(--blue-soft); color:var(--blue) }
+  .sec .ico svg{ width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round }
+  .sec .txt{ flex:1; min-width:0 }
+  .sec b{ display:block; font-size:14.5px; font-weight:800; color:var(--ink); line-height:1.25 }
+  .sec .txt span{ display:block; font-size:11.5px; color:var(--muted); font-weight:700; margin-top:2px; line-height:1.3 }
+  .sec .chev{ flex:none; color:var(--muted); font-size:17px; font-weight:800; line-height:1 }
   .sec:active{ background:var(--hover) }
   .backbar{ display:flex; align-items:center; gap:10px; padding:2px 0 8px }
   .backbar button{ border:1px solid var(--line); background:var(--card); color:var(--blue); border-radius:10px; min-height:38px; padding:0 12px; font-family:inherit; font-size:13px; font-weight:800; cursor:pointer }
@@ -86,10 +93,12 @@
 <div class="top">
   <h1>الإعدادات</h1>
   <div class="secmenu" id="secmenu">
-    <button class="sec" data-p="perms" type="button"><b>الصلاحيات</b><span>مين يشوف إيه ويعمل إيه</span></button>
-    <button class="sec" data-p="items" type="button"><b>الستاندرد والقيم</b><span>سعر الصنف وستاندرد الباليت والشرينكة</span></button>
-    <button class="sec" data-p="regions" type="button"><b>المناطق</b><span>كل منطقة: مجمع ولا وكيل</span></button>
-    <button class="sec" data-p="truck" type="button"><b>سعة السيارة</b><span>السعة بالستاندرد (افتراضي ٢٦)</span></button>
+    <div class="sgroup">
+      <button class="sec" data-p="perms" type="button"><i class="ico"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.4 19c0-3 2.5-5 5.6-5s5.6 2 5.6 5"/><path d="M16.4 6.2a3 3 0 0 1 0 5.6"/><path d="M18 14.4c2 .6 3.2 2.3 3.2 4.6"/></svg></i><span class="txt"><b>الصلاحيات</b><span>مين يشوف إيه ويعمل إيه</span></span><span class="chev">›</span></button>
+      <button class="sec" data-p="items" type="button"><i class="ico"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></i><span class="txt"><b>الستاندرد والقيم</b><span>سعر الصنف وستاندرد الباليت والشرينكة</span></span><span class="chev">›</span></button>
+      <button class="sec" data-p="regions" type="button"><i class="ico"><svg viewBox="0 0 24 24"><path d="M12 21s6.4-6 6.4-11a6.4 6.4 0 1 0-12.8 0C5.6 15 12 21 12 21z"/><circle cx="12" cy="10" r="2.4"/></svg></i><span class="txt"><b>المناطق</b><span>كل منطقة: مجمع ولا وكيل</span></span><span class="chev">›</span></button>
+      <button class="sec" data-p="truck" type="button"><i class="ico"><svg viewBox="0 0 24 24"><path d="M2.6 7.4h10.2v8.1H2.6z"/><path d="M12.8 10.2h3.9l3.1 3.1v2.2h-7z"/><circle cx="6.6" cy="17.8" r="1.9"/><circle cx="16.6" cy="17.8" r="1.9"/><path d="M8.5 17.8h6.2"/></svg></i><span class="txt"><b>سعة السيارة</b><span>السعة بالستاندرد (افتراضي ٢٦)</span></span><span class="chev">›</span></button>
+    </div>
   </div>
   <div class="backbar hidden" id="backbar"><button type="button" id="backBtn">‹ الأقسام</button><b id="secTitle"></b></div>
 </div>
@@ -123,7 +132,7 @@
 </div>
 <div class="toast hidden" id="toast"></div>
 
-<script src="i18n2.js?v=20261223p"></script>
+<script src="i18n2.js?v=20261224b"></script>
 <script src="../data.js"></script>
 <script src="../store.js"></script>
 <script src="../search.js"></script>

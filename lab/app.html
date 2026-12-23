@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#1259c3">
 <title>نموذج الطلبيات — العبور (تجربة)</title>
 <link rel="stylesheet" href="../ui.css">
-<link rel="stylesheet" href="ot-theme.css?v=20261223e">
+<link rel="stylesheet" href="ot-theme.css?v=20261224c">
 <style>
   :root{ --p-done-line:rgba(15,123,70,.28) }
   html[data-theme="dark"]{ --p-done-line:rgba(63,174,116,.38) }
@@ -252,7 +252,7 @@
 <script src="../xlsx.full.min.js"></script>
 <script src="../data.js"></script>
 <script src="data-layer.js?v=20261223i"></script>
-<script src="i18n2.js?v=20261223p"></script>
+<script src="i18n2.js?v=20261224b"></script>
 <script src="../store.js"></script>
 <script src="exceptions.js?v=20261223n"></script>
 <script src="../search.js"></script>
@@ -318,9 +318,9 @@
   var STAGES = [
     { id: 'balances', perm: 'balances', title: 'رفع الأرصدة', native: true },
     { id: 'regions', perm: 'regions', title: 'اختيار المناطق', native: true },
-    { id: 'qty', perm: 'qty', title: 'إدخال الكميات', src: './matrix.html?b=20261224a' },
-    { id: 'confirm', perm: 'confirm', title: 'تأكيد الطلبيات', src: './confirm.html?b=20261224a' },
-    { id: 'shipping', perm: 'shipping', title: 'تأكيد الشحن', src: './shipping.html?b=20261224a' },
+    { id: 'qty', perm: 'qty', title: 'إدخال الكميات', src: './matrix.html?b=20261224b' },
+    { id: 'confirm', perm: 'confirm', title: 'تأكيد الطلبيات', src: './confirm.html?b=20261224b' },
+    { id: 'shipping', perm: 'shipping', title: 'تأكيد الشحن', src: './shipping.html?b=20261224b' },
     {
       id: 'report', perm: 'report', title: 'تقرير آخر اليوم',
       tabs: [
@@ -701,7 +701,7 @@
 
     nx.addEventListener('click', function () { next(i); });
     var bv = bd.querySelector('#balView');
-    if (bv) bv.addEventListener('click', function () { openSheet('الأرصدة', 'balances-view.html?b=20261224a'); });
+    if (bv) bv.addEventListener('click', function () { openSheet('الأرصدة', 'balances-view.html?b=20261224b'); });
     paintBody();
   }
 
@@ -829,13 +829,13 @@
       return;
     }
     if (d.uac === 'closeSheet') { $('sheet').classList.add('hidden'); $('sheetFrame').src = 'about:blank'; refreshData(); return; }
-    if (d.uac === 'openAudit') { openSheet('سجل التعديلات', 'audit.html?b=20261224a'); return; }
+    if (d.uac === 'openAudit') { openSheet('سجل التعديلات', 'audit.html?b=20261224b'); return; }
     if (d.uac === 'settings' && d.code) {
-      openSheet('الإعدادات', 'settings.html?b=20261224a&tab=items&code=' + encodeURIComponent(d.code));
+      openSheet('الإعدادات', 'settings.html?b=20261224b&tab=items&code=' + encodeURIComponent(d.code));
     }
   });
-  $('setBtn').addEventListener('click', function () { openSheet('الإعدادات', 'settings.html?b=20261224a'); });
-  $('hubBtn').addEventListener('click', function () { openSheet('مركز القيادة', 'hub.html?b=20261224a'); });
+  $('setBtn').addEventListener('click', function () { openSheet('الإعدادات', 'settings.html?b=20261224b'); });
+  $('hubBtn').addEventListener('click', function () { openSheet('مركز القيادة', 'hub.html?b=20261224b'); });
   $('sheetClose').addEventListener('click', function () { $('sheet').classList.add('hidden'); $('sheetFrame').src = 'about:blank'; refreshData(); });
 
   /* ---------- مؤشر الحفظ التلقائي (كل المراحل + الإعدادات) ---------- */

@@ -96,3 +96,8 @@ html[data-theme="dark"] .top{ background:#1C1C1E !important; border-bottom-color
 .search{ border:.5px solid var(--line) !important; background:var(--card) !important }
 .search::placeholder{ color:var(--muted) !important; opacity:1 }
 .hint .fixbtn{ border:0 !important }
+
+/* ===== الإنجليزية: أقواس الأرقام في التبويبات والشرائح تفضل في مكانها ===== */
+html[lang="en"] .tab, html[lang="en"] .ftab, html[lang="en"] .chip,
+html[lang="en"] .chip b, html[lang="en"] .seg button, html[lang="en"] .cnt,
+html[lang="en"] .pbar b, html[lang="en"] .kpi b{ unicode-bidi:plaintext; direction:ltr }

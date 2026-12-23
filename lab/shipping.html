@@ -64,6 +64,13 @@ var _l=localStorage.getItem('uac_lang_v1')||'ar';document.documentElement.lang=_
   html[dir="ltr"] .tab, html[dir="ltr"] .kpi .l, html[dir="ltr"] .ohd .tot{ direction:ltr; text-align:left }
   html[dir="ltr"] .ohd .rgn{ direction:rtl }
 </style>
+
+<style>
+/* الإنجليزية: أقواس الأرقام في التبويبات والشرائح تفضل في مكانها */
+html[lang="en"] .tab, html[lang="en"] .ftab, html[lang="en"] .chip,
+html[lang="en"] .seg button, html[lang="en"] .cnt, html[lang="en"] .kpi b{
+  unicode-bidi:plaintext; direction:ltr }
+</style>
 </head>
 <body>
 
@@ -136,7 +143,7 @@ var _l=localStorage.getItem('uac_lang_v1')||'ar';document.documentElement.lang=_
 </div>
 
 <script src="./uac-en2.js?v=20261223n"></script>
-<script src="./i18n2.js?v=20261223p"></script>
+<script src="./i18n2.js?v=20261224b"></script>
 <script src="../i18n.js?v=20261224"></script>
 <script src="../store.js?v=20261224"></script>
 <script src="../cloud.js?v=20261224"></script>
