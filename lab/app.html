@@ -81,16 +81,17 @@
   .hint{ font-size:12px; color:var(--muted); font-weight:700; text-align:center; margin-top:8px }
   .rtyp.fix{ background:var(--amber-soft); border-color:#f0d9b5; color:var(--amber); cursor:pointer; font-family:inherit; font-weight:800 }
   .hint{ display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px; margin-top:10px }
-  .baltbl{ max-height:min(52vh,400px); overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; display:flex; flex-direction:column; gap:8px; padding:4px; border:1px solid var(--line); border-radius:14px; background:var(--card-2); margin-top:8px }
-  .brow{ display:grid; grid-template-columns:1fr auto; grid-template-areas:"h d" "n n"; gap:6px 8px; align-items:center; background:var(--card); border-radius:12px; padding:9px 10px }
-  .brow .bh{ grid-area:h; min-width:0 }
-  .brow .bh b{ display:block; font-size:12px; color:var(--blue); direction:ltr; text-align:right }
-  .brow .bh span{ display:block; font-size:13.5px; font-weight:800; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
-  .brow .bwarn{ display:block; font-style:normal; font-size:11px; font-weight:800; color:var(--amber); margin-top:3px }
-  .brow .bn{ grid-area:n; display:flex; gap:6px }
-  .brow .bn label{ flex:1; min-width:0; font-size:10.5px; font-weight:700; color:var(--muted); text-align:center }
-  .brow .bn input{ display:block; width:100%; margin-top:3px; min-height:36px; border:1px solid var(--line); border-radius:9px; background:var(--card-2); font-family:inherit; font-size:13px; font-weight:800; text-align:center; color:var(--ink); direction:ltr }
-  .brow .bdel{ grid-area:d; width:30px; height:30px; border:0; border-radius:9px; background:var(--red-soft); color:var(--red); font-size:12px; font-weight:800; cursor:pointer }
+  .baltbl{ max-height:min(54vh,420px); overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; border:1px solid var(--line); border-radius:12px; background:var(--card); margin-top:8px }
+  .bhead, .brow{ display:grid; grid-template-columns:56px 1fr 52px 44px 52px 22px; align-items:center; gap:4px; padding:0 8px }
+  .bhead{ position:sticky; top:0; z-index:1; height:30px; background:var(--card-2); border-bottom:1px solid var(--line); font-size:10.5px; font-weight:800; color:var(--muted); text-align:center }
+  .bhead span:first-child, .bhead span:nth-child(2){ text-align:right }
+  .brow{ height:40px; border-bottom:.5px solid var(--line) }
+  .brow:last-child{ border-bottom:0 }
+  .brow.bad{ background:var(--amber-soft) }
+  .brow .bc{ font-size:11px; font-weight:800; color:var(--blue); direction:ltr; text-align:right; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+  .brow .bnm{ font-size:12.5px; font-weight:700; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+  .brow input{ width:100%; height:28px; min-height:0; border:1px solid var(--line); border-radius:8px; background:var(--card-2); font-family:inherit; font-size:12px; font-weight:800; text-align:center; color:var(--ink); direction:ltr; padding:0 3px }
+  .brow .bdel{ width:22px; height:22px; border:0; border-radius:7px; background:var(--red-soft); color:var(--red); font-size:11px; font-weight:800; cursor:pointer; padding:0 }
   .hint .fixbtn{ border:1px solid #f0d9b5; background:var(--amber-soft); color:var(--amber); border-radius:10px; padding:8px 11px; font-family:inherit; font-size:12px; font-weight:800; cursor:pointer }
   .kpis{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:11px }
   .k{ border:1px solid var(--line); border-radius:13px; padding:10px 12px; background:var(--card-2) }
@@ -523,6 +524,7 @@
       '<label class="bigbtn ghost" for="balFile" style="cursor:pointer">' +
       (balInfo() ? 'استبدال ملف الأرصدة' : 'اختار ملف الأرصدة (Excel)') + '</label>' +
       '<input type="file" id="balFile" accept=".xlsx,.xls,.csv" style="display:none">' +
+      '<input class="search" id="balSearch" placeholder="ابحث بالكود أو باسم الصنف…" autocomplete="off">' +
       '<div id="balBody"></div>' +
       '<div class="stagebar"><button class="bigbtn" id="balNext" type="button" disabled>تمام، كمّل لاختيار المناطق ›</button></div>';
     var body = bd.querySelector('#balBody'), nx = bd.querySelector('#balNext');
@@ -548,23 +550,23 @@
         (bad ? ' · ' + ar(bad) + ' سطر من غير أرقام' : '') +
         (b.stats && b.stats.skipped ? ' · ' + ar(b.stats.skipped) + ' سطر اتجاهل (عنوان/إجمالي)' : '') +
         (b.stats && b.stats.dups ? ' · ' + ar(b.stats.dups) + ' كود مكرر' : '') + '</div>' +
-        '<input class="search" id="balSearch" placeholder="ابحث بالكود أو باسم الصنف…" autocomplete="off" value="' + esc(balQ) + '">' +
-        '<div class="baltbl">' + rows.map(function (r) {
-          return '<div class="brow" data-code="' + esc(r.code) + '">' +
-            '<div class="bh"><b>' + esc(r.code) + '</b><span>' + esc(r.name || '—') + '</span>' +
-            (r.noNums ? '<em class="bwarn">من غير أرقام — عدّلها أو شيلها</em>' : '') + '</div>' +
-            '<div class="bn">' +
-            '<label>بعد التحميل<input data-f="after" inputmode="numeric" value="' + (r.after === null ? '' : r.after) + '"></label>' +
-            '<label>متوقع<input data-f="expected" inputmode="numeric" value="' + (r.expected === null ? '' : r.expected) + '"></label>' +
-            '<label>الإجمالي<input data-f="total" inputmode="numeric" value="' + (r.total === null ? '' : r.total) + '"></label>' +
-            '</div>' +
-            '<button class="bdel" type="button" data-del="1" title="شيل السطر">✕</button>' +
+        '<div class="baltbl">' +
+        '<div class="bhead"><span>الكود</span><span>الصنف</span><span>بعد التحميل</span><span>متوقع</span><span>الإجمالي</span><span></span></div>' +
+        rows.map(function (r) {
+          return '<div class="brow' + (r.noNums ? ' bad' : '') + '" data-code="' + esc(r.code) + '">' +
+            '<span class="bc">' + esc(r.code) + '</span>' +
+            '<span class="bnm" title="' + esc(r.name || '') + '">' + esc(r.name || '—') + '</span>' +
+            '<input data-f="after" inputmode="numeric" value="' + (r.after === null ? '' : r.after) + '">' +
+            '<input data-f="expected" inputmode="numeric" value="' + (r.expected === null ? '' : r.expected) + '">' +
+            '<input data-f="total" inputmode="numeric" value="' + (r.total === null ? '' : r.total) + '">' +
+            '<button class="bdel" type="button" data-del="1" title="حذف السطر">✕</button>' +
             '</div>';
         }).join('') + (rows.length ? '' : '<div class="hint">مفيش سطر بالبحث ده</div>') + '</div>';
       nx.disabled = !b.rows.length;
-      var sr = body.querySelector('#balSearch');
-      sr.addEventListener('input', function () { balQ = sr.value; var v = sr.value; paintBody(); var f = body.querySelector('#balSearch'); if (f) { f.value = v; f.focus(); } });
     }
+    var sr = bd.querySelector('#balSearch');
+    sr.value = balQ;
+    sr.addEventListener('input', function () { balQ = sr.value; paintBody(); });
 
     body.addEventListener('input', function (e) {
       var inp = e.target.closest('input[data-f]'); if (!inp) return;
