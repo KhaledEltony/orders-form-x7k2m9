@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1259c3">
+<title>الإعدادات — العبور (تجربة)</title>
+<link rel="stylesheet" href="../ui.css">
+<style>
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent }
+  body{ margin:0; background:var(--bg); padding:0 0 30px; font-family:inherit; overflow-x:hidden }
+  .top{ position:sticky; top:0; z-index:30; background:var(--card); border-bottom:1px solid var(--line); padding:10px 12px }
+  .top h1{ font-size:15px; margin:0 0 8px }
+  .tabs{ display:flex; gap:7px; overflow-x:auto; scrollbar-width:none }
+  .tabs::-webkit-scrollbar{ display:none }
+  .tab{ flex:none; border:1px solid var(--line); background:var(--card); color:#2b3a52; border-radius:999px; padding:10px 14px; font-size:12.5px; font-weight:800; font-family:inherit; cursor:pointer; min-height:42px }
+  .tab.on{ background:var(--blue); border-color:var(--blue); color:#fff }
+  .wrap{ max-width:900px; margin:11px auto; padding:0 12px }
+  .pane{ display:none }
+  .pane.on{ display:block }
+  .search{ width:100%; min-width:0; min-height:48px; border:1px solid var(--line); border-radius:13px; background:var(--card); padding:0 13px; font-family:inherit; font-size:15px; color:var(--ink); margin-bottom:10px }
+
+  /* الصلاحيات */
+  .ucard{ background:var(--card); border:1px solid var(--line); border-radius:15px; padding:12px 13px; margin-bottom:9px }
+  .ucard.owner{ border-color:var(--blue-line); background:var(--blue-soft) }
+  .uhead{ display:flex; align-items:center; gap:8px }
+  .uhead input{ flex:1; min-width:0; width:100%; min-height:44px; border:1px solid var(--line); border-radius:11px; padding:0 11px; font-family:inherit; font-size:14.5px; font-weight:800; background:var(--card); color:var(--ink) }
+  .uhead select{ min-height:44px; border:1px solid var(--line); border-radius:11px; padding:0 9px; font-family:inherit; font-size:13px; font-weight:700; background:var(--card); color:var(--ink) }
+  .uhead .del{ width:44px; height:44px; border-radius:11px; border:1px solid var(--line); background:var(--card); color:#b3261e; font-size:16px; cursor:pointer }
+  .uhead .del[disabled]{ opacity:.35 }
+  .perms{ display:grid; grid-template-columns:1fr; gap:6px; margin-top:10px }
+  .perm{ display:flex; align-items:center; gap:9px; border:1px solid var(--line); border-radius:11px; padding:9px 11px; background:var(--card); min-height:46px; cursor:pointer }
+  .perm input{ width:21px; height:21px; accent-color:var(--blue); margin:0 }
+  .perm .t{ flex:1; font-size:13.5px; font-weight:700 }
+  .perm .r{ font-size:11px; color:var(--muted); font-weight:700 }
+  .perm.off{ opacity:.55 }
+  .add{ width:100%; min-height:50px; border-radius:13px; border:1px dashed var(--blue-line); background:var(--card); color:var(--blue-2); font-family:inherit; font-size:14.5px; font-weight:800; cursor:pointer }
+
+  /* الأصناف */
+  .icard{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:11px 12px; margin-bottom:8px }
+  .icard .hd{ display:flex; align-items:center; gap:8px; margin-bottom:9px }
+  .icard .cd{ font-size:12px; font-weight:800; color:var(--blue-2); background:var(--blue-soft); border:1px solid var(--blue-line); border-radius:8px; padding:3px 7px }
+  .icard .nm{ flex:1; min-width:0; font-size:13.5px; font-weight:800; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+  .fields{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px }
+  .fld{ display:flex; flex-direction:column; gap:4px }
+  .fld label{ font-size:11.5px; color:var(--muted); font-weight:700 }
+  .fld input{ width:100%; min-width:0; min-height:46px; border:1px solid var(--line); border-radius:11px; padding:0 10px; font-family:inherit; font-size:15px; font-weight:700; background:var(--card); color:var(--ink); text-align:center }
+  .icard .calc{ margin-top:8px; font-size:12px; color:var(--muted); font-weight:700 }
+
+  /* المناطق */
+  .rrow{ display:flex; align-items:center; gap:9px; background:var(--card); border:1px solid var(--line); border-radius:13px; padding:10px 12px; margin-bottom:7px }
+  .rrow .nm{ flex:1; min-width:0; font-size:14px; font-weight:800; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+  .seg{ display:flex; gap:5px; flex:none }
+  .seg button{ min-height:42px; border:1px solid var(--line); background:var(--card); color:var(--muted); border-radius:10px; padding:0 12px; font-family:inherit; font-size:12.5px; font-weight:800; cursor:pointer }
+  .seg button.on{ background:var(--blue); border-color:var(--blue); color:#fff }
+  .seg button.on.agent{ background:#1c6b31; border-color:#1c6b31 }
+  .hint{ font-size:12px; color:var(--muted); font-weight:700; text-align:center; margin:8px 0 }
+  .toast{ position:fixed; left:50%; transform:translateX(-50%); bottom:calc(16px + env(safe-area-inset-bottom)); background:#15233b; color:#fff; padding:10px 14px; border-radius:11px; font-size:13px; font-weight:700; z-index:90 }
+  .toast.hidden{ display:none }
+  @media (min-width:680px){ .perms{ grid-template-columns:1fr 1fr } .fields{ grid-template-columns:repeat(4,minmax(0,1fr)) } }
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>الإعدادات</h1>
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-p="perms" type="button">الصلاحيات</button>
+    <button class="tab" data-p="items" type="button">الستاندرد والقيم</button>
+    <button class="tab" data-p="regions" type="button">المناطق</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="pane on" id="pane-perms">
+    <div id="users"></div>
+    <button class="add" id="addUser" type="button">+ إضافة مستخدم</button>
+    <div class="hint">اللي مش متعلّم له بيختفي خالص من شاشته. خالد دايمًا شايف كل حاجة.</div>
+  </div>
+
+  <div class="pane" id="pane-items">
+    <input class="search" id="isearch" placeholder="ابحث بالكود أو باسم الصنف…" autocomplete="off">
+    <div class="hint" id="icount"></div>
+    <div id="items"></div>
+  </div>
+
+  <div class="pane" id="pane-regions">
+    <input class="search" id="rsearch" placeholder="ابحث باسم المنطقة أو الوكيل…" autocomplete="off">
+    <div class="hint" id="rcount"></div>
+    <div id="regions"></div>
+  </div>
+</div>
+<div class="toast hidden" id="toast"></div>
+
+<script src="../data.js"></script>
+<script src="../store.js"></script>
+<script src="../search.js"></script>
+<script>
+(function () {
+  'use strict';
+  var D = window.DATA || { items: [], regions: [] };
+  var U = window.UacStore || {};
+  var ITEMS = D.items || [], REGIONS = D.regions || [];
+  var USERS_KEY = 'uac_users_v1';
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  var tT; function toast(m) { var t = $('toast'); t.textContent = m; t.classList.remove('hidden'); clearTimeout(tT); tT = setTimeout(function () { t.classList.add('hidden'); }, 1600); }
+  function norm(s) { return String(s || '').toLowerCase().replace(/[\u064B-\u0652\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/[ىئ]/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/گ/g, 'ك').replace(/[^\p{L}\p{N}]+/gu, ' ').trim(); }
+
+  try { if (window.self !== window.top) { var h = document.querySelector('.top h1'); if (h) h.style.display = 'none'; } } catch (e) { }
+
+  /* ---------- تابات ---------- */
+  $('tabs').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-p]'); if (!b) return;
+    [].slice.call(document.querySelectorAll('.tab')).forEach(function (x) { x.classList.toggle('on', x === b); });
+    [].slice.call(document.querySelectorAll('.pane')).forEach(function (p) { p.classList.toggle('on', p.id === 'pane-' + b.getAttribute('data-p')); });
+  });
+
+  /* ---------- ١) الصلاحيات ---------- */
+  var PERMS = [
+    ['balances', 'ملف الأرصدة'], ['regions', 'مناطق اليوم'], ['qty', 'إدخال الكميات'],
+    ['confirm', 'تأكيد الطلبيات'], ['shipping', 'تأكيد الشحن'], ['inventory', 'الجرد'],
+    ['status', 'لوحة الحالة'], ['report', 'تقرير آخر اليوم'], ['export', 'تصدير PDF / إكسل'],
+    ['settings', 'الإعدادات']
+  ];
+  var ROLES = [['entry', 'أمين مخزن'], ['ship', 'مسؤول شحن'], ['admin', 'مدير']];
+  function allPerms(v) { var o = {}; PERMS.forEach(function (p) { o[p[0]] = v; }); return o; }
+  function loadUsers() {
+    try { var r = JSON.parse(localStorage.getItem(USERS_KEY) || 'null'); if (Array.isArray(r) && r.length) return r; } catch (e) { }
+    return [
+      { id: 'owner', name: 'خالد', role: 'admin', owner: true, perms: allPerms(true) },
+      { id: 'u1', name: 'أمين المخزن', role: 'entry', perms: { balances: true, regions: true, qty: true, confirm: true } },
+      { id: 'u2', name: 'مسؤول الشحن', role: 'ship', perms: { shipping: true, inventory: true, export: true } },
+      { id: 'u3', name: 'مدير', role: 'admin', perms: { regions: true, report: true, status: true, export: true } }
+    ];
+  }
+  var users = loadUsers();
+  if (!users.some(function (u) { return u.owner; })) users.unshift(loadUsers()[0]);
+  function saveUsers() { try { localStorage.setItem(USERS_KEY, JSON.stringify(users)); } catch (e) { } }
+  saveUsers();
+
+  function renderUsers() {
+    $('users').innerHTML = users.map(function (u, i) {
+      var role = ROLES.map(function (r) { return '<option value="' + r[0] + '"' + (u.role === r[0] ? ' selected' : '') + '>' + r[1] + '</option>'; }).join('');
+      var perms = PERMS.map(function (p) {
+        var on = u.owner ? true : !!(u.perms && u.perms[p[0]]);
+        return '<label class="perm' + (on ? '' : ' off') + '">' +
+          '<input type="checkbox" data-u="' + i + '" data-p="' + p[0] + '"' + (on ? ' checked' : '') + (u.owner ? ' disabled' : '') + '>' +
+          '<span class="t">' + p[1] + '</span>' + (u.owner ? '<span class="r">دايمًا</span>' : '') + '</label>';
+      }).join('');
+      return '<div class="ucard' + (u.owner ? ' owner' : '') + '">' +
+        '<div class="uhead">' +
+        '<input type="text" data-name="' + i + '" value="' + esc(u.name) + '"' + (u.owner ? ' readonly' : '') + '>' +
+        '<select data-role="' + i + '"' + (u.owner ? ' disabled' : '') + '>' + role + '</select>' +
+        '<button class="del" type="button" data-del="' + i + '"' + (u.owner ? ' disabled' : '') + '>×</button>' +
+        '</div><div class="perms">' + perms + '</div></div>';
+    }).join('');
+  }
+  $('users').addEventListener('change', function (e) {
+    var t = e.target;
+    if (t.hasAttribute('data-p')) {
+      var i = +t.getAttribute('data-u'); users[i].perms = users[i].perms || {};
+      users[i].perms[t.getAttribute('data-p')] = t.checked; saveUsers(); renderUsers();
+    } else if (t.hasAttribute('data-role')) { users[+t.getAttribute('data-role')].role = t.value; saveUsers(); }
+    else if (t.hasAttribute('data-name')) { users[+t.getAttribute('data-name')].name = t.value; saveUsers(); }
+  });
+  $('users').addEventListener('click', function (e) {
+    var d = e.target.closest('[data-del]'); if (!d) return;
+    var i = +d.getAttribute('data-del'); if (users[i].owner) return;
+    users.splice(i, 1); saveUsers(); renderUsers(); toast('اتحذف');
+  });
+  $('addUser').addEventListener('click', function () {
+    users.push({ id: 'u' + Date.now(), name: 'مستخدم جديد', role: 'entry', perms: { regions: true, qty: true } });
+    saveUsers(); renderUsers();
+    var ins = $('users').querySelectorAll('[data-name]'); if (ins.length) ins[ins.length - 1].focus();
+  });
+
+  /* ---------- ٢) الستاندرد والقيم ---------- */
+  var isearch = '';
+  function nameOf(it) { var c = U.itemCfg(it.code); return c.name || it.name || ''; }
+  function renderItems() {
+    var q = isearch.trim();
+    var list = ITEMS.filter(function (it) {
+      if (!q) return true;
+      if (window.UacSearch) return UacSearch.matches(q, nameOf(it), it.code);
+      return norm(it.code).indexOf(norm(q)) !== -1 || norm(nameOf(it)).indexOf(norm(q)) !== -1;
+    });
+    $('icount').textContent = '· ' + ar(list.length) + ' من ' + ar(ITEMS.length) + ' صنف';
+    $('items').innerHTML = list.map(function (it) {
+      var c = U.itemCfg(it.code);
+      var per = c.perDisplay != null ? c.perDisplay : '';
+      var dps = c.dispPerShrink != null ? c.dispPerShrink : '';
+      var pal = c.palletStd != null ? c.palletStd : (it.std != null ? it.std : '');
+      var price = c.price != null ? c.price : '';
+      var perShrink = (Number(per) > 0 && Number(dps) > 0) ? (Number(per) * Number(dps)) : 0;
+      return '<div class="icard" data-code="' + esc(it.code) + '">' +
+        '<div class="hd"><span class="cd">' + esc(it.code) + '</span><span class="nm">' + esc(nameOf(it)) + '</span></div>' +
+        '<div class="fields">' +
+        '<div class="fld"><label>العدد (وحدات في الديسبلاي)</label><input data-f="perDisplay" inputmode="numeric" value="' + esc(per) + '" placeholder="—"></div>' +
+        '<div class="fld"><label>الشرينكة (ديسبلاي)</label><input data-f="dispPerShrink" inputmode="numeric" value="' + esc(dps) + '" placeholder="—"></div>' +
+        '<div class="fld"><label>ستاندرد البالته</label><input data-f="palletStd" inputmode="numeric" value="' + esc(pal) + '" placeholder="—"></div>' +
+        '<div class="fld"><label>السعر / القيمة</label><input data-f="price" inputmode="decimal" value="' + esc(price) + '" placeholder="—"></div>' +
+        '</div>' +
+        '<div class="calc">' + (perShrink ? ('الشرينكة = ' + ar(perShrink) + ' وحدة') : 'الشرينكة لسه مش متظبطة') + (Number(price) > 0 ? (' · قيمة الشرينكة ≈ ' + ar((perShrink * Number(price)).toLocaleString('en-US'))) : '') + '</div>' +
+        '</div>';
+    }).join('');
+  }
+  $('items').addEventListener('input', function (e) {
+    var inp = e.target; if (!inp || !inp.getAttribute) return;
+    var f = inp.getAttribute('data-f'); if (!f) return;
+    var card = inp.closest('.icard'), code = card.getAttribute('data-code'), patch = {};
+    if (f === 'price') {
+      var v = String(inp.value).replace(/[^\d.]/g, '');
+      patch.price = v === '' ? null : Number(v);
+    } else {
+      var n = String(inp.value).replace(/[^\d]/g, '');
+      patch[f] = n === '' ? null : Number(n);
+    }
+    try { U.setItemCfg(code, patch); } catch (err) { toast('مش عرفت أحفظ'); return; }
+    var c = U.itemCfg(code);
+    var per = Number(c.perDisplay) || 0, dps = Number(c.dispPerShrink) || 0, price = Number(c.price) || 0;
+    var perShrink = per * dps;
+    card.querySelector('.calc').textContent = (perShrink ? ('الشرينكة = ' + ar(perShrink) + ' وحدة') : 'الشرينكة لسه مش متظبطة')
+      + (price > 0 ? (' · قيمة الشرينكة ≈ ' + ar((perShrink * price).toLocaleString('en-US'))) : '');
+    toast('اتحفظ');
+  });
+  $('isearch').addEventListener('input', function () { isearch = this.value; renderItems(); });
+
+  /* ---------- ٣) المناطق ---------- */
+  var rsearch = '';
+  function typeOf(n) { try { return U.regionType ? U.regionType(n) : ''; } catch (e) { return ''; } }
+  function renderRegions() {
+    var q = rsearch.trim();
+    var list = REGIONS.filter(function (r) {
+      if (!q) return true;
+      if (window.UacSearch) return UacSearch.matches(q, r.name);
+      return norm(r.name).indexOf(norm(q)) !== -1;
+    });
+    var c = { complex: 0, agent: 0, none: 0 };
+    REGIONS.forEach(function (r) { var t = typeOf(r.name); if (t === 'complex') c.complex++; else if (t === 'agent') c.agent++; else c.none++; });
+    $('rcount').textContent = ar(REGIONS.length) + ' منطقة · مجمعات ' + ar(c.complex) + ' · وكلاء ' + ar(c.agent) + ' · من غير نوع ' + ar(c.none);
+    $('regions').innerHTML = list.map(function (r) {
+      var t = typeOf(r.name);
+      return '<div class="rrow" data-r="' + esc(r.name) + '">' +
+        '<span class="nm">' + esc(r.name) + '</span>' +
+        '<span class="seg">' +
+        '<button type="button" data-t="complex" class="' + (t === 'complex' ? 'on' : '') + '">مجمع</button>' +
+        '<button type="button" data-t="agent" class="' + (t === 'agent' ? 'on agent' : '') + '">وكيل</button>' +
+        '</span></div>';
+    }).join('');
+  }
+  $('regions').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-t]'); if (!b) return;
+    var row = b.closest('[data-r]'), name = row.getAttribute('data-r');
+    try { U.setRegionType(name, b.getAttribute('data-t')); } catch (err) { toast('مش عرفت أحفظ'); return; }
+    toast('«' + name + '» بقى ' + (b.getAttribute('data-t') === 'complex' ? 'مجمع' : 'وكيل'));
+    renderRegions();
+  });
+  $('rsearch').addEventListener('input', function () { rsearch = this.value; renderRegions(); });
+
+  renderUsers(); renderItems(); renderRegions();
+})();
+</script>
+</body>
+</html>

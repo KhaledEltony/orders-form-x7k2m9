@@ -103,7 +103,7 @@
   </div>
   <div class="row2">
     <button class="chip" id="balBtn" type="button">ملف الأرصدة</button>
-    <a class="chip gray" href="users.html">المستخدمون والصلاحيات</a>
+    <button class="chip gray" id="setBtn" type="button">الإعدادات ⚙</button>
     <button class="chip" id="prog" type="button">المرحلة ١ من ٥</button>
   </div>
 </div>
@@ -228,6 +228,7 @@
       });
     });
     $('balBtn').style.display = can('balances') ? '' : 'none';
+    $('setBtn').style.display = can('settings') ? '' : 'none';
     paint();
   }
 
@@ -427,6 +428,7 @@
     setTimeout(function () { fr.src = src; }, 30);
   }
   $('balBtn').addEventListener('click', function () { openSheet('ملف الأرصدة', '../balances.html'); });
+  $('setBtn').addEventListener('click', function () { openSheet('الإعدادات', 'settings.html'); });
   $('sheetClose').addEventListener('click', function () { $('sheet').classList.add('hidden'); $('sheetFrame').src = 'about:blank'; });
 
   $('prog').addEventListener('click', function () {
