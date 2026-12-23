@@ -244,7 +244,7 @@
 <script src="../xlsx.full.min.js"></script>
 <script src="../data.js"></script>
 <script src="data-layer.js?v=20261223i"></script>
-<script src="i18n2.js?v=20261223i"></script>
+<script src="i18n2.js?v=20261223j"></script>
 <script src="../store.js"></script>
 <script src="../search.js"></script>
 <script>
@@ -309,8 +309,8 @@
   var STAGES = [
     { id: 'balances', perm: 'balances', title: 'رفع الأرصدة', native: true },
     { id: 'regions', perm: 'regions', title: 'اختيار المناطق', native: true },
-    { id: 'qty', perm: 'qty', title: 'إدخال الكميات', src: './matrix.html?b=20261223i' },
-    { id: 'confirm', perm: 'confirm', title: 'تأكيد الطلبيات', src: './confirm.html?b=20261223i' },
+    { id: 'qty', perm: 'qty', title: 'إدخال الكميات', src: './matrix.html?b=20261223j' },
+    { id: 'confirm', perm: 'confirm', title: 'تأكيد الطلبيات', src: './confirm.html?b=20261223j' },
     { id: 'shipping', perm: 'shipping', title: 'تأكيد الشحن', src: '../shipping.html' },
     {
       id: 'report', perm: 'report', title: 'تقرير آخر اليوم',
@@ -682,7 +682,7 @@
 
     nx.addEventListener('click', function () { next(i); });
     var bv = bd.querySelector('#balView');
-    if (bv) bv.addEventListener('click', function () { openSheet('الأرصدة', 'balances-view.html?b=20261223i'); });
+    if (bv) bv.addEventListener('click', function () { openSheet('الأرصدة', 'balances-view.html?b=20261223j'); });
     paintBody();
   }
 
@@ -796,10 +796,10 @@
       return;
     }
     if (d.uac === 'settings' && d.code) {
-      openSheet('الإعدادات', 'settings.html?b=20261223i&tab=items&code=' + encodeURIComponent(d.code));
+      openSheet('الإعدادات', 'settings.html?b=20261223j&tab=items&code=' + encodeURIComponent(d.code));
     }
   });
-  $('setBtn').addEventListener('click', function () { openSheet('الإعدادات', 'settings.html?b=20261223i'); });
+  $('setBtn').addEventListener('click', function () { openSheet('الإعدادات', 'settings.html?b=20261223j'); });
   $('sheetClose').addEventListener('click', function () { $('sheet').classList.add('hidden'); $('sheetFrame').src = 'about:blank'; refreshData(); });
 
   /* ---------- مؤشر الحفظ التلقائي (كل المراحل + الإعدادات) ---------- */

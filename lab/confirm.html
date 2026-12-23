@@ -14,7 +14,13 @@
   body{ background:var(--bg); }
   .wrap{ max-width:1000px; margin:0 auto; padding:14px 12px 90px }
   .step{ background:var(--card); border:1px solid var(--line); border-radius:16px; padding:12px 13px; margin-bottom:11px }
-  .step h2{ font-size:15px; font-weight:800; margin:0 0 2px; color:var(--ink); display:flex; align-items:center; gap:8px }
+  .step .sh{ display:flex; align-items:center; gap:8px; cursor:pointer; padding:0; margin:0 0 2px }
+  .step .cv{ margin-inline-start:auto; color:var(--muted); font-size:13px; transition:transform .15s }
+  .step.on .cv{ transform:rotate(180deg) }
+  .step .bd2{ display:none }
+  .step.on .bd2{ display:block }
+  .step{ padding:10px 12px }
+  .step h2{ font-size:15px; font-weight:800; margin:0; color:var(--ink); display:flex; align-items:center; gap:8px }
   .step h2 .n{ width:24px; height:24px; border-radius:8px; background:var(--blue); color:#fff; font-size:12px; display:inline-flex; align-items:center; justify-content:center; flex:none }
   .step p.ex{ font-size:12px; color:var(--muted); font-weight:600; margin:0 0 10px; line-height:1.5 }
   .orow{ display:grid; grid-template-columns:1fr auto; gap:8px; align-items:center; padding:9px 10px; border:1px solid var(--line); border-radius:12px; margin-bottom:7px; background:var(--card-2) }
@@ -65,28 +71,36 @@
     <div style="font-size:17px;font-weight:800;color:var(--ink)">تأكيد الطلبيات</div>
     <div style="font-size:11.5px;color:var(--muted);font-weight:700" id="dayline"></div>
   </div>
-  <div class="step">
-    <h2><span class="n">١</span> اختار الطلبية</h2>
-    <p class="ex">كل صف تحت = طلبية منطقة واحدة. الرقم اللي جانبها عدد الأصناف، واللي بعده إجمالي الفرط. اختار الطلبية اللي عايز تعدلها.</p>
-    <div id="list"></div>
+  <div class="step on" data-step="1">
+    <div class="sh" data-tog="1"><h2><span class="n">١</span> اختار الطلبية</h2><span class="cv">⌄</span></div>
+    <div class="bd2">
+      <p class="ex">كل صف تحت = طلبية منطقة واحدة. الرقم اللي جانبها عدد الأصناف، واللي بعده إجمالي الفرط. اختار الطلبية اللي عايز تعدلها.</p>
+      <div id="list"></div>
+    </div>
   </div>
 
-  <div class="step">
-    <h2><span class="n">٢</span> عدّل أصناف الطلبية</h2>
-    <p class="ex">من زرار «تعديل» بتفتح نافذة فيها أكواد الطلبية: تغيّر الكمية، تحذف صنف، أو تضيف كود جديد بالكمية.</p>
-    <div id="editHint" class="empty">اختار «تعديل» من أي طلبية فوق.</div>
+  <div class="step" data-step="2">
+    <div class="sh" data-tog="2"><h2><span class="n">٢</span> عدّل أصناف الطلبية</h2><span class="cv">⌄</span></div>
+    <div class="bd2">
+      <p class="ex">من زرار «تعديل» بتفتح نافذة فيها أكواد الطلبية: تغيّر الكمية، تحذف صنف، أو تضيف كود جديد بالكمية.</p>
+      <div id="editHint" class="empty">اختار «تعديل» من أي طلبية فوق.</div>
+    </div>
   </div>
 
-  <div class="step">
-    <h2><span class="n">٣</span> أكّد الطلبية</h2>
-    <p class="ex">لما الأصناف والكميات تبقى مظبوطة، اضغط «تأكيد» على الطلبية. الطلبية المؤكدة بتتحول للأخضر وبتتفتح للمرحلة اللي بعدها.</p>
-    <div id="confirmHint" class="empty">لسه مفيش طلبية مؤكدة.</div>
+  <div class="step" data-step="3">
+    <div class="sh" data-tog="3"><h2><span class="n">٣</span> أكّد الطلبية</h2><span class="cv">⌄</span></div>
+    <div class="bd2">
+      <p class="ex">لما الأصناف والكميات تبقى مظبوطة، اضغط «تأكيد» على الطلبية. الطلبية المؤكدة بتتحول للأخضر وبتتفتح للمرحلة اللي بعدها.</p>
+      <div id="confirmHint" class="empty">لسه مفيش طلبية مؤكدة.</div>
+    </div>
   </div>
 
-  <div class="step">
-    <h2><span class="n">٤</span> راجع قبل ما تكمّل</h2>
-    <p class="ex">السطر ده بيجمع لك الصورة: كام طلبية، كام صنف، وكام فرط في اليوم كله.</p>
-    <div class="sum" id="sum"></div>
+  <div class="step" data-step="4">
+    <div class="sh" data-tog="4"><h2><span class="n">٤</span> راجع قبل ما تكمّل</h2><span class="cv">⌄</span></div>
+    <div class="bd2">
+      <p class="ex">السطر ده بيجمع لك الصورة: كام طلبية، كام صنف، وكام فرط في اليوم كله.</p>
+      <div class="sum" id="sum"></div>
+    </div>
   </div>
 </div>
 
@@ -224,13 +238,13 @@
         U.setStatus(date, rn, 'draft');
         render();
       }
-      openEdit(rn); return;
+      openStep(2); openEdit(rn); return;
     }
     if (cf) {
       var r = cf.getAttribute('data-cf'), st = U.status(date, r);
       if (st === 'draft') { U.setStatus(date, r, 'confirmed'); toast('اتأكدت طلبية «' + r + '»'); }
       else { U.setStatus(date, r, 'draft'); toast('اتلغى تأكيد «' + r + '»'); }
-      render(); return;
+      render(); openStep(3); return;
     }
     if (dl) {
       var r2 = dl.getAttribute('data-dl');
@@ -242,6 +256,21 @@
   });
 
   $('dayline').textContent = 'مشروع العبور · ' + date;
+  /* ---------- الأكورديون: خطوة واحدة مفتوحة ---------- */
+  function openStep(n) {
+    [].forEach.call(document.querySelectorAll('.step'), function (el) {
+      el.classList.toggle('on', el.getAttribute('data-step') === String(n));
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-tog]');
+    if (!t) return;
+    var n = t.getAttribute('data-tog');
+    var el = document.querySelector('.step[data-step="' + n + '"]');
+    if (el && el.classList.contains('on')) { el.classList.remove('on'); return; }
+    openStep(n);
+  });
+
   render();
 })();
 </script>
