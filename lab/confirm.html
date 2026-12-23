@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>تأكيد الطلبيات</title>
+<base href="../">
+<script>try{var t=localStorage.getItem('uac_theme_v1')||'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+<link rel="stylesheet" href="ui.css?v=20261224">
+<link rel="stylesheet" href="lab/ot-theme.css?v=20261224">
+<style>
+  :root{ --ok:#34C759; --warn:#FF9500; }
+  body{ background:var(--bg); }
+  .wrap{ max-width:1000px; margin:0 auto; padding:14px 12px 90px }
+  .step{ background:var(--card); border:1px solid var(--line); border-radius:16px; padding:12px 13px; margin-bottom:11px }
+  .step h2{ font-size:15px; font-weight:800; margin:0 0 2px; color:var(--ink); display:flex; align-items:center; gap:8px }
+  .step h2 .n{ width:24px; height:24px; border-radius:8px; background:var(--blue); color:#fff; font-size:12px; display:inline-flex; align-items:center; justify-content:center; flex:none }
+  .step p.ex{ font-size:12px; color:var(--muted); font-weight:600; margin:0 0 10px; line-height:1.5 }
+  .orow{ display:grid; grid-template-columns:1fr auto; gap:8px; align-items:center; padding:9px 10px; border:1px solid var(--line); border-radius:12px; margin-bottom:7px; background:var(--card-2) }
+  .orow .nm{ font-size:13.5px; font-weight:800; color:var(--ink); white-space:normal; line-height:1.25; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden }
+  .orow .mt{ font-size:11px; color:var(--muted); font-weight:700; margin-top:2px; direction:rtl }
+  .orow .mt b{ color:var(--ink); font-weight:800; direction:ltr; display:inline-block }
+  .orow .acts{ display:flex; gap:6px; flex:none }
+  @media(max-width:560px){ .orow{ grid-template-columns:1fr } .orow .acts{ justify-content:flex-start } }
+  .obtn{ border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:9px; padding:6px 10px; font-size:12px; font-weight:800; font-family:inherit; cursor:pointer }
+  .obtn.ed{ color:var(--blue); border-color:var(--blue-line); background:var(--blue-soft) }
+  .obtn.dl{ color:#c0392b; border-color:#f3c9c4; background:#fdf0ee }
+  .chip{ font-size:10.5px; font-weight:800; border-radius:999px; padding:3px 8px; border:1px solid var(--line); color:var(--muted); background:var(--card) }
+  .chip.ok{ color:var(--ok); border-color:#bfe8cd; background:#eefaf1 }
+  .chip.wr{ color:var(--warn); border-color:#f5dcb5; background:#fff7ea }
+  .empty{ text-align:center; color:var(--muted); font-size:12.5px; font-weight:700; padding:16px }
+  .sum{ font-size:12.5px; font-weight:800; color:var(--muted); line-height:1.9 }
+  .sum span{ display:inline-block; white-space:nowrap; margin-inline-end:12px }
+  .sum b{ color:var(--ink); direction:ltr }
+  /* modal */
+  .msk{ position:fixed; inset:0; background:rgba(10,16,28,.42); display:none; z-index:90; align-items:flex-end; justify-content:center }
+  .msk.on{ display:flex }
+  .mod{ background:var(--card); width:100%; max-width:620px; border-radius:18px 18px 0 0; max-height:88vh; display:flex; flex-direction:column; overflow:hidden }
+  @media(min-width:700px){ .msk{ align-items:center } .mod{ border-radius:18px } }
+  .mod .mh{ padding:13px 14px 9px; border-bottom:1px solid var(--line) }
+  .mod .mh .t{ font-size:15px; font-weight:800; color:var(--ink) }
+  .mod .mh .s{ font-size:11.5px; color:var(--muted); font-weight:700; margin-top:3px }
+  .mod .mb{ padding:10px 14px; overflow:auto }
+  .mrow{ display:grid; grid-template-columns:1fr 92px 30px; gap:7px; align-items:center; padding:6px 0; border-bottom:1px solid var(--line) }
+  .mrow .c{ font-size:11px; font-weight:800; color:var(--blue); direction:ltr; text-align:right }
+  .mrow .i{ font-size:12px; font-weight:700; color:var(--ink); line-height:1.3 }
+  .mrow input{ width:100%; height:30px; border:1px solid var(--line); border-radius:8px; background:var(--card-2); color:var(--ink); font-size:13px; font-weight:800; text-align:center; direction:ltr; font-family:inherit }
+  .mrow .x{ width:26px; height:26px; border:0; border-radius:8px; background:var(--fill); color:var(--muted); font-size:13px; cursor:pointer }
+  .addbar{ display:grid; grid-template-columns:1fr 84px auto; gap:6px; margin-top:10px }
+  .addbar input{ height:34px; border:1px solid var(--line); border-radius:9px; background:var(--card-2); color:var(--ink); font-family:inherit; font-size:13px; padding:0 8px }
+  .addbar input#aCode{ direction:ltr; text-align:left }
+  .mod .mf{ padding:10px 14px 13px; border-top:1px solid var(--line); display:flex; gap:8px }
+  .mod .mf .grow{ flex:1 }
+  .b{ border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:10px; padding:10px 14px; font-size:13px; font-weight:800; font-family:inherit; cursor:pointer }
+  .b.pri{ background:var(--blue); border-color:var(--blue); color:#fff }
+  .b.ok{ background:var(--ok); border-color:var(--ok); color:#fff }
+  .toast{ position:fixed; bottom:18px; left:50%; transform:translateX(-50%); white-space:nowrap; max-width:92vw; overflow:hidden; text-overflow:ellipsis; background:#111; color:#fff; padding:9px 14px; border-radius:10px; font-size:12.5px; font-weight:700; z-index:120; opacity:0; transition:opacity .2s; pointer-events:none }
+  .toast.on{ opacity:1 }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0 2px 10px">
+    <div style="font-size:17px;font-weight:800;color:var(--ink)">تأكيد الطلبيات</div>
+    <div style="font-size:11.5px;color:var(--muted);font-weight:700" id="dayline"></div>
+  </div>
+  <div class="step">
+    <h2><span class="n">١</span> اختار الطلبية</h2>
+    <p class="ex">كل صف تحت = طلبية منطقة واحدة. الرقم اللي جانبها عدد الأصناف، واللي بعده إجمالي الفرط. اختار الطلبية اللي عايز تعدلها.</p>
+    <div id="list"></div>
+  </div>
+
+  <div class="step">
+    <h2><span class="n">٢</span> عدّل أصناف الطلبية</h2>
+    <p class="ex">من زرار «تعديل» بتفتح نافذة فيها أكواد الطلبية: تغيّر الكمية، تحذف صنف، أو تضيف كود جديد بالكمية.</p>
+    <div id="editHint" class="empty">اختار «تعديل» من أي طلبية فوق.</div>
+  </div>
+
+  <div class="step">
+    <h2><span class="n">٣</span> أكّد الطلبية</h2>
+    <p class="ex">لما الأصناف والكميات تبقى مظبوطة، اضغط «تأكيد» على الطلبية. الطلبية المؤكدة بتتحول للأخضر وبتتفتح للمرحلة اللي بعدها.</p>
+    <div id="confirmHint" class="empty">لسه مفيش طلبية مؤكدة.</div>
+  </div>
+
+  <div class="step">
+    <h2><span class="n">٤</span> راجع قبل ما تكمّل</h2>
+    <p class="ex">السطر ده بيجمع لك الصورة: كام طلبية، كام صنف، وكام فرط في اليوم كله.</p>
+    <div class="sum" id="sum"></div>
+  </div>
+</div>
+
+<div class="msk" id="msk">
+  <div class="mod">
+    <div class="mh">
+      <div class="t" id="mTitle">تعديل الطلبية</div>
+      <div class="s" id="mSub"></div>
+    </div>
+    <div class="mb" id="mBody"></div>
+    <div class="mf">
+      <button class="b" type="button" id="mClose">إلغاء</button>
+      <span class="grow"></span>
+      <button class="b pri" type="button" id="mSave">حفظ التعديل</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="data.js?v=20261224"></script>
+<script src="store.js?v=20261224"></script>
+<script>
+(function () {
+  'use strict';
+  var U = window.UacStore, D = window.DATA || { items: [] };
+  if (!U) return;
+  var NAME = {}; (D.items || []).forEach(function (i) { NAME[i.code] = i.name; });
+  var date = (U.get() && U.get().date) || U.today();
+  var cur = null, draft = null;
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function ar(n) { return String(n == null ? '' : n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  function fmt(n) { return ar((Number(n) || 0).toLocaleString('en-US')); }
+  function nm(code) { return NAME[code] || code; }
+  var tH; function toast(m) { var t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tH); tH = setTimeout(function () { t.classList.remove('on'); }, 1900); }
+
+  function regions() {
+    var d = U.day(date);
+    return (d.regions || []).filter(function (r) { return U.itemsOf(date, r).length > 0; });
+  }
+
+  function render() {
+    var list = regions();
+    if (!list.length) {
+      $('list').innerHTML = '<div class="empty">مافيش طلبيات في اليوم ده. ارجع للمرحلة ٣ «إدخال الكميات» واكتب كميات المناطق الأول.</div>';
+    } else {
+      $('list').innerHTML = list.map(function (r) {
+        var its = U.itemsOf(date, r), tot = U.totalOf(date, r), st = U.status(date, r);
+        var isOk = st === 'confirmed' || st === 'shipped' || st === 'loading';
+        return '<div class="orow" data-r="' + esc(r) + '">' +
+          '<div style="min-width:0">' +
+          '<div class="nm">' + esc(r) + '</div>' +
+          '<div class="mt">' + (isOk ? '<span class="chip ok">مؤكدة</span> ' : '<span class="chip wr">مسودة</span> ') + 'أصناف <b>' + fmt(its.length) + '</b> · فرط <b>' + fmt(tot) + '</b></div>' +
+          '</div>' +
+          '<div class="acts">' +
+          '<button class="obtn ed" type="button" data-ed="' + esc(r) + '">تعديل</button>' +
+          '<button class="obtn" type="button" data-cf="' + esc(r) + '">' + (isOk ? 'إلغاء التأكيد' : 'تأكيد') + '</button>' +
+          '<button class="obtn dl" type="button" data-dl="' + esc(r) + '">حذف</button>' +
+          '</div></div>';
+      }).join('');
+    }
+    var allIts = 0, allTot = 0, conf = 0;
+    list.forEach(function (r) { allIts += U.itemsOf(date, r).length; allTot += U.totalOf(date, r); if (U.status(date, r) !== 'draft') conf++; });
+    $('sum').innerHTML = '<span>طلبيات <b>' + fmt(list.length) + '</b></span><span>أصناف <b>' + fmt(allIts) + '</b></span><span>إجمالي فرط <b>' + fmt(allTot) + '</b></span><span>مؤكدة <b>' + fmt(conf) + '</b></span>';
+    var confList = list.filter(function (r) { return U.status(date, r) !== 'draft'; });
+    $('confirmHint').innerHTML = confList.length
+      ? ('متأكد: ' + confList.map(function (r) { return '«' + esc(r) + '»'; }).join('، ') + '. باقي ' + fmt(list.length - confList.length) + ' طلبية.')
+      : 'لسه مفيش طلبية مؤكدة.';
+  }
+
+  /* ---------- modal ---------- */
+  function openEdit(r) {
+    cur = r; draft = {};
+    U.itemsOf(date, r).forEach(function (x) { draft[x.code] = x.qty; });
+    $('mTitle').textContent = 'تعديل طلبية «' + r + '»';
+    paintModal();
+    $('msk').classList.add('on');
+  }
+  function paintModal() {
+    var codes = Object.keys(draft).sort();
+    var tot = codes.reduce(function (s, c) { return s + (Number(draft[c]) || 0); }, 0);
+    $('mSub').textContent = codes.length + ' صنف · إجمالي ' + tot + ' فرط';
+    $('mBody').innerHTML = (codes.length ? codes.map(function (c) {
+      return '<div class="mrow" data-c="' + esc(c) + '">' +
+        '<div><div class="c">' + esc(c) + '</div><div class="i">' + esc(nm(c)) + '</div></div>' +
+        '<input data-q="' + esc(c) + '" inputmode="numeric" value="' + esc(draft[c]) + '">' +
+        '<button class="x" type="button" data-x="' + esc(c) + '" title="حذف الصنف">✕</button>' +
+        '</div>';
+    }).join('') : '<div class="empty">الطلبية فاضية — أضف كود من تحت.</div>') +
+      '<div class="addbar">' +
+      '<input id="aCode" placeholder="كود الصنف (مثال FG10016)" autocomplete="off">' +
+      '<input id="aQty" placeholder="الكمية" inputmode="numeric" autocomplete="off">' +
+      '<button class="b pri" type="button" id="aAdd">أضف</button>' +
+      '</div><div id="aMsg" class="empty" style="padding:6px 0 0"></div>';
+  }
+  $('mBody').addEventListener('input', function (e) {
+    var i = e.target.closest('[data-q]'); if (!i) return;
+    draft[i.getAttribute('data-q')] = i.value;
+    var codes = Object.keys(draft);
+    var tot = codes.reduce(function (s, c) { return s + (Number(draft[c]) || 0); }, 0);
+    $('mSub').textContent = codes.length + ' صنف · إجمالي ' + tot + ' فرط';
+  });
+  $('mBody').addEventListener('click', function (e) {
+    var x = e.target.closest('[data-x]');
+    if (x) { delete draft[x.getAttribute('data-x')]; paintModal(); return; }
+    if (e.target.id === 'aAdd') {
+      var c = ($('aCode').value || '').trim().toUpperCase();
+      var q = Number($('aQty').value);
+      if (!c) { $('aMsg').textContent = 'اكتب كود الصنف.'; return; }
+      if (!NAME[c] && !(D.items || []).some(function (i) { return i.code === c; })) { $('aMsg').textContent = 'الكود «' + c + '» مش موجود في الأصناف.'; return; }
+      if (!(q > 0)) { $('aMsg').textContent = 'اكتب كمية أكبر من صفر.'; return; }
+      draft[c] = q; paintModal(); toast('اتضاف ' + c);
+    }
+  });
+  $('mClose').addEventListener('click', function () { $('msk').classList.remove('on'); cur = null; });
+  $('mSave').addEventListener('click', function () {
+    if (!cur) return;
+    var codes = Object.keys(draft);
+    var before = {};
+    U.itemsOf(date, cur).forEach(function (x) { before[x.code] = x.qty; });
+    Object.keys(before).forEach(function (c) { if (!draft[c] || Number(draft[c]) <= 0) U.setQty(date, cur, c, 0); });
+    codes.forEach(function (c) { var n = Number(draft[c]) || 0; if (n > 0) U.setQty(date, cur, c, n); });
+    $('msk').classList.remove('on'); cur = null; render(); toast('اتحفظت الطلبية');
+  });
+
+  /* ---------- row actions ---------- */
+  $('list').addEventListener('click', function (e) {
+    var ed = e.target.closest('[data-ed]'), cf = e.target.closest('[data-cf]'), dl = e.target.closest('[data-dl]');
+    if (ed) { openEdit(ed.getAttribute('data-ed')); return; }
+    if (cf) {
+      var r = cf.getAttribute('data-cf'), st = U.status(date, r);
+      if (st === 'draft') { U.setStatus(date, r, 'confirmed'); toast('اتأكدت طلبية «' + r + '»'); }
+      else { U.setStatus(date, r, 'draft'); toast('اتلغى تأكيد «' + r + '»'); }
+      render(); return;
+    }
+    if (dl) {
+      var r2 = dl.getAttribute('data-dl');
+      if (!confirm('حذف طلبية «' + r2 + '» كلها؟ الكميات هتتشال من المرحلة ٣.')) return;
+      U.itemsOf(date, r2).forEach(function (x) { U.setQty(date, r2, x.code, 0); });
+      U.setStatus(date, r2, 'draft');
+      render(); toast('اتحذفت طلبية «' + r2 + '»');
+    }
+  });
+
+  $('dayline').textContent = 'مشروع العبور · ' + date;
+  render();
+})();
+</script>
+</body>
+</html>
