@@ -86,6 +86,8 @@
     } catch (e) { return ''; }
   }
 
+  function rBadge(name){var t=U.regionType?U.regionType(name):'';return t==='complex'?'<span class="rtyp complex">مجمع</span>':(t==='agent'?'<span class="rtyp agent">وكيل</span>':'<span class="rtyp">غير محدد</span>');}
+
   /* ---------------- order cards ---------------- */
   function card(r) {
     var st = U.status(date, r), stc = ST[st] || ST.draft;
@@ -95,7 +97,7 @@
     var inv = U.invOf(date, r);
 
     var hd = '<div class="ohd">' +
-      '<div><div class="rgn">' + esc(r) + '</div>' +
+      '<div><div class="rgn">' + esc(r) + rBadge(r) + '</div>' +
       '<div class="tot">' + items.length + ' صنف · ' + fmt(tot) + ' فرط</div></div>' +
       '<div class="sp"></div>' +
       '<span class="chip ' + stc.color + '">' + stc.label + '</span>' +

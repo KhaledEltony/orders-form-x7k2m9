@@ -36,6 +36,7 @@
   }
 
   function regions() { return (U.day(date).regions || []).slice(); }
+  function rBadge(name){var t=U.regionType?U.regionType(name):'';return t==='complex'?'<span class="rtyp complex">مجمع</span>':(t==='agent'?'<span class="rtyp agent">وكيل</span>':'<span class="rtyp">غير محدد</span>');}
 
   function render() {
     var rs = regions();
@@ -88,7 +89,7 @@
       var m = U.meta(date, r), inv = U.invOf(date, r);
       var n = U.itemsOf(date, r).length;
       return '<tr>' +
-        '<td class="rgn">' + esc(r) + '</td>' +
+        '<td class="rgn">' + esc(r) + rBadge(r) + '</td>' +
         '<td class="num">' + n + '</td>' +
         '<td class="num">' + fmt(U.totalOf(date, r)) + '</td>' +
         '<td><span class="chip ' + stc.color + '">' + stc.label + '</span></td>' +

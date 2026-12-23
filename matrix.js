@@ -57,7 +57,8 @@
   if (!ROLE) return;
 
   var state = U.get();
-  var regionFilter = '', itemFilter = '', showAll = false;
+  var regionFilter = '', itemFilter = '', showAll = false, typeFilter = 'all';
+  function rBadge(name){var t=U.regionType?U.regionType(name):'';return t==='complex'?'<span class="rtyp complex">مجمع</span>':(t==='agent'?'<span class="rtyp agent">وكيل</span>':'<span class="rtyp">غير محدد</span>');}
 
   /* ---------------- state (التخزين كله في store.js) ---------------- */
   function ensureDay(dstr) {
@@ -227,20 +228,39 @@
   /* ---------------- pick screen ---------------- */
   function renderPick() {
     var q = norm(regionFilter);
-    var list = REGIONS.filter(function (r) { return !q || norm(r.name).indexOf(q) !== -1; });
+    var list = REGIONS.filter(function (r) {
+      if (typeFilter !== 'all' && U.regionType(r.name) !== typeFilter) return false;
+      return !q || norm(r.name).indexOf(q) !== -1;
+    });
+    /* التابات: الكل · المناطق (المجمعات) · الوكلاء */
+    var all = REGIONS.length;
+    var cComplex = REGIONS.filter(function (r) { return U.regionType(r.name) === 'complex'; }).length;
+    var cAgent = REGIONS.filter(function (r) { return U.regionType(r.name) === 'agent'; }).length;
+    if ($('regTabs')) {
+      $('regTabs').innerHTML = [
+        { k: 'all', l: 'الكل', n: all },
+        { k: 'complex', l: 'المناطق (المجمعات)', n: cComplex },
+        { k: 'agent', l: 'الوكلاء', n: cAgent }
+      ].map(function (t) {
+        return '<button type="button" class="rtab' + (typeFilter === t.k ? ' on' : '') + '" data-tf="' + t.k + '">' + t.l + ' <span style="opacity:.7">(' + t.n + ')</span></button>';
+      }).join('');
+    }
     var grid = $('regionGrid');
     if (!list.length) { grid.innerHTML = '<div style="grid-column:1/-1;color:#6b7a90;padding:20px;text-align:center">لا توجد منطقة بهذا الاسم</div>'; }
     else {
       grid.innerHTML = list.map(function (r) {
         var on = state.regions.indexOf(r.name) !== -1;
         var n = Object.keys(state.qty[r.name] || {}).filter(function (c) { return Number(state.qty[r.name][c]) > 0; }).length;
-        return '<button class="regbtn' + (on ? ' on' : '') + '" data-r="' + esc(r.name) + '">' +
+        var tp = U.regionType(r.name);
+        var badge = tp === 'complex' ? '<span class="rtyp complex">مجمع</span>' : (tp === 'agent' ? '<span class="rtyp agent">وكيل</span>' : '<span class="rtyp">غير محدد</span>');
+        return '<div class="regbtn' + (on ? ' on' : '') + '" data-r="' + esc(r.name) + '" role="button" tabindex="0">' +
           '<span class="chk">' + (on ? '✓' : '') + '</span>' +
-          '<span class="nm">' + esc(r.name) + (r.extra ? '<span class="newtag">جديد</span>' : '') +
+          '<span class="nm">' + esc(r.name) + badge + (r.extra ? '<span class="newtag">جديد</span>' : '') +
           (r.phone ? '<span class="mt">☎ ' + esc(r.phone) + '</span>' : '') +
           '</span>' +
           (n ? '<span class="n">' + n + '</span>' : '') +
-          '</button>';
+          '<button class="redit" type="button" data-edit="' + esc(r.name) + '" title="تعديل النوع">✎</button>' +
+          '</div>';
       }).join('');
     }
     var c = state.regions.length;
@@ -251,6 +271,8 @@
   }
 
   $('regionGrid').addEventListener('click', function (e) {
+    var ed = e.target.closest('[data-edit]');
+    if (ed) { e.stopPropagation(); openRegModal(ed.getAttribute('data-edit')); return; }
     var b = e.target.closest('[data-r]');
     if (!b) return;
     var name = b.getAttribute('data-r');
@@ -258,36 +280,68 @@
     save(); renderPick();
   });
   $('regionSearch').addEventListener('input', function (e) { regionFilter = e.target.value; renderPick(); });
+  if ($('regTabs')) $('regTabs').addEventListener('click', function (e) {
+    var t = e.target.closest('[data-tf]');
+    if (!t) return;
+    typeFilter = t.getAttribute('data-tf');
+    renderPick();
+  });
 
-  /* ---- إضافة عميل/منطقة جديدة ---- */
-  function addRegion() {
-    var inp = $('newRegionName');
-    if (!inp) return;
-    var name = String(inp.value || '').replace(/\s+/g, ' ').trim();
-    if (!name) { toast('اكتب اسم العميل أو المنطقة أولًا'); inp.focus(); return; }
+  /* ---- إضافة عميل/منطقة جديدة + تعديل النوع (مجمع / وكيل) ---- */
+  var regEditName = '';
+  function openRegModal(name) {
+    regEditName = name || '';
+    $('regModalTitle').textContent = name ? ('نوع العميل: ' + name) : 'إضافة عميل / منطقة جديدة';
+    $('regName').value = name || '';
+    $('regName').readOnly = !!name;
+    $('regTypeErr').style.display = 'none';
+    var cur = name ? U.regionType(name) : '';
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="regType"]'), function (r) { r.checked = (r.value === cur); });
+    $('regModal').classList.remove('hidden');
+    if (!name) setTimeout(function () { $('regName').focus(); }, 60);
+  }
+  function closeRegModal() { $('regModal').classList.add('hidden'); }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-close="regModal"]'), function (b) {
+    b.addEventListener('click', closeRegModal);
+  });
+  function saveRegModal() {
+    var name = String($('regName').value || '').replace(/\s+/g, ' ').trim();
+    var picked = (document.querySelector('input[name="regType"]:checked') || {}).value || '';
+    if (!name) { toast('اكتب اسم العميل أو المنطقة أولًا'); $('regName').focus(); return; }
+    if (!picked) { $('regTypeErr').style.display = 'block'; return; }
+    $('regTypeErr').style.display = 'none';
+
+    if (regEditName) {
+      U.setRegionType(regEditName, picked);
+      closeRegModal(); renderPick();
+      toast('نوع «' + regEditName + '» بقى ' + (picked === 'complex' ? 'مجمع' : 'وكيل'));
+      return;
+    }
     var key = norm(name);
     var dup = REGIONS.filter(function (r) { return norm(r.name) === key; })[0];
     if (dup) {
-      toast('هذا الاسم موجود بالفعل في القائمة');
-      if (state.regions.indexOf(dup.name) === -1) { U.regionSet(state.date, dup.name, true); save(); renderPick(); }
-      inp.value = '';
+      /* الاسم موجود قبل كده: منخمّنش نوعه — بنسأل ونحدّده دلوقتي */
+      U.setRegionType(dup.name, picked);
+      if (state.regions.indexOf(dup.name) === -1) U.regionSet(state.date, dup.name, true);
+      save(); closeRegModal(); renderPick();
+      toast('«' + dup.name + '» كان موجود — اتحدد نوعه ' + (picked === 'complex' ? 'مجمع' : 'وكيل') + ' واتختار');
       return;
     }
     var rec = { name: name, at: new Date().toISOString() };
     EXTRAS.push(rec); saveExtras(EXTRAS);
     REGIONS.push({ id: 'x-' + name, name: name, phone: '', load: '', extra: true, addedAt: rec.at });
+    U.setRegionType(name, picked);
     U.regionSet(state.date, name, true);
     save();
-    inp.value = '';
     regionFilter = '';
     var rs = $('regionSearch'); if (rs) rs.value = '';
-    renderPick();
-    toast('تمت إضافة العميل / المنطقة الجديدة واختيارها');
+    closeRegModal(); renderPick();
+    toast('اتضاف «' + name + '» (' + (picked === 'complex' ? 'مجمع' : 'وكيل') + ') واتختار');
   }
+  if ($('regSave')) $('regSave').addEventListener('click', saveRegModal);
+  if ($('regName')) $('regName').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); saveRegModal(); } });
   var addBtn = $('addRegionBtn');
-  if (addBtn) addBtn.addEventListener('click', addRegion);
-  var newInp = $('newRegionName');
-  if (newInp) newInp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addRegion(); } });
+  if (addBtn) addBtn.addEventListener('click', function () { openRegModal(''); });
   $('clearPick').addEventListener('click', function () {
     if (!state.regions.length) return;
     if (!confirm('مسح اختيار المناطق؟ الكميات المكتوبة ستبقى محفوظة.')) return;
@@ -334,7 +388,7 @@
       '<th class="balcol">الافتتاحي</th><th class="balcol">المسحوب</th><th class="balcol">المتبقي</th>' + regions.map(function (r) {
       var inv = invOf(r);
       var stc = ST[stOf(r)] || ST.draft;
-      return '<th data-r="' + esc(r) + '">' + esc(r) +
+      return '<th data-r="' + esc(r) + '">' + esc(r) + rBadge(r) +
         '<span class="hchip ' + stc.color + '">' + stc.label + '</span>' +
         '<span class="cn" data-rcount="' + esc(r) + '">' + regionFilled(r) + ' صنف</span>' +
         '<button class="invbtn' + (inv ? ' has' : '') + '" data-inv="' + esc(r) + '" title="' + (inv ? 'فاتورة SAP محفوظة' : 'أضف رابط فاتورة SAP') + '">' +

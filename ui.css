@@ -398,3 +398,11 @@ html[data-theme="dark"] .crumb b{color:var(--ink)}
 html[data-theme="dark"] .stepchip{background:var(--card-2); border-color:var(--line)}
 html[data-theme="dark"] .nb.next{background:var(--green); border-color:var(--green); color:#fff}
 @media (max-width:640px){ .stepchip span{display:none} }
+
+/* شارة نوع العميل/المنطقة: مجمع / وكيل / غير محدد */
+.rtyp{display:inline-block; border-radius:999px; padding:1px 7px; font-size:10.5px; font-weight:800; margin-inline-start:6px; border:1px solid var(--line); background:var(--card-2); color:var(--muted)}
+.rtyp.complex{background:#eef3ff; border-color:#c9d8fb; color:#1f4fa8}
+.rtyp.agent{background:#eaf7ee; border-color:#bfe3c8; color:#1c6b31}
+html[data-theme="dark"] .rtyp{background:#1b2230; border-color:#2c3648; color:#9fb0c6}
+html[data-theme="dark"] .rtyp.complex{background:#182742; border-color:#2b4675; color:#a9c4f5}
+html[data-theme="dark"] .rtyp.agent{background:#152a1d; border-color:#2c5138; color:#a9e0b9}

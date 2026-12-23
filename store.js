@@ -125,6 +125,7 @@
           S.employees = Array.isArray(S.employees) ? S.employees : [];
           S.attendance = (S.attendance && typeof S.attendance === 'object') ? S.attendance : {};
           S.itemsCfg = (S.itemsCfg && typeof S.itemsCfg === 'object') ? S.itemsCfg : {};
+          S.regionTypes = (S.regionTypes && typeof S.regionTypes === 'object') ? S.regionTypes : {};
           S.seq = S.seq || 1;
           if (!S.module) S.module = DEFAULT_MODULE;
           if (!S.date) S.date = today();
@@ -464,6 +465,19 @@
     save();
   }
 
+  /* ---------------- نوع العميل/المنطقة: مجمع | وكيل ---------------- */
+  function regionTypes() { var s = get(); if (!s.regionTypes || typeof s.regionTypes !== 'object') s.regionTypes = {}; return s.regionTypes; }
+  function regionType(name) { return regionTypes()[name] || ''; }
+  function setRegionType(name, type) {
+    var t = regionTypes();
+    var prev = t[name] || '';
+    if (type) t[name] = type; else delete t[name];
+    logOp('regtype', get().date, name, '', type || null, prev || null);
+    save();
+    return type || '';
+  }
+  var REGION_TYPE_NAME = { complex: 'مجمع', agent: 'وكيل', '': 'غير محدد' };
+
   /* ---------------- كميات الشحن ---------------- */
   function shipQty(dstr, region) {
     var d = day(dstr);
@@ -711,6 +725,7 @@
     status: status, setStatus: setStatus, meta: meta, setMeta: setMeta,
     qty: qty, itemsOf: itemsOf, totalOf: totalOf, setQty: setQty,
     invOf: invOf, setInv: setInv, regionSet: regionSet,
+    regionTypes: regionTypes, regionType: regionType, setRegionType: setRegionType, REGION_TYPE_NAME: REGION_TYPE_NAME,
     shipQty: shipQty, setShipQty: setShipQty, loadedOf: loadedOf, shortOf: shortOf,
     tickets: tickets, addTicket: addTicket, decideTicket: decideTicket,
     setLock: setLock,

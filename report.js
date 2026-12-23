@@ -18,6 +18,10 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
+  function rBadge(name) {
+    var t = U.regionType ? U.regionType(name) : '';
+    return t === 'complex' ? '<span class="rtyp complex">مجمع</span>' : (t === 'agent' ? '<span class="rtyp agent">وكيل</span>' : '<span class="rtyp">غير محدد</span>');
+  }
   function ddmm(dstr) {
     if (!dstr) return '';
     var p = dstr.split('-');
@@ -100,7 +104,7 @@
       else if (st === 'notarrived') note = 'الشاحنة لم تصل';
       else if (st === 'draft') note = 'مسودة';
       else note = 'لم تُحمّل بعد';
-      return '<tr><td>' + esc(r) + '</td><td>' + U.itemsOf(date, r).length + '</td>' +
+      return '<tr><td>' + esc(r) + rBadge(r) + '</td><td>' + U.itemsOf(date, r).length + '</td>' +
         '<td class="num">' + fmt(want) + '</td>' +
         '<td class="num">' + (st === 'shipped' ? fmt(got) : '—') + '</td>' +
         '<td>' + esc(stc.label) + '</td><td>' + esc(note) + '</td></tr>';
