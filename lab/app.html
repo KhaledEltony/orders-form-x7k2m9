@@ -7,6 +7,8 @@
 <title>نموذج الطلبيات — العبور (تجربة)</title>
 <link rel="stylesheet" href="../ui.css">
 <style>
+  :root{ --p-done-line:rgba(15,123,70,.28) }
+  html[data-theme="dark"]{ --p-done-line:rgba(63,174,116,.38) }
   *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent }
   body{ background:var(--bg); margin:0; padding:0 0 calc(20px + env(safe-area-inset-bottom)); font-family:inherit }
   .top{ position:sticky; top:0; z-index:50; background:var(--card); border-bottom:1px solid var(--line); padding:8px 11px }
@@ -18,11 +20,10 @@
   .top .sub{ font-size:11px; color:var(--muted); font-weight:700; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
   .chip{ border:1px solid var(--blue-line); background:var(--blue-soft); color:var(--blue-2); border-radius:999px; padding:8px 11px; font-size:12px; font-weight:800; font-family:inherit; cursor:pointer; white-space:nowrap; text-decoration:none }
   .chip.gray{ background:var(--card); border-color:var(--line); color:var(--muted) }
-  .pbar{ display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; padding-top:8px }
-  .pbar::-webkit-scrollbar{ display:none }
-  .pseg{ flex:none; border-radius:999px; padding:7px 11px; font-size:11.5px; font-weight:800; border:1px solid #dde3ec; background:#eef1f6; color:#8b98ab; white-space:nowrap; cursor:pointer; font-family:inherit }
-  .pseg.done{ background:#eaf7ee; border-color:#bfe3c8; color:#1c6b31 }
-  .pseg.now{ background:var(--blue); border-color:var(--blue); color:#fff }
+  .pbar{ display:flex; flex-wrap:wrap; gap:6px; padding-top:8px }
+  .pseg{ flex:none; border-radius:999px; padding:7px 11px; font-size:11.5px; font-weight:800; border:1px solid var(--line); background:var(--chip-grey); color:var(--muted); white-space:nowrap; cursor:pointer; font-family:inherit; transition:background .18s, color .18s, border-color .18s }
+  .pseg.done{ background:var(--green-soft); border-color:var(--p-done-line); color:var(--green) }
+  .pseg.now{ background:var(--blue); border-color:var(--blue); color:#fff; box-shadow:0 2px 8px rgba(18,89,195,.28) }
   .who{ border:1px solid var(--line); border-radius:999px; min-height:36px; padding:0 10px; font-family:inherit; font-size:12px; font-weight:800; background:var(--card); color:var(--ink); max-width:150px }
 
   .wrap{ max-width:1000px; margin:10px auto; padding:0 10px; display:flex; flex-direction:column; gap:9px }
@@ -35,8 +36,8 @@
   .stage .st{ font-size:11px; font-weight:800; border-radius:999px; padding:4px 9px; border:1px solid var(--line); color:var(--muted); background:var(--card-2); white-space:nowrap; flex:none }
   .stage .cv{ width:19px; height:19px; stroke:currentColor; fill:none; stroke-width:2.4; color:var(--muted); transition:transform .18s; flex:none }
   .stage.open .cv{ transform:rotate(180deg) }
-  .stage.done .num{ background:#eaf7ee; color:#1c6b31 }
-  .stage.done .st{ background:#eaf7ee; border-color:#bfe3c8; color:#1c6b31 }
+  .stage.done .num{ background:var(--green-soft); color:var(--green) }
+  .stage.done .st{ background:var(--green-soft); border-color:var(--p-done-line); color:var(--green) }
   .stage.done:not(.open) .sm{ display:block }
   .stage.open{ border-color:var(--blue-line); box-shadow:0 6px 20px rgba(18,89,195,.10) }
   .stage.open .num{ background:var(--blue); color:#fff }
