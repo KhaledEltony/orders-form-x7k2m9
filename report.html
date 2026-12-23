@@ -36,6 +36,13 @@ var _l=localStorage.getItem('uac_lang_v1')||'ar';document.documentElement.lang=_
   table.r td{padding:6px 8px; border:1px solid var(--line)}
   table.r td.num{font-weight:800; direction:ltr; text-align:right}
   table.r tr.tot td{background:var(--card-2); font-weight:800}
+  @media (max-width:430px){
+    .report{padding:14px 10px 22px; border-radius:0}
+    .rhead{gap:8px}
+    table.r{font-size:11.5px}
+    table.r th, table.r td{padding:5px 4px}
+    .rgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
   .rfoot{margin-top:16px; display:flex; gap:24px; font-size:12px; color:var(--muted)}
   .rfoot .sign{flex:1; border-top:1px dashed #b9c4d4; padding-top:6px}
   .pbar{max-width:900px; margin:0 auto 12px; display:flex; gap:8px; align-items:center}

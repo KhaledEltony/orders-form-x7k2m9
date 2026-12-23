@@ -20,7 +20,7 @@
     + '#uacNetBar button{border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:999px;'
     + 'padding:4px 10px;font:800 12px/1 Arial,sans-serif}'
     + '#uacNetBar.ok{background:#0f7b46}'
-    + '#uacInstall{position:fixed;inset-inline-end:14px;bottom:14px;z-index:399;display:none;align-items:center;gap:8px;'
+    + '#uacInstall{position:fixed;inset-inline-end:14px;bottom:calc(14px + var(--uac-lift,0px));z-index:398;display:none;align-items:center;gap:8px;'
     + 'border:0;border-radius:999px;padding:11px 16px;background:#1259c3;color:#fff;font:800 13px/1 Arial,sans-serif;'
     + 'box-shadow:0 10px 26px rgba(18,89,195,.34)}'
     + '#uacInstall.on{display:inline-flex}'
@@ -29,6 +29,34 @@
     + 'font:700 12.5px/1.4 Arial,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.3)}'
     + '#uacUpd.on{display:flex}'
     + '#uacUpd button{border:0;border-radius:999px;padding:6px 12px;background:#fff;color:#12203a;font:800 12px/1 Arial,sans-serif}';
+
+  /* زر «تثبيت التطبيق» ما يركبش على أي شريط سفلي ثابت (شريط التأكيد/البدء/بدون نت) */
+  function liftInstall() {
+    var btn = document.getElementById('uacInstall');
+    if (!btn) return;
+    var sel = ['.startbar', '.cb2', '#confirmBar', '#uacNetBar', '.addreg-foot'];
+    var lift = 0;
+    var vh = window.innerHeight || 0;
+    sel.forEach(function (q) {
+      Array.prototype.forEach.call(document.querySelectorAll(q), function (el) {
+        var cs = getComputedStyle(el);
+        if (cs.position !== 'fixed' && cs.position !== 'sticky') return;
+        var r = el.getBoundingClientRect();
+        if (!r.height || r.bottom < vh - 4) return;
+        var overlap = Math.max(0, vh - r.top);
+        if (overlap > lift) lift = overlap;
+      });
+    });
+    document.documentElement.style.setProperty('--uac-lift', lift + 'px');
+    /* لو الشريط بيغطي الشمال، نرفع الزر أكتر شوية ونصغّره على الموبايل */
+    if (window.innerWidth <= 480) {
+      btn.style.padding = '9px 13px';
+      btn.style.fontSize = '12px';
+    } else {
+      btn.style.padding = '';
+      btn.style.fontSize = '';
+    }
+  }
 
   function inject() {
     var st = document.createElement('style');
@@ -140,4 +168,12 @@
   } catch (e) { }
 
   window.UacPWA = { flush: flush };
+
+  /* زر «تثبيت التطبيق» ما يركبش على أي شريط سفلي ثابت */
+  window.addEventListener('resize', liftInstall);
+  window.addEventListener('orientationchange', liftInstall);
+  window.addEventListener('scroll', liftInstall, { passive: true });
+  setInterval(liftInstall, 1500);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', liftInstall);
+  else liftInstall();
 })();
