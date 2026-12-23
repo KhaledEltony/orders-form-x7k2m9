@@ -143,5 +143,43 @@ var _l=localStorage.getItem('uac_lang_v1')||'ar';document.documentElement.lang=_
 <script src="../data.js?v=20261224"></script>
 <script src="../shipping.js?v=20261224"></script>
 <script src="../pwa.js?v=20261224"></script>
+<style>
+  /* المرحلة ٥: الطلبيات بتتفتح وتتقفل (Accordion) */
+  .ohd{ cursor:pointer; user-select:none }
+  .ohd .cv{ margin-inline-start:auto; color:var(--muted); font-size:13px; transition:transform .15s; flex:none }
+  .ocard.clp .cv{ transform:rotate(180deg) }
+  .ocard.clp .obd, .ocard.clp .oact{ display:none }
+  .ocard.clp .ohd{ border-bottom:0 }
+</style>
+<script>
+(function () {
+  'use strict';
+  var list = document.getElementById('list');
+  if (!list) return;
+  var open = {};   /* المنطقة المفتوحة */
+  function apply() {
+    var cards = list.querySelectorAll('.ocard');
+    var first = true;
+    [].forEach.call(cards, function (c) {
+      var hd = c.querySelector('.ohd');
+      if (!hd) return;
+      var name = (c.querySelector('.rgn') || {}).textContent || '';
+      if (!hd.querySelector('.cv')) {
+        var cv = document.createElement('span'); cv.className = 'cv'; cv.textContent = '⌄'; hd.appendChild(cv);
+      }
+      var isOpen = (name in open) ? open[name] : first;
+      c.classList.toggle('clp', !isOpen);
+      first = false;
+      hd.onclick = function (e) {
+        if (e.target.closest('button,a')) return;
+        open[name] = !(name in open ? open[name] : false);
+        c.classList.toggle('clp', !open[name]);
+      };
+    });
+  }
+  new MutationObserver(apply).observe(list, { childList: true });
+  apply();
+})();
+</script>
 </body>
 </html>

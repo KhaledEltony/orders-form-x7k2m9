@@ -46,6 +46,53 @@
     'السطر ده بيجمع لك الصورة: كام طلبية، كام صنف، وكام فرط في اليوم كله.':
       'This line sums it up: how many orders, how many items, and total units for the day.',
     'مشروع العبور': 'Al-Obour project',
+    /* ---- مركز القيادة + السجل ---- */
+    'مركز القيادة': 'Command center',
+    'سجل التعديلات': 'Change log',
+    'طلبية محتاجة تدخل': 'Order needs attention',
+    'نقص مخزون': 'Stock shortage',
+    'خطأ شحن': 'Shipping problem',
+    'ناقص قبل البدء': 'Missing before start',
+    'مفيش طلبيات مستنية تأكيد.': 'No orders waiting for confirmation.',
+    'مفيش نقص مخزون في الأصناف المطلوبة.': 'No stock shortage in the requested items.',
+    'مفيش أخطاء شحن.': 'No shipping problems.',
+    'كل حاجة تمام النهارده ✓': 'Everything is fine today ✓',
+    'مفيش استثناءات محتاجة تدخلك — كمّل من المراحل اللي تحت.': 'No exceptions need you — continue from the stages below.',
+    'افتح التأكيد': 'Open confirmation',
+    'عدّل الكمية': 'Fix quantity',
+    'افتح الشحن': 'Open shipping',
+    'كمّل البيانات': 'Complete the data',
+    'ارفع الأرصدة': 'Upload stock',
+    'اختار المناطق': 'Pick regions',
+    'مفيش ملف أرصدة مرفوع': 'No stock file uploaded',
+    'مفيش مناطق مختارة': 'No regions selected',
+    'بيانات الشحن ناقصة (مسؤول / بوابة / وقت)': 'Shipping data missing (officer / gate / time)',
+    'اضغط الحل عشان تروح للمرحلة': 'Press the fix to jump to the stage',
+    'الوقت': 'Time',
+    'مين': 'Who',
+    'العملية': 'Action',
+    'المنطقة': 'Region',
+    'المفتاح': 'Key',
+    'من': 'From',
+    'إلى': 'To',
+    'اليوم': 'Day',
+    'بحث': 'Search',
+    'تنزيل CSV': 'Download CSV',
+    'مفيش عمليات مسجّلة في اليوم ده.': 'No actions logged for this day.',
+    'كمية': 'Quantity',
+    'كمية شحن': 'Shipping quantity',
+    'حالة': 'Status',
+    'بيانات طلبية': 'Order data',
+    'فاتورة': 'Invoice',
+    'إقفال دفعة': 'Batch lock',
+    'جرد': 'Stock count',
+    'نوع منطقة': 'Region type',
+    'مستخدم': 'User',
+    'أضيف': 'added',
+    'اتشال': 'removed',
+    'اتقفلت': 'locked',
+    'اتفتحت': 'unlocked',
+    'إعداد': 'Setting',
     'تم': 'Done',
     'رفع الأرصدة': 'Upload stock',
     'اختيار المناطق': 'Pick regions',
@@ -210,6 +257,13 @@
     ['التالي', 'Next'],
     ['خطأ', 'Error'],
     ['تنبيه', 'Warning']
+    ,['وحدة', 'units']
+    ,['مستنية تأكيد', 'waiting for confirm']
+    ,['مطلوب', 'needed']
+    ,['متاح', 'available']
+    ,['ناقص', 'short']
+    ,['صنف كمان', 'more items']
+    ,['استثناءات اليوم', 'Today exceptions']
   ];
   function wordsTranslate(txt) {
     var out = txt;

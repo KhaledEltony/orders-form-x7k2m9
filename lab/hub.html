@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<base href="../">
+<title>مركز القيادة — طلبيات العبور</title>
+<link rel="stylesheet" href="ui.css?v=20261224">
+<style>
+  body{ background:var(--bg); margin:0; font-family:inherit; color:var(--ink) }
+  .wrap{ max-width:1100px; margin:0 auto; padding:10px 12px 80px }
+  .hd{ display:flex; align-items:center; gap:8px; position:sticky; top:0; background:var(--bg); padding:8px 0; z-index:20; border-bottom:1px solid var(--line) }
+  .hd h1{ font-size:16px; margin:0 }
+  .hd .sub{ font-size:11.5px; color:var(--muted); font-weight:700 }
+  .hd .sp{ flex:1 }
+  .lnk{ border:1px solid var(--line); background:var(--card); color:#3b4a63; border-radius:9px; padding:6px 10px; font-size:12px; font-weight:800; font-family:inherit; cursor:pointer }
+  .chips{ display:flex; gap:6px; flex-wrap:wrap; margin:10px 0 12px }
+  .chip{ display:inline-flex; align-items:center; gap:6px; border:1px solid var(--line); background:var(--card); border-radius:999px; padding:7px 12px; font-size:12.5px; font-weight:800; color:#3b4a63; cursor:pointer; font-family:inherit }
+  .chip b{ font-size:13.5px }
+  .chip.red{ border-color:#f0c4c0; color:#b3261e; background:#fff5f4 }
+  .chip.amber{ border-color:#f2d9a8; color:#8a5a00; background:#fff9ef }
+  .chip.blue{ border-color:var(--blue-line); color:var(--blue-2); background:var(--blue-soft) }
+  .chip.zero{ opacity:.55 }
+  .grp{ background:var(--card); border:1px solid var(--line); border-radius:14px; margin-bottom:11px; overflow:hidden }
+  .gh{ display:flex; align-items:center; gap:8px; padding:10px 13px; background:var(--card-2); border-bottom:1px solid var(--line) }
+  .gh h2{ font-size:14px; margin:0; font-weight:800 }
+  .gh .n{ font-weight:800; font-size:12px; border-radius:8px; padding:2px 8px; background:var(--blue-soft); color:var(--blue-2) }
+  .gh .sp{ flex:1 }
+  .gh .hint{ font-size:11.5px; color:var(--muted); font-weight:700 }
+  .row{ display:grid; grid-template-columns:1fr auto; gap:8px; align-items:center; padding:8px 13px; border-bottom:1px dashed #eef1f6; font-size:12.5px }
+  .row:last-child{ border-bottom:0 }
+  .row .t{ font-weight:800 }
+  .row .s{ color:var(--muted); font-weight:700; font-size:11.5px; margin-top:2px }
+  .row .num{ font-weight:800; direction:ltr; unicode-bidi:embed }
+  .fix{ border:1px solid var(--blue-line); background:var(--blue-soft); color:var(--blue-2); border-radius:9px; padding:7px 11px; font-size:12px; font-weight:800; font-family:inherit; cursor:pointer; white-space:nowrap }
+  .empty{ padding:14px 13px; color:var(--muted); font-size:12.5px; font-weight:700 }
+  .allgood{ background:var(--card); border:1px solid #cfe9d8; border-radius:14px; padding:20px; text-align:center; font-weight:800; color:#1a7f45; font-size:13.5px }
+  .allgood small{ display:block; color:var(--muted); font-weight:700; font-size:11.5px; margin-top:6px }
+  .foot{ display:flex; gap:8px; flex-wrap:wrap; margin-top:12px }
+  @media (max-width:560px){ .row{ grid-template-columns:1fr } .fix{ width:100%; text-align:center } .hd h1{ font-size:14.5px } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div>
+      <h1>مركز القيادة</h1>
+      <div class="sub" id="hsub">—</div>
+    </div>
+    <span class="sp"></span>
+    <button class="lnk" type="button" id="auditBtn">سجل التعديلات</button>
+  </div>
+
+  <div class="chips" id="chips"></div>
+  <div id="groups"></div>
+
+  <div class="foot">
+    <button class="lnk" type="button" data-go="balances"><span>١ ·</span> <span>رفع الأرصدة</span></button>
+    <button class="lnk" type="button" data-go="regions"><span>٢ ·</span> <span>اختيار المناطق</span></button>
+    <button class="lnk" type="button" data-go="qty"><span>٣ ·</span> <span>إدخال الكميات</span></button>
+    <button class="lnk" type="button" data-go="confirm"><span>٤ ·</span> <span>تأكيد الطلبيات</span></button>
+    <button class="lnk" type="button" data-go="shipping"><span>٥ ·</span> <span>تأكيد الشحن</span></button>
+  </div>
+</div>
+
+<script src="data.js?v=20261224"></script>
+<script src="store.js?v=20261224"></script>
+<script src="lab/exceptions.js?v=20261223n"></script>
+<script src="lab/i18n2.js?v=20261223n"></script>
+<script>
+(function () {
+  'use strict';
+  var X = window.UacExceptions;
+  function $(id) { return document.getElementById(id); }
+  function ar(n) { return String(n == null ? '' : n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function go(stage) { try { parent.postMessage({ uac: 'openStage', id: stage }, '*'); parent.postMessage({ uac: 'closeSheet' }, '*'); } catch (e) { } }
+
+  function render() {
+    var r = X.list();
+    $('hsub').textContent = 'استثناءات اليوم · ' + r.date;
+    var chips =
+      chip('red', r.orders.length, 'طلبية محتاجة تدخل', 'g-orders') +
+      chip('amber', r.stock.length, 'نقص مخزون', 'g-stock') +
+      chip('blue', r.ship.length, 'خطأ شحن', 'g-ship');
+    if (r.blockers.length) chips = chip('red', r.blockers.length, 'ناقص قبل البدء', 'g-block') + chips;
+    $('chips').innerHTML = chips;
+    [].forEach.call($('chips').querySelectorAll('.chip'), function (c) {
+      c.addEventListener('click', function () {
+        var el = $(c.getAttribute('data-t'));
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    var out = '';
+    if (r.blockers.length) {
+      out += grp('g-block', 'ناقص قبل البدء', r.blockers.length, r.blockers.map(function (b) {
+        if (b.why === 'nobalances') return row('مفيش ملف أرصدة مرفوع', 'المرحلة ١ محتاجة ملف الستوك عشان نقدر نقارن الكميات', 'ارفع الأرصدة', 'balances');
+        return row('مفيش مناطق مختارة', 'المرحلة ٢ محتاجة اختيار مناطق اليوم', 'اختار المناطق', 'regions');
+      }).join(''));
+    }
+    out += grp('g-orders', 'طلبية محتاجة تدخل', r.orders.length, r.orders.length ? r.orders.map(function (o) {
+      return row(esc(o.region),
+        '<span class="num">' + ar(o.codes) + '</span> صنف · <span class="num">' + ar(o.units) + '</span> وحدة · مستنية تأكيد',
+        'افتح التأكيد', 'confirm');
+    }).join('') : '<div class="empty">مفيش طلبيات مستنية تأكيد.</div>');
+
+    out += grp('g-stock', 'نقص مخزون', r.stock.length, r.stock.length ? r.stock.slice(0, 40).map(function (s) {
+      return row('<span class="num">' + esc(s.code) + '</span> · ' + esc(s.name || 'صنف'),
+        'مطلوب <span class="num">' + ar(s.need) + '</span> · متاح <span class="num">' + ar(s.have) + '</span> · ناقص <span class="num">' + ar(s.short) + '</span> — ' + esc(s.region),
+        'عدّل الكمية', 'qty');
+    }).join('') + (r.stock.length > 40 ? '<div class="empty">و' + ar(r.stock.length - 40) + ' صنف كمان — افتح المرحلة ٣ تشوفهم كلهم.</div>' : '')
+      : '<div class="empty">مفيش نقص مخزون في الأصناف المطلوبة.</div>');
+
+    out += grp('g-ship', 'خطأ شحن', r.ship.length, r.ship.length ? r.ship.map(function (s) {
+      if (s.why === 'short') return row(esc(s.region), 'ناقص <span class="num">' + ar(s.units) + '</span> وحدة في <span class="num">' + ar(s.lines) + '</span> صنف', 'افتح الشحن', 'shipping');
+      return row(esc(s.region), 'بيانات الشحن ناقصة (مسؤول / بوابة / وقت)', 'كمّل البيانات', 'shipping');
+    }).join('') : '<div class="empty">مفيش أخطاء شحن.</div>');
+
+    if (!r.count) {
+      out = '<div class="allgood">كل حاجة تمام النهارده ✓<small>مفيش استثناءات محتاجة تدخلك — كمّل من المراحل اللي تحت.</small></div>';
+    }
+    $('groups').innerHTML = out;
+    [].forEach.call($('groups').querySelectorAll('.fix'), function (b) {
+      b.addEventListener('click', function () { go(b.getAttribute('data-go')); });
+    });
+  }
+  function chip(cls, n, label, target) {
+    return '<button class="chip ' + cls + (n ? '' : ' zero') + '" type="button" data-t="' + target + '"><b>' + ar(n) + '</b> ' + label + '</button>';
+  }
+  function grp(id, title, n, body) {
+    return '<div class="grp" id="' + id + '"><div class="gh"><h2>' + title + '</h2><span class="n">' + ar(n) + '</span><span class="sp"></span>' +
+      '<span class="hint">' + (n ? 'اضغط الحل عشان تروح للمرحلة' : '') + '</span></div>' + body + '</div>';
+  }
+  function row(title, sub, action, stage) {
+    return '<div class="row"><div><div class="t">' + title + '</div><div class="s">' + sub + '</div></div>' +
+      '<button class="fix" type="button" data-go="' + stage + '"><span>' + action + '</span> ›</button></div>';
+  }
+
+  $('auditBtn').addEventListener('click', function () {
+    try { parent.postMessage({ uac: 'openAudit' }, '*'); } catch (e) { }
+  });
+  [].forEach.call(document.querySelectorAll('[data-go]'), function (b) {
+    if (b.classList.contains('fix')) return;
+    b.addEventListener('click', function () { go(b.getAttribute('data-go')); });
+  });
+  render();
+  document.addEventListener('uac:lang', render);
+})();
+</script>
+</body>
+</html>

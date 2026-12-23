@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<base href="../">
+<title>سجل التعديلات — طلبيات العبور</title>
+<link rel="stylesheet" href="ui.css?v=20261224">
+<style>
+  body{ background:var(--bg); margin:0; font-family:inherit; color:var(--ink) }
+  .wrap{ max-width:1200px; margin:0 auto; padding:10px 12px 80px }
+  .hd{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; position:sticky; top:0; background:var(--bg); padding:8px 0; z-index:20; border-bottom:1px solid var(--line) }
+  .hd h1{ font-size:16px; margin:0 }
+  .hd .sp{ flex:1 }
+  .fld{ display:flex; align-items:center; gap:6px; font-size:12px; font-weight:800; color:var(--muted) }
+  .fld input,.fld select{ font-family:inherit; font-size:12.5px; padding:6px 8px; border:1px solid var(--line); border-radius:9px; background:var(--card); color:var(--ink); font-weight:700 }
+  .btn{ border:1px solid var(--line); background:var(--card); color:#3b4a63; border-radius:9px; padding:7px 11px; font-size:12px; font-weight:800; font-family:inherit; cursor:pointer }
+  .btn.pri{ border-color:var(--blue-line); background:var(--blue-soft); color:var(--blue-2) }
+  .note{ font-size:11.5px; color:var(--muted); font-weight:700; margin:10px 0; line-height:1.6 }
+  table{ width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden }
+  thead th{ position:static; background:var(--card-2); font-size:11.5px; color:var(--muted); text-align:right; padding:8px; border-bottom:1px solid var(--line); white-space:nowrap; z-index:5 }
+  tbody td{ font-size:12px; padding:7px 8px; border-bottom:1px dashed #eef1f6; vertical-align:top }
+  tbody tr:last-child td{ border-bottom:0 }
+  td.n{ font-weight:800; direction:ltr; unicode-bidi:embed; white-space:nowrap }
+  td.d{ color:var(--muted); font-weight:700; white-space:nowrap; direction:ltr; unicode-bidi:embed }
+  .pill{ display:inline-block; border-radius:7px; padding:1px 7px; font-size:11px; font-weight:800; background:var(--blue-soft); color:var(--blue-2) }
+  .old{ color:#b3261e } .new{ color:#1a7f45 }
+  .empty{ padding:18px; text-align:center; color:var(--muted); font-weight:700; font-size:12.5px; background:var(--card); border:1px solid var(--line); border-radius:12px }
+  @media (max-width:720px){ .col-hide{ display:none } thead th{ top:0 } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <h1>سجل التعديلات</h1>
+    <span class="sp"></span>
+    <label class="fld">اليوم <input type="date" id="fDay"></label>
+    <label class="fld">العملية <select id="fField"><option value="">الكل</option></select></label>
+    <label class="fld">بحث <input type="text" id="fQ" placeholder="منطقة أو كود" style="width:120px"></label>
+    <button class="btn pri" type="button" id="csvBtn">تنزيل CSV</button>
+  </div>
+  <div class="note" id="note">—</div>
+  <div id="tbl"></div>
+</div>
+
+<script src="data.js?v=20261224"></script>
+<script src="store.js?v=20261224"></script>
+<script src="lab/i18n2.js?v=20261223n"></script>
+<script>
+(function () {
+  'use strict';
+  var U = window.UacStore;
+  var LBL = {
+    qty: 'كمية', ship: 'كمية شحن', region: 'منطقة', status: 'حالة', meta: 'بيانات طلبية',
+    inv: 'فاتورة', lock: 'إقفال دفعة', invcount: 'جرد', rtype: 'نوع منطقة', user: 'مستخدم', cfg: 'إعداد'
+  };
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function ar(n) { return String(n == null ? '' : n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  function today() { try { return U.get().date; } catch (e) { return new Date().toISOString().slice(0, 10); } }
+  var ST = { draft: 'مسودة', confirmed: 'مؤكدة', loading: 'قيد التحميل', shipped: 'تم الشحن', notarrived: 'لم تصل' };
+  function val(v, field) {
+    if (field === 'region') return v ? 'أضيف' : 'اتشال';
+    if (field === 'status' && v && ST[v]) return esc(ST[v]);
+    if (field === 'lock') return v ? 'اتقفلت' : 'اتفتحت';
+    if (v == null || v === '') return '—';
+    if (typeof v === 'object') return esc(JSON.stringify(v).slice(0, 60));
+    return esc(String(v).slice(0, 40));
+  }
+  function who(r) {
+    var role = r.role ? r.role : '';
+    var dev = r.dev ? String(r.dev).slice(0, 12) : '';
+    return (role ? '<span class="pill">' + esc(role) + '</span>' : '<span class="pill">—</span>') +
+      (dev ? '<div class="d">' + esc(dev) + '</div>' : '');
+  }
+  function timeOf(iso) {
+    var d = new Date(iso);
+    if (isNaN(d)) return esc(iso || '');
+    var p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  }
+  function rows() {
+    var day = $('fDay').value, f = $('fField').value, q = ($('fQ').value || '').trim();
+    var list = U.audit ? U.audit(day ? { day: day } : null) : [];
+    if (f) list = list.filter(function (x) { return x.field === f; });
+    if (q) list = list.filter(function (x) { return (String(x.region || '') + ' ' + String(x.key || '')).indexOf(q) > -1; });
+    return list;
+  }
+  function render() {
+    var list = rows(), shown = list.slice(0, 300);
+    $('note').innerHTML = 'إجمالي <b>' + ar(list.length) + '</b> عملية' + (list.length > 300 ? ' — معروض آخر ٣٠٠ بس، نزّل CSV تشوفهم كلهم' : '') +
+      ' · السجل محلي على الجهاز دلوقتي، وكل سطر فيه نفس أعمدة الشيت (الوقت، مين، العملية، المنطقة، المفتاح، من، إلى) عشان ينتقل مع الترحيل.';
+    if (!shown.length) { $('tbl').innerHTML = '<div class="empty">مفيش عمليات مسجّلة في اليوم ده.</div>'; return; }
+    var h = '<table><thead><tr><th>الوقت</th><th>مين</th><th>العملية</th><th>المنطقة</th><th>المفتاح</th><th>من</th><th>إلى</th></tr></thead><tbody>';
+    shown.forEach(function (r) {
+      h += '<tr><td class="n">' + timeOf(r.at) + '</td><td>' + who(r) + '</td>' +
+        '<td><span class="pill">' + esc(LBL[r.field] || r.field || '') + '</span></td>' +
+        '<td>' + esc(r.region || '—') + '</td>' +
+        '<td class="n">' + esc(r.key || '—') + '</td>' +
+        '<td class="old">' + val(r.prev, r.field) + '</td>' +
+        '<td class="new">' + val(r.val, r.field) + '</td></tr>';
+    });
+    $('tbl').innerHTML = h + '</tbody></table>';
+  }
+  function csv() {
+    var list = rows();
+    var head = ['id', 'at', 'day', 'field', 'region', 'key', 'prev', 'val', 'role', 'dev'];
+    var out = [head.join(',')];
+    list.forEach(function (r) {
+      out.push(head.map(function (k) {
+        var v = r[k];
+        if (v == null) v = '';
+        if (typeof v === 'object') v = JSON.stringify(v);
+        return '"' + String(v).replace(/"/g, '""') + '"';
+      }).join(','));
+    });
+    var blob = new Blob(['\ufeff' + out.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'audit-' + ($('fDay').value || today()) + '.csv';
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  $('fDay').value = today();
+  var fields = {};
+  (U.audit ? U.audit(null) : []).forEach(function (r) { if (r.field) fields[r.field] = 1; });
+  Object.keys(fields).forEach(function (f) {
+    var o = document.createElement('option'); o.value = f; o.textContent = LBL[f] || f; $('fField').appendChild(o);
+  });
+  $('fDay').addEventListener('change', render);
+  $('fField').addEventListener('change', render);
+  $('fQ').addEventListener('input', render);
+  $('csvBtn').addEventListener('click', csv);
+  render();
+})();
+</script>
+</body>
+</html>

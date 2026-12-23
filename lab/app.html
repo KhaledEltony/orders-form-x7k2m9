@@ -69,6 +69,10 @@
   .wrap{ max-width:1000px; margin:10px auto; padding:0 10px; display:flex; flex-direction:column; gap:9px }
   .savechip2{ font-size:10.5px; font-weight:800; border-radius:999px; padding:4px 9px; border:1px solid var(--line);
     background:var(--card-2); color:var(--muted); white-space:nowrap; flex:none }
+  .hbadge{ position:absolute; top:-5px; inset-inline-start:-5px; min-width:15px; height:15px; padding:0 3px;
+    border-radius:999px; background:#d93025; color:#fff; font-size:9.5px; font-weight:800; line-height:15px;
+    text-align:center; font-style:normal; display:none }
+  .hbadge.on{ display:block }
   .savechip2.ok{ background:#eefaf1; border-color:#bfe8cd; color:#1f8b4c }
   .savechip2.bad{ background:#fdf0ee; border-color:#f3c9c4; color:#c0392b }
   @media(max-width:520px){ .savechip2{ font-size:9.5px; padding:3px 7px } }
@@ -202,6 +206,7 @@
         <button type="button" data-th="light" title="نهاري"><i>☀</i><b>نهاري</b></button>
         <button type="button" data-th="dark" title="ليلي"><i>☾</i><b>ليلي</b></button>
       </div>
+      <button class="icbtn" id="hubBtn" type="button" title="مركز القيادة" aria-label="مركز القيادة" style="position:relative">⌂<i class="hbadge" id="hubBadge">0</i></button>
       <button class="icbtn" id="setBtn" type="button" title="الإعدادات" aria-label="الإعدادات">⚙</button>
       <button class="icbtn" id="newBtn" type="button" title="بداية جديدة" aria-label="بداية جديدة">↺</button>
       <select class="who" id="who" title="اعرض الشاشة زي ما بيشوفها"></select>
@@ -247,8 +252,9 @@
 <script src="../xlsx.full.min.js"></script>
 <script src="../data.js"></script>
 <script src="data-layer.js?v=20261223i"></script>
-<script src="i18n2.js?v=20261223m"></script>
+<script src="i18n2.js?v=20261223n"></script>
 <script src="../store.js"></script>
+<script src="exceptions.js?v=20261223n"></script>
 <script src="../search.js"></script>
 <script>
 (function () {
@@ -351,8 +357,13 @@
     sel.title = cur.name + ' · ' + (cur.owner ? 'أدمن' : 'مستخدم');
     var un = document.getElementById('uName');
     if (un) un.textContent = cur.name + ' · ' + (cur.owner ? 'أدمن' : (cur.role === 'entry' ? 'أمين مخزن' : (cur.role === 'ship' ? 'مسؤول شحن' : 'مدير')));
+    try { if (U.setRole) U.setRole(cur.name + (cur.owner ? ' · أدمن' : '')); } catch (e) { }
     sel.addEventListener('change', function () {
       whoId = sel.value; localStorage.setItem(WHO_KEY, whoId);
+      try {
+        var nu = users.filter(function (u) { return u.id === whoId; })[0];
+        if (nu && U.setRole) U.setRole(nu.name + (nu.owner ? ' · أدمن' : ''));
+      } catch (e) { }
       ui.open = 1; ui.done = {}; saveUI(); build();
     });
   }
@@ -387,6 +398,11 @@
 
   function paint() {
     var list = visibleStages();
+    try {
+      var xc = window.UacExceptions ? UacExceptions.list(today).count : 0;
+      var hb = $('hubBadge');
+      if (hb) { hb.textContent = ar(xc); hb.className = 'hbadge' + (xc ? ' on' : ''); }
+    } catch (e) { }
     var secs = [].slice.call($('stages').querySelectorAll('.stage'));
     /* آخر مرحلة متأكدة + ١ = أقصى حاجة مفتوحة (لو فيه مرحلة متأخرة متأكدة، اللي قبلها مفتوحة كمان) */
     var mu = 1;
@@ -798,11 +814,14 @@
       if (k >= 0) { ui.open = k + 1; saveUI(); paint(); var el = $('stages').querySelectorAll('.stage')[k]; if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
       return;
     }
+    if (d.uac === 'closeSheet') { $('sheet').classList.add('hidden'); $('sheetFrame').src = 'about:blank'; refreshData(); return; }
+    if (d.uac === 'openAudit') { openSheet('سجل التعديلات', 'audit.html?b=20261223n'); return; }
     if (d.uac === 'settings' && d.code) {
       openSheet('الإعدادات', 'settings.html?b=20261223j&tab=items&code=' + encodeURIComponent(d.code));
     }
   });
   $('setBtn').addEventListener('click', function () { openSheet('الإعدادات', 'settings.html?b=20261223j'); });
+  $('hubBtn').addEventListener('click', function () { openSheet('مركز القيادة', 'hub.html?b=20261223n'); });
   $('sheetClose').addEventListener('click', function () { $('sheet').classList.add('hidden'); $('sheetFrame').src = 'about:blank'; refreshData(); });
 
   /* ---------- مؤشر الحفظ التلقائي (كل المراحل + الإعدادات) ---------- */
