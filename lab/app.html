@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#1259c3">
 <title>نموذج الطلبيات — العبور (تجربة)</title>
 <link rel="stylesheet" href="../ui.css">
-<link rel="stylesheet" href="ot-theme.css?v=20261223d">
+<link rel="stylesheet" href="ot-theme.css?v=20261223e">
 <style>
   :root{ --p-done-line:rgba(15,123,70,.28) }
   html[data-theme="dark"]{ --p-done-line:rgba(63,174,116,.38) }
@@ -838,7 +838,11 @@
   $('rsCancel').addEventListener('click', function () { $('rsModal').classList.add('hidden'); });
   $('rsGo').addEventListener('click', function () {
     try {
-      Object.keys(localStorage).forEach(function (k) { if (k.indexOf('uac') === 0) localStorage.removeItem(k); });
+      Object.keys(localStorage).forEach(function (k) {
+        if (k.indexOf('uac') !== 0) return;
+        if (k === 'uac_theme_v1' || k === 'uac_lang_v1') return; /* الوضع واللغة يفضلوا زي ما اختارهم */
+        localStorage.removeItem(k);
+      });
       sessionStorage.clear();
     } catch (e) { }
     location.reload();

@@ -12,10 +12,15 @@
   body{ margin:0; background:var(--bg); padding:0 0 30px; font-family:inherit; overflow-x:hidden }
   .top{ position:sticky; top:0; z-index:30; background:var(--card); border-bottom:1px solid var(--line); padding:10px 12px }
   .top h1{ font-size:15px; margin:0 0 8px }
-  .tabs{ display:flex; gap:7px; overflow-x:auto; scrollbar-width:none }
-  .tabs::-webkit-scrollbar{ display:none }
-  .tab{ flex:none; border:1px solid var(--line); background:var(--card); color:#2b3a52; border-radius:999px; padding:10px 14px; font-size:12.5px; font-weight:800; font-family:inherit; cursor:pointer; min-height:42px }
-  .tab.on{ background:var(--blue); border-color:var(--blue); color:#fff }
+  .secmenu{ display:flex; flex-direction:column; gap:8px; padding:2px 0 6px }
+  .sec{ display:block; width:100%; text-align:right; border:1px solid var(--line); background:var(--card); border-radius:14px; padding:14px 15px; font-family:inherit; cursor:pointer }
+  .sec b{ display:block; font-size:15px; font-weight:800; color:var(--ink) }
+  .sec span{ display:block; font-size:11.5px; color:var(--muted); font-weight:700; margin-top:3px }
+  .sec:active{ background:var(--hover) }
+  .backbar{ display:flex; align-items:center; gap:10px; padding:2px 0 8px }
+  .backbar button{ border:1px solid var(--line); background:var(--card); color:var(--blue); border-radius:10px; min-height:38px; padding:0 12px; font-family:inherit; font-size:13px; font-weight:800; cursor:pointer }
+  .backbar b{ font-size:14px; font-weight:800 }
+  .hidden{ display:none !important }
   .wrap{ max-width:900px; margin:11px auto; padding:0 12px }
   .pane{ display:none }
   .pane.on{ display:block }
@@ -39,7 +44,18 @@
   .add{ width:100%; min-height:50px; border-radius:13px; border:1px dashed var(--blue-line); background:var(--card); color:var(--blue-2); font-family:inherit; font-size:14.5px; font-weight:800; cursor:pointer }
 
   /* الأصناف */
-  .icard{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:11px 12px; margin-bottom:8px }
+  .icard{ background:var(--card); border-bottom:.5px solid var(--line); padding:6px 8px; margin:0 }
+  .irow{ display:grid; grid-template-columns:54px 1fr 56px 54px 24px; align-items:center; gap:5px }
+  .irow .cd{ font-size:10.5px; font-weight:800; color:var(--blue); direction:ltr; text-align:right; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+  .irow .nm{ font-size:11.5px; white-space:normal; font-weight:700; color:var(--ink); line-height:1.2; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical }
+  .irow input{ width:100%; height:30px; padding:0 2px; font-size:11.5px; min-height:0; border:1px solid var(--line); border-radius:8px; background:var(--card-2); font-family:inherit; font-size:12px; font-weight:800; text-align:center; color:var(--ink); direction:ltr; padding:0 3px }
+  .irow .more{ width:24px; height:24px; border:0; border-radius:7px; background:var(--fill); color:var(--muted); font-size:12px; cursor:pointer }
+  .irow2{ display:none; grid-template-columns:1fr 1fr; gap:6px; padding:6px 0 2px }
+  .icard.open .irow2{ display:grid }
+  .irow2 label{ font-size:10.5px; color:var(--muted); font-weight:700 }
+  .ihead{ display:grid; grid-template-columns:54px 1fr 56px 54px 24px; gap:5px; padding:0 8px 4px; font-size:10.5px; font-weight:800; color:var(--muted); text-align:center }
+  .ihead span:first-child, .ihead span:nth-child(2){ text-align:right }
+  #items{ border:1px solid var(--line); border-radius:12px; overflow:hidden; background:var(--card) }
   .icard .hd{ display:flex; align-items:center; gap:8px; margin-bottom:9px }
   .icard .cd{ font-size:12px; font-weight:800; color:var(--blue-2); background:var(--blue-soft); border:1px solid var(--blue-line); border-radius:8px; padding:3px 7px }
   .icard .nm{ flex:1; min-width:0; font-size:13.5px; font-weight:800; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
@@ -50,10 +66,12 @@
   .icard .calc{ margin-top:8px; font-size:12px; color:var(--muted); font-weight:700 }
 
   /* المناطق */
-  .rrow{ display:flex; align-items:center; gap:9px; background:var(--card); border:1px solid var(--line); border-radius:13px; padding:10px 12px; margin-bottom:7px }
+  .rrow{ display:flex; align-items:center; gap:8px; background:var(--card); border-bottom:.5px solid var(--line); padding:4px 8px; min-height:40px }
+  #regions{ border:1px solid var(--line); border-radius:12px; overflow:hidden; background:var(--card); max-height:min(60vh,520px); overflow-y:auto }
+  .rrow .nm{ font-size:12.5px }
   .rrow .nm{ flex:1; min-width:0; font-size:14px; font-weight:800; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
   .seg{ display:flex; gap:5px; flex:none }
-  .seg button{ min-height:42px; border:1px solid var(--line); background:var(--card); color:var(--muted); border-radius:10px; padding:0 12px; font-family:inherit; font-size:12.5px; font-weight:800; cursor:pointer }
+  .seg button{ min-height:28px; border:1px solid var(--line); background:var(--card); color:var(--muted); border-radius:8px; padding:0 9px; font-family:inherit; font-size:11px; font-weight:800; cursor:pointer }
   .seg button.on{ background:var(--blue); border-color:var(--blue); color:#fff }
   .seg button.on.agent{ background:#1c6b31; border-color:#1c6b31 }
   .hint{ font-size:12px; color:var(--muted); font-weight:700; text-align:center; margin:8px 0 }
@@ -66,15 +84,16 @@
 <body>
 <div class="top">
   <h1>الإعدادات</h1>
-  <div class="tabs" id="tabs">
-    <button class="tab on" data-p="perms" type="button">الصلاحيات</button>
-    <button class="tab" data-p="items" type="button">الستاندرد والقيم</button>
-    <button class="tab" data-p="regions" type="button">المناطق</button>
+  <div class="secmenu" id="secmenu">
+    <button class="sec" data-p="perms" type="button"><b>الصلاحيات</b><span>مين يشوف إيه ويعمل إيه</span></button>
+    <button class="sec" data-p="items" type="button"><b>الستاندرد والقيم</b><span>سعر الصنف وستاندرد الباليت والشرينكة</span></button>
+    <button class="sec" data-p="regions" type="button"><b>المناطق</b><span>كل منطقة: مجمع ولا وكيل</span></button>
   </div>
+  <div class="backbar hidden" id="backbar"><button type="button" id="backBtn">‹ الأقسام</button><b id="secTitle"></b></div>
 </div>
 
 <div class="wrap">
-  <div class="pane on" id="pane-perms">
+  <div class="pane" id="pane-perms">
     <div id="users"></div>
     <button class="add" id="addUser" type="button">+ إضافة مستخدم</button>
     <div class="hint">اللي مش متعلّم له بيختفي خالص من شاشته. خالد دايمًا شايف كل حاجة.</div>
@@ -112,12 +131,24 @@
 
   try { if (window.self !== window.top) { var h = document.querySelector('.top h1'); if (h) h.style.display = 'none'; } } catch (e) { }
 
-  /* ---------- تابات ---------- */
-  $('tabs').addEventListener('click', function (e) {
+  /* ---------- منيو الأقسام ---------- */
+  var SEC_TITLE = { perms: 'الصلاحيات', items: 'الستاندرد والقيم', regions: 'المناطق' };
+  function showSection(p) {
+    var menu = $('secmenu'), back = $('backbar');
+    if (!p) {
+      menu.classList.remove('hidden'); back.classList.add('hidden');
+      [].slice.call(document.querySelectorAll('.pane')).forEach(function (x) { x.classList.remove('on'); });
+      return;
+    }
+    menu.classList.add('hidden'); back.classList.remove('hidden');
+    $('secTitle').textContent = SEC_TITLE[p] || '';
+    [].slice.call(document.querySelectorAll('.pane')).forEach(function (x) { x.classList.toggle('on', x.id === 'pane-' + p); });
+  }
+  $('secmenu').addEventListener('click', function (e) {
     var b = e.target.closest('[data-p]'); if (!b) return;
-    [].slice.call(document.querySelectorAll('.tab')).forEach(function (x) { x.classList.toggle('on', x === b); });
-    [].slice.call(document.querySelectorAll('.pane')).forEach(function (p) { p.classList.toggle('on', p.id === 'pane-' + b.getAttribute('data-p')); });
+    showSection(b.getAttribute('data-p'));
   });
+  $('backBtn').addEventListener('click', function () { showSection(null); });
 
   /* ---------- ١) الصلاحيات ---------- */
   var PERMS = [
@@ -189,7 +220,7 @@
       return norm(it.code).indexOf(norm(q)) !== -1 || norm(nameOf(it)).indexOf(norm(q)) !== -1;
     });
     $('icount').textContent = '· ' + ar(list.length) + ' من ' + ar(ITEMS.length) + ' صنف';
-    $('items').innerHTML = list.map(function (it) {
+    $('items').innerHTML = '<div class="ihead"><span>الكود</span><span>الصنف</span><span>السعر</span><span>الباليت</span><span></span></div>' + list.map(function (it) {
       var c = U.itemCfg(it.code);
       var per = c.perDisplay != null ? c.perDisplay : '';
       var dps = c.dispPerShrink != null ? c.dispPerShrink : '';
@@ -197,14 +228,18 @@
       var price = c.price != null ? c.price : '';
       var perShrink = (Number(per) > 0 && Number(dps) > 0) ? (Number(per) * Number(dps)) : 0;
       return '<div class="icard" data-code="' + esc(it.code) + '">' +
-        '<div class="hd"><span class="cd">' + esc(it.code) + '</span><span class="nm">' + esc(nameOf(it)) + '</span></div>' +
-        '<div class="fields">' +
-        '<div class="fld"><label>العدد (وحدات في الديسبلاي)</label><input data-f="perDisplay" inputmode="numeric" value="' + esc(per) + '" placeholder="—"></div>' +
-        '<div class="fld"><label>الشرينكة (ديسبلاي)</label><input data-f="dispPerShrink" inputmode="numeric" value="' + esc(dps) + '" placeholder="—"></div>' +
-        '<div class="fld"><label>ستاندرد البالته</label><input data-f="palletStd" inputmode="numeric" value="' + esc(pal) + '" placeholder="—"></div>' +
-        '<div class="fld"><label>السعر / القيمة</label><input data-f="price" inputmode="decimal" value="' + esc(price) + '" placeholder="—"></div>' +
+        '<div class="irow">' +
+        '<span class="cd">' + esc(it.code) + '</span>' +
+        '<span class="nm" title="' + esc(nameOf(it)) + '">' + esc(nameOf(it)) + '</span>' +
+        '<input data-f="price" inputmode="decimal" value="' + esc(price) + '" placeholder="السعر">' +
+        '<input data-f="palletStd" inputmode="numeric" value="' + esc(pal) + '" placeholder="الباليت">' +
+        '<button class="more" type="button" data-more="1" title="الشرينكة">⋯</button>' +
         '</div>' +
+        '<div class="irow2">' +
+        '<label>العدد (وحدات في الديسبلاي)<input data-f="perDisplay" inputmode="numeric" value="' + esc(per) + '" placeholder="—"></label>' +
+        '<label>الشرينكة (ديسبلاي)<input data-f="dispPerShrink" inputmode="numeric" value="' + esc(dps) + '" placeholder="—"></label>' +
         '<div class="calc">' + (perShrink ? ('الشرينكة = ' + ar(perShrink) + ' وحدة') : 'الشرينكة لسه مش متظبطة') + (Number(price) > 0 ? (' · قيمة الشرينكة ≈ ' + ar((perShrink * Number(price)).toLocaleString('en-US'))) : '') + '</div>' +
+        '</div>' +
         '</div>';
     }).join('');
   }
@@ -226,6 +261,10 @@
     card.querySelector('.calc').textContent = (perShrink ? ('الشرينكة = ' + ar(perShrink) + ' وحدة') : 'الشرينكة لسه مش متظبطة')
       + (price > 0 ? (' · قيمة الشرينكة ≈ ' + ar((perShrink * price).toLocaleString('en-US'))) : '');
     toast('اتحفظ');
+  });
+  $('items').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-more]'); if (!b) return;
+    b.closest('.icard').classList.toggle('open');
   });
   $('isearch').addEventListener('input', function () { isearch = this.value; renderItems(); });
 
@@ -267,10 +306,7 @@
   (function () {
     var p = new URLSearchParams(location.search);
     var tab = p.get('tab'), code = p.get('code');
-    if (tab) {
-      var b = document.querySelector('.tab[data-p="' + tab + '"]');
-      if (b) b.click();
-    }
+    if (tab) showSection(tab);
     if (code) {
       isearch = code; $('isearch').value = code; renderItems();
       var card = document.querySelector('.icard[data-code="' + String(code).replace(/"/g, '') + '"]');
