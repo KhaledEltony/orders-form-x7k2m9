@@ -31,6 +31,22 @@
     'امسح وابدأ من الأول': 'Clear and start over',
     'نوع المناطق': 'Region type',
     /* ---- سعة الشاحنة ووضع التحميل (المرحلة ٥) ---- */
+    /* ---- التعلّم (سعة الشاحنة) ---- */
+    'عدد السكيب': 'Skid count',
+    'اكتب عدد السكيب، أو كلمة فرط': 'Type the skid count, or the word loose',
+    'رقم = سكيب · كلمة فرط = تحميل فرط': 'A number means skids · the word loose means a loose load',
+    'العربيات': 'Trucks',
+    'إجمالي': 'Total',
+    'مفيش شحنات مؤكدة النهارده': 'No confirmed shipments today',
+    'متعلّم من': 'Learned from',
+    'يوم': 'days',
+    'رحلة': 'trips',
+    'يدوي': 'Manual',
+    'افتراضي': 'Default',
+    'ثبّت يدوي': 'Keep manual',
+    'استخدم المتعلّم': 'Use learned',
+    'بقى على المتعلّم': 'Now using the learned value',
+    'اتثبّت يدوي': 'Fixed as manual',
     'وحدة': 'units',
     'قربت من الحد': 'close to the limit',
     'تجاوزت الحد': 'over the limit',
@@ -176,8 +192,8 @@
     'مناطق': 'regions',
     'صنف': 'item',
     'أصناف': 'items',
-    'فرط': 'units',
-    'ستاندرد': 'std',
+    'فرط': 'Units',
+    'ستاندرد': 'standards',
     'مؤكدة': 'Confirmed',
     'مسودة': 'Draft',
     'مجمع': 'Complex',
@@ -246,7 +262,7 @@
     'اتحفظ': 'Saved',
     'الحفظ مش شغال': 'Save failed',
     'باليت': 'pallet',
-    'ستاندرد': 'std',
+    'ستاندرد': 'standards',
     'إجمالي الشحنة': 'Shipment total',
     'السعة': 'Capacity',
     'الرصيد من': 'Stock from',
@@ -261,6 +277,16 @@
 
   /* أنماط متغيرة (فيها أرقام) بتترجم بالقواعد */
   var PATS = [
+    [/^متعلّم من (\d+) يوم · متوسط ([\d٬,\.]+) (ستاندرد|وحدة)$/, 'Learned from $1 days · average $2 $3'],
+    [/^يدوي · التعلّم محتاج ١٠ أيام \(عندك (\d+)\)$/, 'Manual · learning needs 10 days (you have $1)'],
+    [/^يدوي · المتعلّم جاهز \((\d+) يوم\)$/, 'Manual · learning is ready ($1 days)'],
+    [/^مفيش رقم — اكتب سعة، أو استنى التعلّم \(محتاج ١٠ أيام، عندك (\d+)\)$/, 'No number — enter a capacity, or wait for learning (needs 10 days, you have $1)'],
+    [/^متعلّم من (\d+) يوم$/, 'Learned from $1 days'],
+    [/^متعلّم من (\d+) رحلة · متوسط ([\d.]+) (ستاندرد|وحدة)$/, 'Learned from $1 trips · average $2 $3'],
+    [/^يدوي · التعلّم محتاج ١٠ رحلات \(عندك (\d+)\)$/, 'Manual · learning needs 10 trips (you have $1)'],
+    [/^يدوي · المتعلّم جاهز \((\d+) رحلة\)$/, 'Manual · learning is ready ($1 trips)'],
+    [/^مفيش رقم — اكتب سعة، أو استنى التعلّم \(محتاج ١٠ رحلات، عندك (\d+)\)$/, 'No number — enter a capacity, or wait for learning (needs 10 trips, you have $1)'],
+    [/^متعلّم من (\d+) رحلة$/, 'Learned from $1 trips'],
       [/^سعة السكيب بقت (\d+) ستاندرد$/, 'Skid capacity is now $1 standards'],
     [/^رجعت للسعة الافتراضية ٢٦ ستاندرد$/, 'Back to the default 26 standards'],
     [/^سعة الفرط بقت (\d+) وحدة$/, 'Loose capacity is now $1 units'],
@@ -384,6 +410,29 @@
     return null;
   }
 
+  var curLang = 'ar';
+  /* تنسيق الأرقام في الوضع العربي: أرقام عربية وفاصل آلاف عربي ٬ */
+  function arGroups(s) {
+    return String(s).replace(/[0-9٠-٩]{1,3}(?:,[0-9٠-٩]{3})+(?:\.[0-9٠-٩]+)?/g, function (m) {
+      return m.replace(/,/g, '\u066C').replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; });
+    });
+  }
+  var ARNUM = /[0-9٠-٩]{1,3}(?:,[0-9٠-٩]{3})+/;
+  function numPass(root) {
+    if (!root) return;
+    if (root.nodeType === 3) {
+      if (root.nodeValue && ARNUM.test(root.nodeValue)) root.nodeValue = arGroups(root.nodeValue);
+      return;
+    }
+    if (!root.querySelectorAll) return;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n;
+    while ((n = w.nextNode())) {
+      var p = n.parentNode && n.parentNode.nodeName;
+      if (p === 'SCRIPT' || p === 'STYLE') continue;
+      if (n.nodeValue && ARNUM.test(n.nodeValue)) n.nodeValue = arGroups(n.nodeValue);
+    }
+  }
+
   function translateTree(root) {
     if (!root) return;
     var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
@@ -448,8 +497,8 @@
     obs = new MutationObserver(function (muts) {
       muts.forEach(function (m) {
         [].forEach.call(m.addedNodes || [], function (nd) {
-          if (nd.nodeType === 1) translateTree(nd);
-          else if (nd.nodeType === 3 && nd.parentNode) translateTree(nd.parentNode);
+          if (nd.nodeType === 1) { if (curLang === 'en') translateTree(nd); else numPass(nd); }
+          else if (nd.nodeType === 3 && nd.parentNode) { if (curLang === 'en') translateTree(nd.parentNode); else numPass(nd.parentNode); }
         });
       });
     });
@@ -461,7 +510,8 @@
     document.documentElement.lang = (L === 'en' ? 'en' : 'ar');
     document.documentElement.dir = (L === 'en' ? 'ltr' : 'rtl');
     if (L === 'en') { translateTree(document.body); observe(true); }
-    else { observe(false); restoreTree(document.body); }
+    else { observe(true); restoreTree(document.body); numPass(document.body); }
+    curLang = (L === 'en' ? 'en' : 'ar');
     try { localStorage.setItem(KEY, L); } catch (e) { }
     document.dispatchEvent(new CustomEvent('uac:lang', { detail: { lang: L } }));
     return L;
@@ -479,7 +529,7 @@
     var d = e && e.data; if (!d || typeof d !== 'object') return;
     if (d.type === 'uac:lang' && (d.lang === 'ar' || d.lang === 'en')) apply(d.lang);
   });
-  function boot() { if (lang() === 'en') apply('en'); }
+  function boot() { apply(lang()); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();

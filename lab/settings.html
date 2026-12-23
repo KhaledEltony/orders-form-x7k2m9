@@ -83,6 +83,9 @@
   .seg button.on{ background:var(--blue); border-color:var(--blue); color:#fff }
   .seg button.on.agent{ background:#1c6b31; border-color:#1c6b31 }
   .hint{ font-size:12px; color:var(--muted); font-weight:700; text-align:center; margin:8px 0 }
+  .capinfo{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:11.5px; font-weight:800; color:var(--muted); padding:5px 2px 0 }
+  .capinfo.learned{ color:#1c6b31 }
+  .capinfo button{ border:1px solid var(--blue-line); background:var(--blue-soft); color:var(--blue-2); border-radius:8px; min-height:26px; padding:0 9px; font-family:inherit; font-size:11px; font-weight:800; cursor:pointer }
   .toast{ position:fixed; left:50%; transform:translateX(-50%); bottom:calc(16px + env(safe-area-inset-bottom)); background:#15233b; color:#fff; padding:10px 14px; border-radius:11px; font-size:13px; font-weight:700; z-index:90 }
   .toast.hidden{ display:none }
   @media (min-width:680px){ .perms{ grid-template-columns:1fr 1fr } .fields{ grid-template-columns:repeat(4,minmax(0,1fr)) } }
@@ -115,10 +118,12 @@
       <span class="nm" style="font-size:13px">سعة السيارة بالسكيب (ستاندرد)</span>
       <input id="truckCap" inputmode="numeric" placeholder="٢٦" style="height:34px">
     </div>
+    <div class="capinfo" id="capInfoSkip"></div>
     <div class="irow" style="grid-template-columns:1fr 120px; align-items:center; margin-top:8px">
       <span class="nm" style="font-size:13px">سعة السيارة بالفرط (من غير سكيب)</span>
       <input id="truckCapFart" inputmode="numeric" placeholder="٥١٠٠" style="height:34px">
     </div>
+    <div class="capinfo" id="capInfoFart"></div>
     <div class="hint">السكيب بياخد مساحة الهوا، فالعربية بالفرط بتشيل أكتر. الوحدة مختلفة: السكيب بالستاندارد (افتراضي ٢٦ ستاندرد)، والفرط بالوحدة (افتراضي ٥١٠٠ وحدة، والعدد بيوصل من ٥٠٠٠ لـ ٥٢٠٠). في المرحلة ٥ بتختار وضع التحميل، والعداد بيتحسب بالوحدة المناسبة: سكيب ← تنبيه عند ٩٠٪ من السعة، فرط ← تنبيه أصفر عند ٥٠٠٠ وحمر عند ٥٢٠٠. لو مسحت رقم الفرط مفيش تنبيه غلط، بيقولك «حدد سعة الفرط في الإعدادات». تنبيه بس — مش بيمنع الإدخال.</div>
   </div>
 
@@ -136,9 +141,10 @@
 </div>
 <div class="toast hidden" id="toast"></div>
 
-<script src="i18n2.js?v=20261224d"></script>
+<script src="i18n2.js?v=20261224i"></script>
 <script src="../data.js"></script>
 <script src="../store.js"></script>
+<script src="learn.js?v=20261224i"></script>
 <script src="../search.js"></script>
 <script>
 (function () {
@@ -325,16 +331,55 @@
     try { var v = localStorage.getItem(CAPK); inp.value = v ? v : '26'; } catch (e) { }
     try { var vf = localStorage.getItem(CAPF); if (inpf) inpf.value = vf ? vf : String(CAPF_DEF); } catch (e) { }
     function digits(s) { return String(s == null ? '' : s).replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); }).replace(/[^0-9]/g, ''); }
+    function fnum(n) {
+      var s = (Number(n) || 0).toLocaleString('en-US', { maximumFractionDigits: 0 });
+      if (document.documentElement.lang === 'en') return s;
+      return s.replace(/,/g, '\u066C').replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; });
+    }
     inp.addEventListener('input', function () {
       var n = Number(digits(inp.value)) || 0;
-      try { if (n > 0) localStorage.setItem(CAPK, String(n)); else localStorage.removeItem(CAPK); } catch (e) { }
+      if (window.UacLearn) UacLearn.setManual('skip', n);
+      else { try { if (n > 0) localStorage.setItem(CAPK, String(n)); else localStorage.removeItem(CAPK); } catch (e) { } }
+      if (window.UacLearn) paintCap();
       toast(n > 0 ? ('سعة السكيب بقت ' + n + ' ستاندرد') : 'رجعت للسعة الافتراضية ٢٦ ستاندرد');
     });
     if (inpf) inpf.addEventListener('input', function () {
       var n = Number(digits(inpf.value)) || 0;
-      try { if (n > 0) localStorage.setItem(CAPF, String(n)); else localStorage.removeItem(CAPF); } catch (e) { }
+      if (window.UacLearn) UacLearn.setManual('fart', n);
+      else { try { if (n > 0) localStorage.setItem(CAPF, String(n)); else localStorage.removeItem(CAPF); } catch (e) { } }
+      paintCap();
       toast(n > 0 ? ('سعة الفرط بقت ' + n + ' وحدة') : 'سعة الفرط اتشالت — مش هطلع تنبيه لحد ما تحددها');
     });
+    /* مصدر الرقم: يدوي ولا متعلّم — وتثبيت/إلغاء التعلّم */
+    function paintCap() {
+      if (!window.UacLearn) return;
+      [['skip', 'truckCap', 'capInfoSkip', 'ستاندرد'], ['fart', 'truckCapFart', 'capInfoFart', 'وحدة']].forEach(function (m) {
+        var mode = m[0], inpEl = $(m[1]), box = $(m[2]);
+        if (!inpEl || !box) return;
+        var c = UacLearn.cap(mode);
+        if (c.source === 'learned') inpEl.value = String(c.value);
+        var txt = '', btn = '';
+        if (c.source === 'learned') {
+          txt = 'متعلّم من ' + fnum(c.days) + ' يوم · متوسط ' + fnum(Math.round(c.avg)) + ' ' + m[3];
+          btn = '<button type="button" data-capfix="' + mode + '">ثبّت يدوي</button>';
+          box.className = 'capinfo learned';
+        } else if (c.source === 'unset') {
+          txt = 'مفيش رقم — اكتب سعة، أو استنى التعلّم (محتاج ١٠ أيام، عندك ' + fnum(c.days) + ')';
+          box.className = 'capinfo';
+        } else {
+          txt = 'يدوي' + (c.days < 10 ? ' · التعلّم محتاج ١٠ أيام (عندك ' + fnum(c.days) + ')' : ' · المتعلّم جاهز (' + fnum(c.days) + ' يوم)');
+          if (c.days >= 10) btn = '<button type="button" data-capauto="' + mode + '">استخدم المتعلّم</button>';
+          box.className = 'capinfo';
+        }
+        box.innerHTML = '<span>' + txt + '</span>' + btn;
+      });
+    }
+    $('pane-truck').addEventListener('click', function (e) {
+      var a = e.target.closest('[data-capauto]'), m = e.target.closest('[data-capfix]');
+      if (a) { UacLearn.useLearned(a.getAttribute('data-capauto')); paintCap(); toast('بقى على المتعلّم'); }
+      if (m) { var c = UacLearn.cap(m.getAttribute('data-capfix')); UacLearn.setManual(m.getAttribute('data-capfix'), c.value); paintCap(); toast('اتثبّت يدوي'); }
+    });
+    paintCap();
   })();
   $('regions').addEventListener('click', function (e) {
     var b = e.target.closest('[data-t]'); if (!b) return;
