@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1259c3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="طلبيات العبور">
+<meta name="robots" content="noindex, nofollow">
+<title>الجرد — طلبيات المناطق</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231259c3'/><path d='M16 46V28M30 46V18M44 46V34' stroke='white' stroke-width='5' stroke-linecap='round'/></svg>">
+<link rel="stylesheet" href="ui.css?v=20261224">
+<script>/* theme+lang before paint — وبيتقبلوا من الرابط: ?theme=dark&lang=en */
+try{
+var _q=location.search||'';
+var _qt=(_q.match(/[?&]theme=(dark|light)/)||[])[1];
+var _ql=(_q.match(/[?&]lang=(ar|en)/)||[])[1];
+if(_qt){localStorage.setItem('uac_theme_v1',_qt);}
+if(_ql){localStorage.setItem('uac_lang_v1',_ql);}
+var _t=localStorage.getItem('uac_theme_v1')||'light';document.documentElement.setAttribute('data-theme',_t);
+var _l=localStorage.getItem('uac_lang_v1')||'ar';document.documentElement.lang=_l;document.documentElement.dir=(_l==='ar'?'rtl':'ltr');}catch(e){}
+</script>
+<style>
+  .kpis{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-bottom:12px}
+  .kpi{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:11px 13px}
+  .kpi .n{font-size:22px; font-weight:800; line-height:1.2}
+  .kpi .l{font-size:12px; color:var(--muted); font-weight:700}
+  .kpi.wait .n{color:var(--amber)} .kpi.load .n{color:var(--blue)} .kpi.ship .n{color:var(--green)} .kpi.na .n{color:var(--red)}
+  .tabs{display:flex; gap:7px; overflow-x:auto; margin-bottom:12px}
+  .tab{border:1px solid var(--line); background:var(--card); color:#3b4a63; border-radius:999px; padding:7px 13px; font-size:12.5px; font-weight:700; white-space:nowrap}
+  .tab.on{background:var(--blue); border-color:var(--blue); color:#fff}
+  .sboard{background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden}
+  table.sb{width:100%; border-collapse:collapse; font-size:13px}
+  table.sb th{background:var(--card-2); color:var(--muted); font-size:11.5px; font-weight:800; text-align:right; padding:9px 10px; border-bottom:1px solid var(--line); white-space:nowrap}
+  table.sb td{padding:9px 10px; border-bottom:1px solid #f1f4f9; vertical-align:middle}
+  table.sb tr:last-child td{border-bottom:0}
+  table.sb .rgn{font-weight:800}
+  table.sb .num{font-weight:800; direction:ltr; text-align:right}
+  table.sb .t{color:var(--muted); font-size:12px; white-space:nowrap}
+  .invlink{display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:800; color:var(--blue-2); text-decoration:none; border:1px solid var(--blue-line); background:var(--blue-soft); border-radius:8px; padding:4px 8px}
+  .sum{display:flex; gap:14px; flex-wrap:wrap; align-items:center; margin-bottom:12px; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px}
+  .sum .big{font-size:20px; font-weight:800; color:var(--blue-2)}
+  .sum .lbl{font-size:12px; color:var(--muted); font-weight:700}
+  @media (max-width:720px){ .kpis{grid-template-columns:repeat(2,minmax(0,1fr))} table.sb .t{display:none} }
+  .tk{border:1px solid var(--line); border-radius:12px; padding:11px 13px; margin-bottom:9px; background:var(--card)}
+  .tk.open{border-color:#f3ddb8; background:#fffdf7}
+  .tk-h{display:flex; align-items:center; gap:9px; flex-wrap:wrap; margin-bottom:6px}
+  .tk-h .id{font-weight:800; color:var(--blue-2)}
+  .tk-h .rgn{font-weight:800}
+  .tk-h .when{font-size:12px; color:var(--muted)}
+  .tk-b{font-size:12.5px; color:#3b4a63; line-height:1.6}
+  .tk-b .chg{display:inline-block; border:1px solid var(--line); background:var(--card-2); border-radius:8px; padding:3px 8px; margin:3px 4px 0 0; font-weight:700; direction:ltr}
+  .tk-a{display:flex; gap:8px; margin-top:9px}
+
+  .acct{width:100%; border-collapse:collapse; font-size:13px}
+  .acct th{background:var(--card-2); color:var(--muted); font-size:11.5px; font-weight:800; text-align:right; padding:8px 10px; border-bottom:1px solid var(--line)}
+  .acct td{padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:middle}
+  .acct tr:last-child td{border-bottom:0}
+  .acct .nm{font-weight:800}
+  .acct .nm small{display:block; font-size:10.5px; color:var(--muted); font-weight:700; direction:ltr}
+  .acct select{padding:6px 9px; border:1px solid var(--line); border-radius:9px; font-weight:700; background:var(--card); color:var(--ink)}
+
+  .inv-top{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+  .inv-top select,.inv-top input{padding:9px 11px; border:1px solid var(--line); border-radius:11px; background:var(--card); color:var(--ink); font-weight:700}
+  .codes{max-height:230px; overflow:auto; border:1px solid var(--line); border-radius:12px; padding:6px; margin-top:10px; background:var(--card-2)}
+  .codes label{display:flex; gap:8px; align-items:center; padding:5px 7px; border-radius:8px; font-size:12.5px; cursor:pointer}
+  .codes label:hover{background:var(--card)}
+  .codes .cd{font-weight:800; direction:ltr; min-width:70px}
+  .codes .bl{margin-inline-start:auto; color:var(--muted); font-weight:800; direction:ltr}
+  .req{border:1px solid var(--line); border-radius:13px; padding:11px 13px; margin-bottom:9px; background:var(--card)}
+  .req.open{border-color:#f3ddb8; background:#fffdf7}
+  .req-h{display:flex; gap:9px; align-items:center; flex-wrap:wrap; margin-bottom:5px}
+  .req-h .id{font-weight:800; color:var(--blue-2); direction:ltr}
+  .req-h .tm{font-weight:800}
+  .req-m{font-size:12.5px; color:#3b4a63}
+  .chip{display:inline-block; border-radius:999px; padding:3px 9px; font-size:11.5px; font-weight:800; border:1px solid var(--line); background:var(--card-2)}
+  .chip.open{background:#fff7e8; border-color:#f3ddb8; color:#8a5b00}
+  .chip.filled{background:var(--blue-soft); border-color:var(--blue-line); color:var(--blue-2)}
+  .chip.ok{background:#eaf7ee; border-color:#bfe3c8; color:#1c6b31}
+  .chip.bad{background:#fdecec; border-color:#f5c6c6; color:#9b1c1c}
+  table.iv{width:100%; border-collapse:collapse; font-size:13px}
+  table.iv th{background:var(--card-2); color:var(--muted); font-size:11.5px; font-weight:800; text-align:right; padding:8px 10px; border-bottom:1px solid var(--line)}
+  table.iv td{padding:7px 10px; border-bottom:1px solid var(--line)}
+  table.iv .num{direction:ltr; text-align:right; font-weight:800}
+  table.iv input.act{width:96px; padding:6px 8px; border:1px solid var(--line); border-radius:9px; font-weight:800; direction:ltr; text-align:right; background:var(--card); color:var(--ink)}
+  .dif{font-weight:800} .dif.pos{color:var(--green)} .dif.neg{color:var(--red)}
+  .signbox{border:1px dashed var(--line); border-radius:12px; padding:8px; background:var(--card-2)}
+  #sigPad{width:100%; height:130px; background:#fff; border-radius:9px; touch-action:none; border:1px solid var(--line)}
+  .row-actions{display:flex; gap:8px; flex-wrap:wrap; margin-top:11px}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg></div>
+    <div style="min-width:0">
+      <h1>الجرد — طلبيات المناطق</h1>
+      <div class="sub" id="subline">طلب جرد بأكواد · عدّ فعلي · مطابقة مع SAP</div>
+    </div>
+  </div>
+  <div class="topdate">
+    <label for="dayInput">اليوم</label>
+    <input type="date" id="dayInput">
+  </div>
+</header>
+
+<nav class="pagenav" id="pagenav"></nav>
+
+<div class="wrap">
+
+  <div class="card" id="newCard" style="margin-bottom:12px">
+    <h2>إرسال جرد جديد</h2>
+    <div class="muted" style="margin-bottom:10px">اختار الفريق والمسؤول، وحدّد الأكواد (أو سيبها كل أصناف الفريق). المسؤول بيملا الكميات الفعلية، وبيوصلك إشعار أول ما يخلص.</div>
+    <div class="inv-top">
+      <select id="teamSel">
+        <option value="bakery">البيكري</option>
+        <option value="pasta">الباستا والنودلز</option>
+      </select>
+      <input id="byInput" type="text" placeholder="اسم المسؤول" style="min-width:190px">
+      <input id="noteInput" type="text" placeholder="ملاحظة (اختياري)" style="min-width:220px; flex:1">
+      <button class="btn ghost" type="button" id="pickAll">كل أصناف الفريق</button>
+      <button class="btn ghost" type="button" id="pickNone">مسح التحديد</button>
+    </div>
+    <div style="margin-top:10px">
+      <input id="codeSearch" class="regsearch" type="text" placeholder="ابحث بكود أو اسم صنف…" style="max-width:320px">
+      <span class="muted" id="pickCount" style="margin-inline-start:8px"></span>
+    </div>
+    <div class="codes" id="codesBox"></div>
+    <div class="row-actions">
+      <button class="btn" type="button" id="sendBtn">إرسال الجرد</button>
+      <span class="muted" id="balSrc" style="align-self:center"></span>
+    </div>
+  </div>
+
+  <div class="card" id="listCard" style="margin-bottom:12px">
+    <h2>طلبات الجرد</h2>
+    <div id="invList"></div>
+  </div>
+
+  <div class="card hidden" id="detailCard" style="margin-bottom:12px">
+    <h2 style="display:flex;gap:9px;align-items:center;flex-wrap:wrap">
+      <span id="dtTitle">جرد</span> <span class="chip" id="dtChip"></span>
+      <span style="flex:1"></span>
+      <button class="btn ghost" type="button" id="dtClose">إغلاق</button>
+    </h2>
+    <div class="muted" id="dtMeta" style="margin-bottom:9px"></div>
+    <div style="overflow:auto">
+      <table class="iv">
+        <thead><tr><th>الكود</th><th>اسم الصنف</th><th class="num">الرصيد المتبقي</th><th class="num">الكمية الفعلية</th><th class="num">الفرق</th></tr></thead>
+        <tbody id="dtRows"></tbody>
+      </table>
+    </div>
+    <div class="row-actions" id="dtActions"></div>
+    <div class="signbox hidden" id="signWrap" style="margin-top:12px">
+      <div class="muted" style="margin-bottom:6px">المطابقة: اكتب اسمك ووقّع في المربع، وبعدها التطبيق يطلّع صورة الجرد بالتوقيع.</div>
+      <input id="signName" type="text" placeholder="الاسم" style="padding:8px 11px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;width:240px">
+      <canvas id="sigPad"></canvas>
+      <div class="row-actions">
+        <button class="btn" type="button" id="signOk">مطابق — اعتماد</button>
+        <button class="btn ghost" type="button" id="sigClear">مسح التوقيع</button>
+        <button class="btn ghost" type="button" id="notMatch">غير مطابق</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast hidden" id="toast"></div>
+
+<script src="uac-en.js?v=20261224"></script>
+<script src="i18n.js?v=20261224"></script>
+<script src="store.js?v=20261224"></script>
+<script src="cloud.js?v=20261224"></script>
+<script src="auth.js?v=20261224"></script>
+<script src="shell.js?v=20261224"></script>
+<script src="data.js?v=20261224"></script>
+<script src="xlsx.full.min.js?v=20261224"></script>
+<script src="inventory.js?v=20261224"></script>
+<script src="pwa.js?v=20261224"></script>
+</body>
+</html>

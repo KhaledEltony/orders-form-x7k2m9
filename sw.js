@@ -6,7 +6,7 @@
    - ملفات التصميم والبرمجة: بيجيبها من الكاش فورًا ويحدّثها في الخلفية.
    - طلبات قاعدة البيانات (Supabase) مش بتتخزن هنا خالص.
    ============================================================ */
-var VER = '20261225-1';
+var VER = '20261226-1';
 var CACHE = 'uac-' + VER;
 var SHELL = [
   './', './index.html', './matrix.html', './balances.html', './confirm.html',
@@ -14,6 +14,7 @@ var SHELL = [
   './ui.css', './uac-en.js', './i18n.js', './store.js', './cloud.js', './shell.js',
   './data.js', './matrix.js', './balances.js', './confirm.js', './admin.js',
   './shipping.js', './report.js', './xlsx.full.min.js', './pwa.js', './auth.js', './accounts.js',
+  './inventory.html', './inventory.js', './attendance.html', './attendance.js',
   './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'
 ];
 

@@ -29,7 +29,9 @@
     { id: 'shipping', href: 'shipping.html', label: 'تأكيد الشحن', roles: ['ship', 'admin'], icon: '<path d="M3 7h11v8H3zM14 10h4l3 3v2h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/>' },
     { id: 'admin', href: 'admin.html', label: 'لوحة الحالة', roles: ['admin'], icon: '<path d="M4 18V9M10 18V5M16 18v-6M22 18H2"/>' },
     { id: 'report', href: 'report.html', label: 'تقرير آخر اليوم', roles: ['admin'], icon: '<path d="M7 3h7l4 4v14H7zM14 3v5h5M10 12h6M10 16h6"/>' },
-    { id: 'balances', href: 'balances.html', label: 'رفع ملف الأرصدة', roles: ['entry', 'admin'], icon: '<path d="M12 16V4m0 0L7 9m5-5 5 5M4 20h16"/>' }
+    { id: 'balances', href: 'balances.html', label: 'رفع ملف الأرصدة', roles: ['entry', 'admin'], icon: '<path d="M12 16V4m0 0L7 9m5-5 5 5M4 20h16"/>' },
+    { id: 'inventory', href: 'inventory.html', label: 'الجرد', roles: ['entry', 'ship', 'admin'], icon: '<path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/>' },
+    { id: 'attendance', href: 'attendance.html', label: 'الحضور', roles: ['entry', 'ship', 'admin'], icon: '<path d="M12 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM4 20c0-3.3 3.6-5 8-5s8 1.7 8 5"/>' }
   ];
 
   function roleName(id) {
@@ -38,7 +40,7 @@
   }
 
   /* ترتيب الخطوات — بيستخدمه زرار «رجوع خطوة» والمسار */
-  var FLOW = ['balances', 'matrix', 'confirm', 'shipping', 'admin', 'report'];
+  var FLOW = ['balances', 'matrix', 'confirm', 'shipping', 'inventory', 'admin', 'report'];
 
   function pageLabel(id) {
     if (id === 'home') return 'الرئيسية';

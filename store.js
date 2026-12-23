@@ -121,6 +121,9 @@
           S.tickets = Array.isArray(S.tickets) ? S.tickets : [];
           S.audit = Array.isArray(S.audit) ? S.audit : [];
           S.notifs = Array.isArray(S.notifs) ? S.notifs : [];
+          S.invCounts = Array.isArray(S.invCounts) ? S.invCounts : [];
+          S.employees = Array.isArray(S.employees) ? S.employees : [];
+          S.attendance = (S.attendance && typeof S.attendance === 'object') ? S.attendance : {};
           S.seq = S.seq || 1;
           if (!S.module) S.module = DEFAULT_MODULE;
           if (!S.date) S.date = today();
@@ -562,6 +565,97 @@
   function storageOk() { return !storageWarn; }
   function storageNote() { return storageWarn; }
 
+  /* ============================================================
+     الجرد — طلب جرد بأكواد، عدّ فعلي، ومطابقة مع SAP
+     الرصيد اللي بيتعرض هو رصيد «بعد التحميل» من ملف الأرصدة،
+     ولو مفيش ملف أرصدة بنعرض رصيد ملف التوزيع. SAP هو المرجع النهائي.
+     ============================================================ */
+  function invCounts() { var s = get(); if (!Array.isArray(s.invCounts)) s.invCounts = []; return s.invCounts; }
+  function invById(id) { return invCounts().filter(function (x) { return x.id === id; })[0] || null; }
+  function saveInvCount(req) { logOp('invcount', req.day, '', req.id, req, null); save(); return req; }
+  function addInvCount(t) {
+    var s = get(); s.seq = (s.seq || 1) + 1;
+    var req = {
+      id: 'INV' + s.seq, at: nowISO(), day: t.day || get().date,
+      team: t.team || '', teamLabel: t.teamLabel || '', by: t.by || '', note: t.note || '',
+      codes: (t.codes || []).slice(), lines: {},
+      status: 'open', filledAt: null, decidedAt: null, decision: '', signer: '', signature: '', decisionNote: ''
+    };
+    (t.codes || []).forEach(function (c) {
+      req.lines[c] = { bal: (t.bal && t.bal[c] != null) ? Number(t.bal[c]) : 0, actual: null };
+    });
+    invCounts().push(req);
+    saveInvCount(req);
+    save();
+    notify('admin', 'inv-new-' + req.id, 'طلب جرد جديد (' + (req.teamLabel || req.team) + ') — ' + req.codes.length + ' صنف' + (req.by ? ' · ' + req.by : ''), req.day, '');
+    return req;
+  }
+  function setInvActual(id, code, actual) {
+    var r = invById(id);
+    if (!r || r.status !== 'open') return null;
+    if (!r.lines[code]) r.lines[code] = { bal: 0, actual: null };
+    r.lines[code].actual = (actual === '' || actual === null || actual === undefined) ? null : Number(actual);
+    return saveInvCount(r);
+  }
+  function finishInv(id) {
+    var r = invById(id);
+    if (!r || r.status !== 'open') return null;
+    r.status = 'filled'; r.filledAt = nowISO();
+    saveInvCount(r);
+    notify('admin', 'inv-filled-' + r.id, 'خلص عدّ ' + (r.teamLabel || r.team) + ' — ' + r.codes.length + ' صنف بانتظار المطابقة مع SAP', r.day, '');
+    return r;
+  }
+  function decideInv(id, decision, signer, signature, note) {
+    var r = invById(id);
+    if (!r || (r.status !== 'filled' && r.status !== 'open')) return null;
+    r.decision = decision === 'match' ? 'match' : 'diff';
+    r.status = r.decision === 'match' ? 'matched' : 'diff';
+    r.decidedAt = nowISO();
+    r.signer = signer || '';
+    r.signature = signature || '';
+    r.decisionNote = note || '';
+    saveInvCount(r);
+    notify('entry', 'inv-decided-' + r.id, 'نتيجة مطابقة الجرد (' + (r.teamLabel || r.team) + '): ' + (r.decision === 'match' ? 'مطابق' : 'غير مطابق'), r.day, '');
+    return r;
+  }
+
+  /* ============================================================
+     الفريق والحضور — أسماء الفريق + حضور كل يوم
+     ============================================================ */
+  function employees() { var s = get(); if (!Array.isArray(s.employees)) s.employees = []; return s.employees; }
+  function addEmployee(name, team, note) {
+    var s = get(); s.seq = (s.seq || 1) + 1;
+    var e = { id: 'E' + s.seq, name: name || '', team: team || '', note: note || '', at: nowISO() };
+    employees().push(e);
+    logOp('emp', get().date, '', e.id, e, null);
+    save();
+    return e;
+  }
+  function removeEmployee(id) {
+    var s = get();
+    var e = employees().filter(function (x) { return x.id === id; })[0];
+    s.employees = employees().filter(function (x) { return x.id !== id; });
+    logOp('emp', get().date, '', id, null, e || null);
+    save();
+    return true;
+  }
+  function attendance(dayStr) {
+    var s = get();
+    if (!s.attendance || typeof s.attendance !== 'object') s.attendance = {};
+    var d = dayStr || get().date;
+    if (!s.attendance[d]) s.attendance[d] = {};
+    return s.attendance[d];
+  }
+  function setAttendance(dayStr, empId, patch) {
+    var a = attendance(dayStr);
+    var cur = a[empId] || {};
+    Object.keys(patch || {}).forEach(function (k) { cur[k] = patch[k]; });
+    a[empId] = cur;
+    logOp('att', dayStr || get().date, '', empId, cur, null);
+    save();
+    return cur;
+  }
+
   window.UacStore = {
     KEY: KEY, STATUS: STATUS, today: today, nowISO: nowISO,
     get: get, save: save, reload: reload,
@@ -577,6 +671,10 @@
     devId: devId, setDevName: setDevName,
     notifs: notifs, unreadCount: unreadCount, markRead: markRead, notify: notify,
     audit: audit,
+    invCounts: invCounts, invById: invById, addInvCount: addInvCount, setInvActual: setInvActual,
+    finishInv: finishInv, decideInv: decideInv,
+    employees: employees, addEmployee: addEmployee, removeEmployee: removeEmployee,
+    attendance: attendance, setAttendance: setAttendance,
     outbox: outbox, saveOutbox: saveOutbox, applyOp: applyOp, applyRemote: applyRemote, markSeen: markSeen, seenIds: seenIds,
     storageOk: storageOk, storageNote: storageNote
   };
