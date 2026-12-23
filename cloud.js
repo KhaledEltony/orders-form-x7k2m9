@@ -36,8 +36,11 @@
   function headers(extra) {
     var h = { 'Content-Type': 'application/json' };
     if (CFG.kind === 'supabase') {
+      /* لو المستخدم داخل بحساب جوجل، الطلبات بتمشي بتوكن الجلسة (RLS بيقرأ الدور منه) */
+      var tok = '';
+      try { var ss = window.UacAuth && UacAuth.session(); tok = (ss && ss.access_token) || ''; } catch (e) { }
       h['apikey'] = CFG.key;
-      h['Authorization'] = 'Bearer ' + CFG.key;
+      h['Authorization'] = 'Bearer ' + (tok || CFG.key);
     }
     if (CFG.appKey) h['x-uac-key'] = CFG.appKey;
     if (extra) Object.keys(extra).forEach(function (k) { h[k] = extra[k]; });

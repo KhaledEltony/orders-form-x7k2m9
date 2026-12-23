@@ -82,9 +82,14 @@
       '<button type="button" class="nb pages" id="navPages"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>الصفحات</button>' +
       '<div class="navspacer"></div>';
 
+    var authOn = !!(window.UacAuth && UacAuth.on());
+    var prof = authOn ? UacAuth.profile() : null;
     if (role) {
-      html += '<div class="rolechip">الدور: <b>' + roleName(role) + '</b>' +
-        '<button type="button" id="switchRole">تبديل</button></div>';
+      html += '<div class="rolechip">' + (prof && prof.full_name ? '<span>' + prof.full_name + '</span> · ' : 'الدور: ') +
+        '<b>' + roleName(role) + '</b>' +
+        (authOn
+          ? '<button type="button" id="signOutBtn">خروج</button>'
+          : '<button type="button" id="switchRole">تبديل</button>') + '</div>';
     }
     html += '<span class="syncchip" id="syncChip"></span>' + bellHtml();
     if (window.I18n) html += I18n.toggleHtml();
@@ -105,6 +110,8 @@
 
     var sw = document.getElementById('switchRole');
     if (sw) sw.addEventListener('click', function () { showChooser(); });
+    var so = document.getElementById('signOutBtn');
+    if (so) so.addEventListener('click', function () { UacAuth.signOut(); });
     var bl = document.getElementById('bellBtn');
     if (bl) bl.addEventListener('click', openNotifs);
     var bk = document.getElementById('navBack');
@@ -208,11 +215,66 @@
   }
 
   /* بيستخدمه كل صفحة: بيرجع الدور، أو بيوقف الصفحة لو مفيش دور/مش مسموح */
+  function hidePage() {
+    Array.prototype.forEach.call(document.body.children, function (ch) {
+      if (ch.tagName === 'SCRIPT' || ch.id === 'roleChooser' || ch.id === 'authGate') return;
+      ch.style.visibility = 'hidden';
+    });
+  }
+  function gate(kind) {
+    hidePage();
+    var old = document.getElementById('authGate');
+    if (old) old.remove();
+    var div = document.createElement('div');
+    div.className = 'chooser';
+    div.id = 'authGate';
+    var inner = '';
+    if (kind === 'anon') {
+      inner = '<h2>الدخول بحساب جوجل</h2>' +
+        '<p class="sub">التطبيق مربوط بقاعدة بيانات الشركة. سجّل بحساب جوجل، والدور بيتحدد من الإدارة.</p>' +
+        '<div style="display:flex; justify-content:center"><button type="button" class="btn" id="googleBtn" style="min-height:46px;padding:12px 22px">' +
+        '<svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#fff" d="M44.5 20H24v8.5h11.8C34.7 33.9 30.1 37 24 37c-7.2 0-13-5.8-13-13s5.8-13 13-13c3.1 0 5.9 1.1 8.1 2.9l6.1-6.1C34.5 5.1 29.5 3 24 3 12.4 3 3 12.4 3 24s9.4 21 21 21c10.5 0 20-7.6 20-21 0-1.3-.2-2.7-.5-4z"/></svg>' +
+        'الدخول بحساب جوجل</button></div>' +
+        '<p class="sub" style="margin-top:16px;font-size:12px">مفيش حساب؟ اطلب من مسؤول النظام يضيفك.</p>';
+    } else if (kind === 'pending') {
+      inner = '<h2>حسابك مسجّل — بانتظار التفعيل</h2>' +
+        '<p class="sub">دخلت بنجاح، لكن مسؤول النظام لسه محدّدش دورك. كلّم مسؤول النظام يفعّل حسابك.</p>' +
+        '<div style="display:flex; gap:8px; justify-content:center"><button type="button" class="btn ghost" id="gateOut">خروج</button></div>';
+    } else {
+      inner = '<h2>جارٍ التحقق من الحساب…</h2><p class="sub">لحظة واحدة.</p>';
+    }
+    div.innerHTML = '<div class="chooser-in">' + inner + '</div>';
+    document.body.appendChild(div);
+    var g = document.getElementById('googleBtn');
+    if (g) g.addEventListener('click', function () { UacAuth.signIn(); });
+    var o = document.getElementById('gateOut');
+    if (o) o.addEventListener('click', function () { UacAuth.signOut(); });
+  }
+
   function require(activeId, allowed) {
+    /* الدخول بحساب جوجل (بيتفعّل أول ما القاعدة تتظبط) */
+    if (window.UacAuth && UacAuth.on()) {
+      nav(activeId);
+      if (!UacAuth.signedIn()) { gate('anon'); return ''; }
+      var pr = UacAuth.profile();
+      if (pr && pr.active) {
+        if (UacStore.role() !== pr.role) UacStore.setRole(pr.role);
+      } else {
+        gate('loading');
+        UacAuth.ready().then(function (st) {
+          if (st.state === 'ok') { UacStore.setRole(st.profile.role); location.reload(); }
+          else if (st.state === 'pending') gate('pending');
+          else gate('anon');
+        });
+        return '';
+      }
+    }
     /* رابط مباشر بدور معيّن: matrix.html?role=admin — بيثبت الدور على الجهاز */
     try {
-      var q = (location.search.match(/[?&]role=(entry|ship|admin)\b/) || [])[1];
-      if (q && q !== UacStore.role()) UacStore.setRole(q);
+      if (!(window.UacAuth && UacAuth.on())) {
+        var q = (location.search.match(/[?&]role=(entry|ship|admin)\b/) || [])[1];
+        if (q && q !== UacStore.role()) UacStore.setRole(q);
+      }
     } catch (e) { }
     var role = UacStore.role();
     if (!role) {
