@@ -313,7 +313,8 @@
     st.textContent = '.topbar,.pagenav,.navmenu,.startbar,#uacNetBar,#uacInstall,.toast,.pager,.pagefoot{display:none!important}'
       + 'body{padding-bottom:0!important;background:transparent!important}'
       + '.wrap{max-width:none!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;border-radius:0!important}'
-      + '.report{padding:10px 6px!important}';
+      + '.report{padding:10px 6px!important}'
+      + '.mtoolbar,.toolbar,.topbar2,.pagebar{position:static!important;top:auto!important;padding:6px 0!important;border-bottom:0!important;background:transparent!important}';
     doc.head.appendChild(st);
     try {
       var sb = doc.getElementById('startBtn'), mv = doc.getElementById('matrixView');
