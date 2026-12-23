@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1259c3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="طلبيات العبور">
+<meta name="robots" content="noindex, nofollow">
+<title>طلبيات المناطق — جدول الإدخال</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231259c3'/><path d='M16 20h32M16 32h32M16 44h32M24 16v32M40 16v32' stroke='white' stroke-width='4' stroke-linecap='round'/></svg>">
+<script>/* theme+lang before paint — وبيتقبلوا من الرابط: ?theme=dark&lang=en */
+try{
+var _q=location.search||'';
+var _qt=(_q.match(/[?&]theme=(dark|light)/)||[])[1];
+var _ql=(_q.match(/[?&]lang=(ar|en)/)||[])[1];
+if(_qt){localStorage.setItem('uac_theme_v1',_qt);}
+if(_ql){localStorage.setItem('uac_lang_v1',_ql);}
+var _t=localStorage.getItem('uac_theme_v1')||'light';document.documentElement.setAttribute('data-theme',_t);
+var _l=localStorage.getItem('uac_lang_v1')||'ar';document.documentElement.lang=_l;document.documentElement.dir=(_l==='ar'?'rtl':'ltr');}catch(e){}
+</script>
+<link rel="stylesheet" href="ui.css?v=20261224">
+<style>
+  :root{
+    --blue:#1259c3; --blue-2:#0d47a1; --blue-soft:#eaf1fc; --blue-line:#cfe0fa;
+    --bg:#f1f4f9; --ink:#12203a; --muted:#6b7a90; --line:#e3e8f0;
+    --green:#0f7b46; --green-soft:#e8f5ee; --amber:#9a5b00; --amber-soft:#fdf3e3;
+    --red:#b3261e; --radius:14px; --itemw:246px;
+    --card:#ffffff; --card-2:#fbfcfe; --hover:#f6f8fc; --chip-grey:#eef1f6;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg); color:var(--ink); font-family:Arial,"Segoe UI",Tahoma,sans-serif; font-size:15px; line-height:1.5}
+  button{font-family:inherit; font-size:inherit; cursor:pointer}
+  input{font-family:inherit}
+  .hidden{display:none !important}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    position:sticky; top:0; z-index:50; background:var(--card); border-bottom:1px solid var(--line);
+    display:flex; align-items:center; gap:14px; padding:9px 16px; min-height:58px;
+  }
+  .brand{display:flex; align-items:center; gap:10px; flex:1; min-width:0}
+  .logo{width:34px; height:34px; border-radius:10px; background:var(--blue); display:flex; align-items:center; justify-content:center; flex:none}
+  .logo svg{width:19px; height:19px; stroke:#fff; fill:none; stroke-width:2.4; stroke-linecap:round}
+  .brand h1{font-size:15px; margin:0; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .brand .sub{font-size:11px; color:var(--muted); margin-top:1px}
+  .topdate{display:flex; align-items:center; gap:8px; font-size:12px; color:var(--muted); flex:none}
+  .topdate input{border:1px solid var(--line); border-radius:9px; padding:7px 9px; font-size:13px; font-weight:700; color:var(--ink); direction:ltr; background:var(--card)}
+
+
+  /* ---------- shared page nav ---------- */
+  .pagenav{display:flex; align-items:center; gap:8px; padding:8px 16px; background:var(--card); border-bottom:1px solid var(--line); overflow-x:auto}
+  .pn{display:flex; align-items:center; gap:6px; border:1px solid var(--line); background:var(--card); color:#3b4a63; border-radius:10px; padding:8px 12px; font-size:13px; font-weight:700; text-decoration:none; white-space:nowrap; flex:none}
+  .pn:hover{background:var(--hover)}
+  .pn.on{background:var(--blue); border-color:var(--blue); color:#fff}
+  .pn svg{width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round}
+
+  /* ---------- pick screen ---------- */
+  .pickwrap{max-width:1100px; margin:0 auto; padding:16px 16px 96px}
+  .pickhd h2{font-size:18px; margin:0 0 4px}
+  .pickhd p{font-size:13px; color:var(--muted); margin:0 0 12px; line-height:1.6}
+  .search{
+    width:100%; padding:11px 13px; border-radius:11px; border:1px solid var(--line);
+    background:var(--card); color:var(--ink); outline:none; font-size:15px;
+  }
+  .search:focus{border-color:var(--blue); box-shadow:0 0 0 3px var(--blue-soft)}
+  .picktools{display:flex; align-items:center; gap:10px; margin:10px 0 12px}
+  .newreg{display:flex; gap:8px; align-items:center; margin:10px 0 0}
+  .newreg .search{flex:1}
+  .rtabs{display:flex; gap:7px; overflow-x:auto; margin:10px 0 0}
+  .rtab{border:1px solid var(--line); background:var(--card); color:#3b4a63; border-radius:999px; padding:7px 14px; font-size:12.5px; font-weight:800; white-space:nowrap; cursor:pointer}
+  .rtab.on{background:var(--blue); border-color:var(--blue); color:#fff}
+  .rtyp{display:inline-block; border-radius:999px; padding:1px 7px; font-size:10.5px; font-weight:800; margin-inline-start:6px; border:1px solid var(--line); background:var(--card-2); color:var(--muted)}
+  .rtyp.complex{background:#eef3ff; border-color:#c9d8fb; color:#1f4fa8}
+  .rtyp.agent{background:#eaf7ee; border-color:#bfe3c8; color:#1c6b31}
+  .redit{border:0; background:none; padding:0 4px; color:var(--muted); font-size:12px; cursor:pointer}
+  .typick{display:flex; gap:10px}
+  .typick label{display:flex; align-items:center; gap:7px; border:1px solid var(--line); border-radius:11px; padding:10px 14px; font-size:13.5px; cursor:pointer; background:var(--card)}
+  .typick input{accent-color:var(--blue)}
+  /* تعديل مناطق اليوم: قائمة المناطق المختارة + نوع كل واحدة */
+  .reglist{display:flex; flex-direction:column; gap:8px}
+  .regrow{display:flex; align-items:center; gap:10px; border:1px solid var(--line); border-radius:12px; padding:9px 12px; background:var(--card)}
+  .regrow .rn{flex:1; min-width:0; font-size:13.5px; font-weight:800; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .regrow .tp{display:flex; gap:6px; flex:none}
+  .regrow .tp label{display:flex; align-items:center; gap:5px; border:1px solid var(--line); border-radius:9px; padding:6px 10px; font-size:12px; font-weight:700; cursor:pointer; background:var(--card); color:var(--muted)}
+  .regrow .tp input{accent-color:var(--blue); margin:0}
+  .regrow .tp label.on{background:var(--blue-soft); border-color:var(--blue-line); color:var(--blue-2)}
+  .reglist-empty{color:var(--muted); font-size:13px; text-align:center; padding:18px}
+  .addreg{border:1px solid var(--blue); background:var(--blue); color:#fff; border-radius:11px; padding:11px 14px; font-size:13.5px; font-weight:800; white-space:nowrap}
+  .addreg:hover{background:var(--blue-2); border-color:var(--blue-2)}
+  .newtag{display:inline-block; border:1px solid #cbe8d8; background:var(--green-soft); color:var(--green); border-radius:999px; padding:1px 7px; font-size:10.5px; font-weight:800; margin-inline-start:6px; vertical-align:middle}
+  .picktools #pickCount{font-size:12.5px; color:var(--muted)}
+  .linkbtn{border:1px solid var(--line); background:var(--card); border-radius:9px; padding:7px 11px; font-size:12.5px; font-weight:700; color:var(--muted)}
+  .linkbtn:hover{background:var(--hover); color:var(--red)}
+  .reggrid{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px}
+  .regbtn{
+    display:flex; align-items:center; gap:9px; border:1px solid var(--line); background:var(--card);
+    border-radius:12px; padding:11px 12px; text-align:right; font-size:14.5px; font-weight:700; color:var(--ink);
+    min-height:56px; min-width:0;
+  }
+  .regbtn:hover{border-color:var(--blue-line); background:#f8fbff}
+  .regbtn.on{background:var(--blue-soft); border-color:var(--blue); color:var(--blue-2)}
+  .regbtn .chk{
+    width:20px; height:20px; border-radius:6px; border:1.5px solid #c8d2e0; background:var(--card);
+    display:flex; align-items:center; justify-content:center; font-size:13px; color:#fff; flex:none;
+  }
+  .regbtn.on .chk{background:var(--blue); border-color:var(--blue)}
+  .regbtn .nm{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .regbtn .mt{display:block; font-size:10.5px; color:var(--muted); font-weight:400; margin-top:1px}
+  .regbtn .n{font-size:10.5px; background:var(--green-soft); color:var(--green); border-radius:999px; padding:2px 7px; font-weight:700; flex:none}
+
+  .startbar{
+    position:fixed; left:0; right:0; bottom:0; z-index:60; background:var(--card); border-top:1px solid var(--line);
+    padding:10px 16px calc(10px + env(safe-area-inset-bottom)); display:flex; align-items:center; gap:12px;
+    box-shadow:0 -4px 16px rgba(18,32,58,.07);
+  }
+  .startbar .info{flex:1; min-width:0}
+  .startbar .t{font-size:14.5px; font-weight:700}
+  .startbar .s{font-size:11.5px; color:var(--muted); margin-top:1px}
+  .go{
+    border:none; background:var(--blue); color:#fff; border-radius:11px; padding:12px 22px;
+    font-size:15px; font-weight:700; box-shadow:0 2px 8px rgba(18,89,195,.25); flex:none;
+  }
+  .go:hover{background:var(--blue-2)}
+  .go:disabled{background:#c7d2e2; box-shadow:none; cursor:default}
+
+  /* ---------- matrix ---------- */
+  .mtoolbar{
+    display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+    padding:12px 16px 10px; max-width:100%;
+    position:sticky; top:52px; z-index:8; background:var(--bg);
+    border-bottom:1px solid var(--line);
+  }
+  .mfnd{color:var(--blue-2); font-weight:700}
+  .mfclear{border:1px solid var(--line); background:var(--card); color:var(--blue-2); border-radius:8px; padding:2px 7px; font-size:11.5px; font-family:inherit; font-weight:700; cursor:pointer; margin-inline-start:4px}
+  .mfclear:hover{background:var(--hover)}
+  .iconbtn{border:1px solid var(--line); background:var(--card); border-radius:10px; padding:9px 13px; font-size:13px; font-weight:700; color:var(--ink); flex:none}
+  .iconbtn:hover{background:var(--hover)}
+  .msearch{flex:1 1 240px; min-width:180px}
+  .fchip{border:1px solid var(--line); background:var(--card); border-radius:10px; padding:9px 12px; font-size:12.5px; font-weight:700; color:var(--muted); flex:none}
+  .fchip.on{background:var(--blue-soft); border-color:var(--blue-line); color:var(--blue-2)}
+  .balsrc{font-size:11.5px; font-weight:700; color:var(--green); background:var(--green-soft); border:1px solid #cde9d9; border-radius:999px; padding:6px 11px; text-decoration:none; flex:none}
+  .balsrc:hover{background:#dff1e7}
+  .mstat{font-size:12.5px; color:var(--muted); flex:none; margin-right:auto}
+  .mstat b{color:var(--ink); font-size:13.5px}
+
+  .mwrap{
+    margin:0 16px; background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    overflow:auto; max-height:calc(100vh - 200px); box-shadow:0 1px 3px rgba(18,32,58,.05);
+  }
+  table.matrix{border-collapse:separate; border-spacing:0; font-size:14px; table-layout:fixed; min-width:100%}
+  table.matrix th, table.matrix td{border-bottom:1px solid #eef2f7; border-left:1px solid #f2f5f9}
+  table.matrix thead th{
+    position:sticky; top:0; z-index:4; background:var(--hover); color:#43536b;
+    font-size:11.5px; font-weight:700; padding:9px 5px; text-align:center;
+    white-space:normal; word-break:break-word; line-height:1.3; vertical-align:bottom;
+  }
+  table.matrix thead th .cn{display:block; font-size:10px; font-weight:400; color:var(--muted); margin-top:1px}
+  table.matrix thead th[data-r]{width:var(--cellw,94px)}
+  table.matrix thead th.rtotcol{width:84px}
+  table.matrix thead th.itemcol{width:var(--itemw)}
+  th.itemcol, td.itemcol{
+    position:sticky; right:0; z-index:3; background:var(--card); text-align:right;
+    width:var(--itemw); min-width:var(--itemw); max-width:var(--itemw); padding:8px 10px;
+  }
+  thead th.rtotcol, td.rtot{
+    position:sticky; right:var(--itemw); z-index:3; background:var(--card-2);
+    text-align:center; font-weight:700; font-size:13.5px; padding:7px 6px;
+    min-width:84px; max-width:84px; color:#2b3a52;
+  }
+  thead th.rtotcol{z-index:6; background:var(--hover); color:#43536b; font-size:11.5px; font-weight:700}
+  tfoot td.rtotblank{position:sticky; right:var(--itemw); z-index:4; background:#f4f7fb; min-width:84px; max-width:84px}
+  table.matrix thead th.itemcol{z-index:6; background:var(--hover)}
+  td.itemcol .cd{direction:ltr; display:inline-block; font-size:11px; font-weight:700; color:var(--blue); background:var(--blue-soft); border-radius:6px; padding:1px 6px}
+  td.itemcol .nm{font-size:12.5px; font-weight:700; line-height:1.32; margin-top:3px}
+  td.itemcol .bal{font-size:11px; color:var(--muted); margin-top:2px}
+  td.itemcol .bal b{color:var(--green)}
+  td.cell{width:var(--cellw,94px); padding:3px 4px}
+  td.cell input{
+    width:calc(var(--cellw,94px) - 14px); border:1px solid #dde4ee; border-radius:8px; padding:7px 4px; font-size:15px;
+    font-weight:700; text-align:center; direction:ltr; color:var(--ink); background:var(--card); outline:none;
+  }
+  td.cell input::placeholder{color:#d3dbe6; font-weight:400}
+  td.cell input:focus{border-color:var(--blue); box-shadow:0 0 0 3px var(--blue-soft)}
+  td.cell.on input{background:#f3f9ff; border-color:var(--blue-line); color:var(--blue-2)}
+  td.cell input::-webkit-outer-spin-button,td.cell input::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
+  tbody tr:nth-child(even) td{background:#fafcff}
+  tbody tr:nth-child(even) td.itemcol{background:#fafcff}
+  tbody tr:hover td{background:#f8fbff}
+  tbody tr:hover td.itemcol{background:#f4f9ff}
+  tbody tr:focus-within td{background:#f2f8ff}
+  tbody tr:focus-within td.itemcol{background:#eaf3ff}
+  tfoot td{background:var(--card-2); text-align:center; font-weight:700; font-size:13.5px; padding:7px 8px; min-width:80px; color:#2b3a52}
+  tfoot td, tfoot th{position:sticky; bottom:0; z-index:3; background:#f4f7fb; border-top:1px solid var(--line)}
+  tfoot th.itemcol{right:0; z-index:5; background:#f4f7fb; text-align:right; font-size:12.5px; padding:9px 10px}
+  tfoot th.itemcol{font-size:12px; color:#43536b}
+  tfoot th.itemcol b{color:var(--blue-2); font-size:14px}
+  .mfoot{font-size:11.5px; color:#93a0b3; margin:10px 18px 20px}
+  .toast{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:#12203a; color:#fff;
+    padding:10px 16px; border-radius:10px; font-size:13px; z-index:300; box-shadow:0 8px 24px rgba(10,20,40,.3);
+  }
+
+  .daybtn{border:1px solid var(--blue-line); background:var(--card); color:var(--blue-2); border-radius:9px; padding:7px 11px; font-size:12.5px; font-weight:700}
+  .invbtn{
+    display:inline-flex; align-items:center; justify-content:center; gap:3px; margin:4px auto 0;
+    border:1px solid var(--line); background:var(--card); color:#9aa8bc; border-radius:7px;
+    padding:2px 6px; font-size:10.5px; font-weight:700; line-height:1.3;
+  }
+  .invbtn:hover{background:var(--hover); color:var(--blue-2)}
+  .invbtn.has{background:var(--green-soft); border-color:#cde9d9; color:var(--green)}
+  .invbtn svg{width:11px; height:11px; stroke:currentColor; fill:none; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round}
+  .daybtn:hover{background:var(--blue-soft)}
+
+  /* ---------- modal ---------- */
+  .modal{position:fixed; inset:0; z-index:100; background:rgba(15,25,45,.45); display:flex; align-items:center; justify-content:center; padding:20px}
+  .modal-card{background:var(--card); border-radius:16px; box-shadow:0 20px 60px rgba(10,20,40,.3); width:100%; max-width:620px; max-height:88vh; display:flex; flex-direction:column; overflow:hidden}
+  .modal-hd{display:flex; align-items:center; gap:10px; padding:12px 16px; border-bottom:1px solid var(--line); flex:none}
+  .modal-hd h2{font-size:16px; margin:0; flex:1}
+  .modal-hd .close{border:1px solid var(--line); background:var(--card); border-radius:9px; width:32px; height:32px; font-size:18px; line-height:1; color:var(--muted)}
+  .modal-bd{padding:12px 16px; overflow:auto}
+  .modal-bd .regsearch{width:100%; padding:11px 13px; border:1px solid var(--line); border-radius:11px; font-size:14.5px; outline:none; background:var(--card)}
+  .modal-bd .regsearch:focus{border-color:var(--blue); box-shadow:0 0 0 3px var(--blue-soft)}
+  .dayrow{display:flex; align-items:center; gap:10px; padding:11px 4px; border-bottom:1px dashed #eef2f7}
+  .dayrow:last-child{border-bottom:none}
+  .dayrow .d{font-size:14.5px; font-weight:700; min-width:110px}
+  .dayrow .m{font-size:12px; color:var(--muted); flex:1}
+  .dayrow .m b{color:var(--ink)}
+  .dayrow.on{background:#f4f9ff; border-radius:10px}
+  .dayrow .open{border:1px solid var(--blue-line); background:var(--card); color:var(--blue-2); border-radius:9px; padding:7px 12px; font-size:12.5px; font-weight:700}
+  .dayrow .open:hover{background:var(--blue-soft)}
+  .dayrow .cur{font-size:11px; font-weight:700; color:var(--green); background:var(--green-soft); border-radius:999px; padding:3px 9px}
+  .modal-empty{color:var(--muted); font-size:13px; text-align:center; padding:24px 10px; line-height:1.7}
+
+  /* ---------- shipping bar ---------- */
+  .shipbar{
+    display:flex; align-items:flex-end; gap:10px; flex-wrap:wrap;
+    margin:0 16px 10px; background:var(--card); border:1px solid var(--line);
+    border-radius:var(--radius); padding:9px 12px;
+  }
+  .sbnote{flex:1 1 260px; font-size:11.5px; color:var(--muted); line-height:1.5}
+  .sbactions{display:flex; gap:8px; flex:none}
+  .btn{
+    border:none; border-radius:10px; padding:10px 16px; font-size:13.5px; font-weight:700;
+    background:var(--blue); color:#fff; white-space:nowrap;
+  }
+  .btn:hover{background:var(--blue-2)}
+  .btn:disabled{background:#c7d2e2; cursor:default}
+  .btn.ghost{background:var(--card); color:var(--blue-2); border:1px solid var(--blue-line)}
+  .btn.ghost:hover{background:var(--blue-soft)}
+  .btn.ghost:disabled{color:#a9b6c9; border-color:var(--line)}
+
+  /* ---------- A4 order sheet ---------- */
+  #printRoot{display:none}
+  .paper{
+    width:210mm; min-height:297mm; background:var(--card); color:#111; font-family:Arial,sans-serif;
+    padding:10mm 9mm; box-sizing:border-box; position:relative;
+  }
+  .paper .p-head{display:flex; justify-content:space-between; font-size:8pt; color:#555}
+  .paper .p-co{text-align:center; font-size:15pt; font-weight:700; text-decoration:underline; text-underline-offset:4px; margin:6px 0 2px}
+  .paper .p-sub{text-align:center; font-size:8pt; color:#666; margin-bottom:8px}
+  .paper .p-region{text-align:center; font-size:21pt; font-weight:700; margin:8px 0 3px}
+  .paper .p-mix{text-align:center; font-size:11pt; color:#1259c3; text-decoration:underline; text-underline-offset:3px}
+  .paper .p-counts{text-align:center; font-size:9pt; color:#444; margin:3px 0 16px}
+  .paper .p-side{
+    position:absolute; top:22mm; left:9mm; font-size:8pt; color:#333;
+    border:1px solid #999; border-radius:3px; padding:2px 6px; line-height:1.5;
+  }
+  .paper .p-ship{display:grid; grid-template-columns:repeat(3,1fr); gap:11px 14px; font-size:9.5pt; margin:0 0 14px}
+  .paper .p-ship .k{display:block; font-size:7.5pt; color:#555; margin-bottom:2px}
+  .paper .p-ship .v{display:block; border-bottom:1px solid #333; min-height:16px; padding-bottom:1px; line-height:1.3}
+  .paper .p-skidrow{
+    font-size:9.5pt; margin:-6px 0 15px; padding-bottom:3px; border-bottom:1px solid #333;
+    display:flex; gap:8px; align-items:baseline; justify-content:flex-start;
+  }
+  .paper .p-skidrow .k{font-size:7.5pt; color:#555}
+  .paper table.p-table{width:100%; border-collapse:collapse; font-size:10.5pt}
+  .paper table.p-table th, .paper table.p-table td{border:1px solid #222; padding:4px 5px; text-align:center}
+  .paper table.p-table th{background:#eef3fb; font-size:9.5pt; font-weight:700}
+  .paper table.p-table td.nm{text-align:right; font-size:9.5pt; line-height:1.3}
+  .paper table.p-table td.code{direction:ltr; font-size:9pt}
+  .paper table.p-table td.code.remap{color:#1259c3; font-weight:700}
+  .paper table.p-table tfoot td{background:#f6f8fb; font-weight:700}
+  .paper .p-foot{
+    position:absolute; bottom:8mm; left:9mm; right:9mm; text-align:center;
+    font-size:7.5pt; color:#777; border-top:1px solid #ddd; padding-top:5px;
+  }
+
+  @media print{
+    @page{size:A4 portrait; margin:0}
+    html,body{background:var(--card) !important; padding:0 !important; margin:0 !important}
+    body > *{display:none !important}
+    #printRoot{display:block !important}
+    #printRoot .paper{page-break-after:always; break-after:page; box-shadow:none; margin:0}
+    #printRoot .paper:last-child{page-break-after:auto; break-after:auto}
+  }
+
+  @media (max-width:1080px){
+    .reggrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  }
+  @media (max-width:760px){
+    .reggrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .pickwrap{padding:12px 12px 92px}
+    .pickhd h2{font-size:16px}
+    .topbar{position:static; min-height:0; padding:9px 12px; flex-direction:column; align-items:stretch; gap:7px}
+    .brand h1{font-size:14px}
+    .topdate{justify-content:flex-start; flex-wrap:wrap}
+    .daybtn{font-size:12px; padding:6px 9px}
+    .pagenav{padding:7px 12px; gap:6px}
+    .pn{padding:7px 10px; font-size:12px}
+    .mtoolbar{padding:10px 12px 8px; gap:8px}
+    .msearch{flex:1 1 100%}
+    .mstat{margin-right:0; flex:1 1 100%}
+    .mwrap{margin:0 8px; max-height:none; overflow:auto}
+    .shipbar{margin:0 8px 10px; padding:8px}
+    .sbnote{flex:1 1 100%}
+    .sbactions{width:100%}
+    .sbactions .btn{flex:1}
+    :root{--itemw:168px}
+    th.itemcol, td.itemcol{width:var(--itemw); min-width:var(--itemw); max-width:var(--itemw); padding:7px 8px}
+    td.itemcol .nm{font-size:12px}
+    td.cell{width:var(--cellw,82px)}
+    td.cell input{font-size:14px; padding:8px 5px}
+    .mfoot{margin:10px 12px 18px}
+  }
+
+  /* ---------- confirmation strip ---------- */
+  /* أعمدة الرصيد: الافتتاحي · المسحوب · المتبقي */
+  table.matrix thead th.palcol{width:96px; min-width:96px; max-width:96px; z-index:6; background:var(--hover); color:#43536b; font-size:11px; font-weight:800; text-align:center}
+  table.matrix td.palc{text-align:center; font-size:12px; white-space:nowrap; background:var(--card-2)}
+  html[data-theme="dark"] table.matrix thead th.palcol{background:var(--card-2); color:#aab4c4}
+  table.matrix thead th.balcol{width:74px; min-width:74px; max-width:74px; z-index:6; background:var(--hover); color:#43536b; font-size:11px; font-weight:800; text-align:center}
+  td.balc{width:74px; min-width:74px; max-width:74px; text-align:center; font-size:12px; font-weight:800; direction:ltr; background:#fbfdff; border-bottom:1px solid var(--line)}
+  td.balc.drawn{color:var(--blue-2); background:#f2f8ff}
+  td.balc.neg{color:var(--red); background:#fff5f5}
+  tfoot td.balc{background:#f4f7fb}
+  html[data-theme="dark"] td.balc{background:var(--card-2); color:#cfd8e6}
+  html[data-theme="dark"] td.balc.drawn{background:#16233a; color:#8fb8ff}
+  html[data-theme="dark"] table.matrix thead th.balcol{background:var(--card-2); color:#aab4c4}
+
+  /* شريط تأكيد الطلبيات الجديد */
+  .cb2{padding:11px 14px 13px; background:var(--card); border-bottom:1px solid var(--line)}
+  .cb2-head{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px}
+  .cb2-title{font-size:13.5px; font-weight:800}
+  .cb2-title b{color:var(--blue-2); font-size:16px}
+  .cb2-sub{font-size:11.5px; color:var(--muted); font-weight:700; margin-inline-start:8px}
+  .cb2-act{display:flex; gap:7px; margin-inline-start:auto; flex-wrap:wrap}
+  #confirmBar{display:block; padding:0; background:transparent; border:0; overflow:visible}
+  .cb2-grid{display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; scrollbar-width:thin}
+  .rgncard{flex:0 0 210px}
+  .rgncard{border:1px solid var(--line); border-radius:12px; padding:9px 10px; background:var(--card)}
+  .rgncard .rc-top{display:flex; align-items:center; gap:6px; justify-content:space-between}
+  .rgncard .rc-name{font-size:12.5px; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .rgncard .rc-meta{font-size:11px; color:var(--muted); margin:3px 0 7px; font-weight:700}
+  .rgncard .rc-act{display:flex; gap:6px}
+  .rgncard .rc-act .btn{flex:1}
+  .rgncard.confirmed{border-color:#f0d9be; background:#fffdf7}
+  .rgncard.shipped{border-color:#bfe4cd; background:#f7fdf9}
+  .rgncard.draft{border-color:var(--blue-line); background:var(--blue-soft)}
+  html[data-theme="dark"] .rgncard{background:var(--card); border-color:var(--line)}
+  html[data-theme="dark"] .rgncard.draft{background:#16233a; border-color:#22406b}
+  html[data-theme="dark"] .rgncard.confirmed{background:#241c12; border-color:#4a3a1a}
+  html[data-theme="dark"] .rgncard.shipped{background:#12241a; border-color:#1e4a30}
+  .cbar{display:flex; align-items:center; gap:8px; padding:9px 16px; background:var(--card); border-bottom:1px solid var(--line); overflow-x:auto}
+  .cbar .ttl{font-size:12px; font-weight:800; color:var(--muted); flex:none; margin-left:2px}
+  .cbar .grow{flex:1}
+  .rpill{display:flex; align-items:center; gap:7px; border:1px solid var(--line); border-radius:999px; padding:5px 6px 5px 11px; font-size:12px; font-weight:700; flex:none; background:var(--card); color:var(--ink)}
+  .rpill .nm{max-width:120px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .rpill .q{color:var(--muted); font-weight:700; font-size:11.5px}
+  .rpill.done{background:var(--green-soft); border-color:#cbe8d8; color:var(--green)}
+  .rpill.load{background:var(--blue-soft); border-color:var(--blue-line); color:var(--blue-2)}
+  .rpill.ship{background:var(--chip-grey); border-color:#e1e6ee; color:#5b6a80}
+  .rpill.na{background:#fdecea; border-color:#f3cdc9; color:var(--red)}
+  .rpill button{border:1px solid var(--blue); background:var(--blue); color:#fff; border-radius:999px; padding:3px 9px; font-size:11.5px; font-weight:800}
+  .rpill button:hover{background:var(--blue-2)}
+  .rpill .lock{font-size:11.5px; font-weight:800}
+  .cell.locked{background:#eef2f8}
+  .cell.locked input{background:transparent; color:#5b6a80; cursor:not-allowed}
+  .cell.locked input:focus{box-shadow:none; border-color:var(--line)}
+  .rpill button.gh{border-color:var(--line); background:var(--card); color:var(--muted)}
+  .rpill button.gh:hover{background:var(--hover); color:var(--red)}
+  .hchip{display:inline-block; margin:2px 0 3px; border-radius:999px; padding:1px 7px; font-size:10.5px; font-weight:800; border:1px solid transparent}
+  .hchip.grey{background:var(--chip-grey); color:#5b6a80; border-color:#e1e6ee}
+  .hchip.amber{background:var(--amber-soft); color:var(--amber); border-color:#f3ddb8}
+  .hchip.blue{background:var(--blue-soft); color:var(--blue-2); border-color:var(--blue-line)}
+  .hchip.green{background:var(--green-soft); color:var(--green); border-color:#cbe8d8}
+  .hchip.red{background:#fdecea; color:var(--red); border-color:#f3cdc9}
+  .tkrow{display:grid; grid-template-columns:78px 1fr 84px 84px; gap:7px; align-items:center; padding:5px 0; font-size:12.5px; border-bottom:1px dashed #eef1f6}
+  .tkrow .cd{font-weight:800; direction:ltr; color:var(--blue-2)}
+  .tkrow .cur{color:var(--muted); text-align:center; font-weight:700}
+  .tkrow input{width:100%; padding:6px 8px; border:1px solid var(--line); border-radius:8px; text-align:center; font-weight:800; direction:ltr}
+  .tkflag{display:inline-block; border-radius:999px; padding:1px 7px; font-size:10.5px; font-weight:800; background:var(--amber-soft); color:var(--amber); border:1px solid #f3ddb8}
+
+  /* ---------- dark mode ---------- */
+  html[data-theme="dark"]{
+    --bg:#0d1117; --ink:#e7eaf0; --muted:#98a2b3; --line:#242c38;
+    --card:#151b24; --card-2:#1a2230; --hover:#1f2836; --chip-grey:#232c3a;
+    --blue:#3b7be0; --blue-2:#6ea3f0; --blue-soft:#14263f; --blue-line:#22406a;
+    --green:#3fae74; --green-soft:#102a1e; --amber:#d99a2b; --amber-soft:#2a2113;
+    --red:#e2706a; color-scheme:dark;
+  }
+  html[data-theme="dark"] .topbar,
+  html[data-theme="dark"] .pagenav,
+  html[data-theme="dark"] .cbar,
+  html[data-theme="dark"] .shipbar,
+  html[data-theme="dark"] .mtoolbar{background:var(--card); border-color:var(--line)}
+  html[data-theme="dark"] .pn{background:var(--card); color:#c8d0dc; border-color:var(--line)}
+  html[data-theme="dark"] .pn.on{background:var(--blue); color:#fff}
+  html[data-theme="dark"] .regbtn,
+  html[data-theme="dark"] .fchip,
+  html[data-theme="dark"] .iconbtn,
+  html[data-theme="dark"] .daybtn,
+  html[data-theme="dark"] .linkbtn{background:var(--card); color:#c8d0dc; border-color:var(--line)}
+  html[data-theme="dark"] .search,
+  html[data-theme="dark"] .qin,
+  html[data-theme="dark"] .topdate input,
+  html[data-theme="dark"] .modal-bd .regsearch{background:var(--card-2); color:var(--ink); border-color:var(--line)}
+  html[data-theme="dark"] table.matrix th,
+  html[data-theme="dark"] table.matrix td{border-color:var(--line)}
+  html[data-theme="dark"] table.matrix thead th{background:var(--card-2); color:var(--muted)}
+  html[data-theme="dark"] table.matrix tbody td{background:var(--card)}
+  html[data-theme="dark"] table.matrix tbody tr:nth-child(even) td{background:#131922}
+  html[data-theme="dark"] table.matrix tfoot th,
+  html[data-theme="dark"] table.matrix tfoot td{background:var(--card-2); color:var(--ink)}
+  html[data-theme="dark"] .cell.on input{background:var(--blue-soft); color:var(--blue-2)}
+  html[data-theme="dark"] .cell.locked{background:#171f2a}
+  html[data-theme="dark"] .cell.locked input{background:transparent; color:#7f8b9c}
+  html[data-theme="dark"] .modal-card{background:var(--card); color:var(--ink)}
+  html[data-theme="dark"] .modal-hd, html[data-theme="dark"] .modal-ft{background:var(--card-2); border-color:var(--line)}
+  html[data-theme="dark"] .modal-x{background:var(--card-2); border-color:var(--line); color:var(--muted)}
+  html[data-theme="dark"] .toast{background:#e7eaf0; color:#0d1117}
+  html[data-theme="dark"] .tkrow{border-color:var(--line)}
+  html[data-theme="dark"] .tkrow input{background:var(--card-2); color:var(--ink); border-color:var(--line)}
+  html[data-theme="dark"] .rpill{background:var(--card); border-color:var(--line); color:var(--ink)}
+  html[data-theme="dark"] .rpill.done{background:var(--green-soft); border-color:#1d4432; color:var(--green)}
+  html[data-theme="dark"] .rpill.load{background:var(--blue-soft); border-color:var(--blue-line); color:var(--blue-2)}
+  html[data-theme="dark"] .rpill.ship{background:var(--chip-grey); color:#aab4c4}
+  html[data-theme="dark"] .rpill.na{background:#2a1716; border-color:#4a2422; color:var(--red)}
+  html[data-theme="dark"] .rpill button.gh{background:var(--card-2); color:var(--muted); border-color:var(--line)}
+  html[data-theme="dark"] .mfoot{color:var(--muted)}
+
+  /* ---------- language / theme toggles ---------- */
+  .tgl{display:inline-flex; align-items:center; gap:5px; border:1px solid var(--line); background:var(--card); color:#3b4a63; border-radius:10px; padding:7px 10px; font-size:12.5px; font-weight:700; flex:none; cursor:pointer; white-space:nowrap}
+  .tgl:hover{background:var(--hover)}
+  .tgl svg{width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:2.1; stroke-linecap:round; stroke-linejoin:round}
+  html[data-theme="dark"] .tgl{background:var(--card); color:#c8d0dc; border-color:var(--line)}
+  html[data-theme="dark"] .tgl:hover{background:var(--hover)}
+  .rpill{padding:5px 11px}
+  .rpill .hchip, th .hchip{display:inline-block}
+
+  .addregs{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin-bottom:12px}
+  .addregs .qe-hd{display:flex; gap:9px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
+  .addregs .qe-hint{font-size:11.5px; color:var(--muted); font-weight:700}
+  .addregs .search{width:100%; margin:8px 0}
+  .addreg-list{display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:7px; max-height:230px; overflow:auto; padding:2px}
+  .addreg-item{display:flex; align-items:center; gap:8px; border:1px solid var(--line); border-radius:11px; padding:8px 10px; font-size:12.5px; font-weight:700; background:var(--card); cursor:pointer}
+  .addreg-item.on{border-color:var(--blue-line); background:var(--blue-soft); color:var(--blue-2)}
+  .addreg-item.done{opacity:.55; cursor:default}
+  .addreg-item input{accent-color:var(--blue)}
+  .addreg-foot{display:flex; gap:10px; align-items:center; margin-top:10px; flex-wrap:wrap}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16M9 3v18M15 3v18"/></svg></div>
+    <div style="min-width:0">
+      <h1>طلبيات المناطق — جدول الإدخال</h1>
+      <div class="sub" id="fileDate">توزيع منتجات اليوم</div>
+    </div>
+  </div>
+  <div class="topdate">
+    <label for="orderDate">تاريخ الطلبية</label>
+    <input type="date" id="orderDate">
+    <button class="daybtn" id="daysBtn">الأيام المحفوظة</button>
+  </div>
+</header>
+
+<nav class="pagenav" id="pagenav"></nav>
+
+<!-- 1) region pick -->
+<section id="pickView">
+  <div class="pickwrap">
+    <div class="pickhd">
+      <h2>١. اختر المناطق التي ستوزّع لها اليوم</h2>
+      <p>اضغط على كل منطقة تحتاجها (يمكنك اختيار 15 أو أكثر). بعد ذلك يظهر جدول: الأصناف في الصفوف والمناطق في الأعمدة، وتكتب الكمية بالفرط في الخانة تحت المنطقة.</p>
+      <div class="rtabs" id="regTabs"></div>
+      <input id="regionSearch" class="search" placeholder="ابحث عن منطقة…" autocomplete="off">
+      <div class="newreg">
+        <input id="newRegionName" class="search" placeholder="اسم عميل أو منطقة جديدة…" autocomplete="off" maxlength="60">
+        <button class="addreg" id="addRegionBtn" type="button">+ إضافة عميل / منطقة جديدة</button>
+      </div>
+      <div class="muted" style="font-size:11.5px;margin-top:6px">أي إضافة بتسأل الأول: <b>مجمع</b> ولا <b>وكيل</b> — ولازم تختار عشان الحفظ يتم.</div>
+      <div class="picktools">
+        <button class="linkbtn" id="clearPick">مسح الاختيار</button>
+        <span id="pickCount">لا توجد مناطق مختارة</span>
+      </div>
+    </div>
+    <div class="reggrid" id="regionGrid"></div>
+  </div>
+  <div class="startbar">
+    <div class="info">
+      <div class="t" id="pickInfo">لا توجد مناطق مختارة</div>
+      <div class="s">تُحفظ الكميات تلقائيًا على هذا الجهاز</div>
+    </div>
+    <button class="go" id="startBtn" disabled>ابدأ الإدخال</button>
+  </div>
+</section>
+
+<!-- 2) matrix entry -->
+<section id="matrixView" class="hidden">
+  <div class="mtoolbar">
+    <button class="iconbtn" id="backBtn">‹ تعديل مناطق</button>
+    <a class="balsrc hidden" id="balSrc" href="balances.html"></a>
+    <div class="mstat" id="mStat"></div>
+    <span class="savechip" id="saveChip">حفظ تلقائي</span>
+  </div>
+  <div class="shipbar">
+    <div class="sbnote">يُطبع بلوك الشحن في الورقة بخانات فارغة تُكتب يدويًا (التاريخ · الوقت · مسؤول الشحن · السائق · رقم السيارة · رقم البوابة).</div>
+    <div class="sbactions">
+      <button class="btn" id="pdfBtn" disabled>تصدير PDF</button>
+      <button class="btn ghost" id="xlsBtn" disabled>تصدير إكسل</button>
+    </div>
+  </div>
+  <div class="addregs" id="addRegs">
+    <div class="qe-hd">
+      <b>إضافة مناطق / وكلاء للاختيار الحالي</b>
+      <span class="qe-hint">تضيف على اللي اخترته من غير ما ترجع لصفحة الاختيار — والكميات اللي كتبتها تفضل زي ما هي</span>
+    </div>
+    <div class="rtabs" id="regTabs2"></div>
+    <input id="addRegSearch" class="search" placeholder="ابحث باسم المنطقة أو الوكيل…" autocomplete="off">
+    <div class="addreg-list" id="addRegList"></div>
+    <div class="addreg-foot">
+      <button class="btn" id="addRegsBtn" type="button">أضف المحدد للاختيار</button>
+      <span class="muted" id="addRegMsg"></span>
+    </div>
+  </div>
+
+  <div class="qentry hidden" id="qentry" style="display:none">
+    <div class="qe-row">
+      <div class="qe-f qe-region"><label for="qeRegion">المنطقة</label><select id="qeRegion"></select></div>
+      <div class="qe-f qe-code"><label for="qeCode">كود الصنف</label><input id="qeCode" type="text" autocomplete="off" dir="ltr"></div>
+      <div class="qe-f qe-qty"><label for="qeQty">الكمية</label><input id="qeQty" type="text" inputmode="decimal" autocomplete="off"></div>
+      <button class="btn" id="qeAdd" type="button">إضافة</button>
+    </div>
+    <div class="qe-sug" id="qeSug"></div>
+    <div class="qe-msg" id="qeMsg"></div>
+    <div class="qe-list" id="qeList"></div>
+  </div>
+
+  <div class="cbar" id="confirmBar"></div>
+  <div class="mwrap" id="mwrap">
+    <table class="matrix" id="matrix"></table>
+  </div>
+  <div class="mfoot">الكميات بالفرط فقط · «إدخال سريع»: كود · Tab · كمية · Enter · الأسهم للتنقل بين الخانات · الخانة الفارغة = لا يوجد طلب · كل تغيير يُحفظ أولًا بأول ويتسجل في سجل التعديلات</div>
+</section>
+
+<div class="toast hidden" id="toast"></div>
+
+
+<div class="modal hidden" id="regModal">
+  <div class="modal-card" style="max-width:460px">
+    <div class="modal-hd">
+      <h2 id="regModalTitle">إضافة عميل / منطقة جديدة</h2>
+      <button class="close" data-close="regModal">×</button>
+    </div>
+    <div class="modal-bd">
+      <label style="font-size:12px; color:var(--muted); display:block; margin-bottom:5px">الاسم</label>
+      <input id="regName" class="regsearch" style="width:100%; margin-bottom:12px" maxlength="60" placeholder="اسم العميل أو المنطقة">
+      <label style="font-size:12px; color:var(--muted); display:block; margin-bottom:6px">النوع (إجباري)</label>
+      <div class="typick">
+        <label><input type="radio" name="regType" value="complex"> <b>مجمع</b></label>
+        <label><input type="radio" name="regType" value="agent"> <b>وكيل</b></label>
+      </div>
+      <div class="muted" id="regTypeErr" style="font-size:12px; margin-top:8px; color:var(--red); display:none">اختار النوع الأول: مجمع ولا وكيل</div>
+    </div>
+    <div class="modal-ft" style="display:flex; gap:8px; justify-content:flex-end; padding:12px 16px">
+      <button class="btn ghost" type="button" data-close="regModal">إلغاء</button>
+      <button class="btn" type="button" id="regSave">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal hidden" id="regListModal">
+  <div class="modal-card" style="max-width:520px">
+    <div class="modal-hd">
+      <h2>تعديل مناطق اليوم</h2>
+      <button class="close" data-close="regListModal">×</button>
+    </div>
+    <div class="modal-bd">
+      <div class="muted" style="font-size:12.5px; margin-bottom:10px">حدّد نوع كل منطقة: <b>مجمع</b> أو <b>وكيل</b>. التغيير بيتحفظ فورًا.</div>
+      <div class="reglist" id="regListBody"></div>
+    </div>
+    <div class="modal-ft" style="display:flex; gap:8px; justify-content:space-between; padding:12px 16px">
+      <button class="btn ghost" type="button" id="regListMore">إضافة / حذف مناطق</button>
+      <button class="btn" type="button" data-close="regListModal">تم</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal hidden" id="ticketModal">
+  <div class="modal-card" style="max-width:620px">
+    <div class="modal-hd">
+      <h2>طلب تعديل — <span id="tkRegion"></span></h2>
+      <button class="close" data-close="ticketModal">×</button>
+    </div>
+    <div class="modal-bd">
+      <div style="font-size:12px; color:var(--muted); margin-bottom:10px; line-height:1.6">
+        تم تأكيد هذه الطلبية، فلا يوجد تعديل مباشر. اكتب المطلوب وأرسله إلى المدير — الموافقة هي التي تنفّذ التعديل.
+      </div>
+      <label style="font-size:12px; color:var(--muted); display:block; margin-bottom:5px">نوع التعديل</label>
+      <select id="tkKind" class="regsearch" style="margin-bottom:10px">
+        <option value="qty">زيادة / تقليل كمية</option>
+        <option value="cancel">إلغاء صنف</option>
+        <option value="code">كود خاطئ</option>
+        <option value="other">أخرى</option>
+      </select>
+      <label style="font-size:12px; color:var(--muted); display:block; margin-bottom:5px">اكتب المطلوب</label>
+      <textarea id="tkNote" rows="2" class="regsearch" style="margin-bottom:12px" placeholder="مثال: العميل يريد زيادة 500 فرط من FG10016 وإلغاء FG30008"></textarea>
+      <div style="font-size:12px; color:var(--muted); margin-bottom:6px">الكميات المطلوبة بعد التعديل (اترك ما لن يتغير)</div>
+      <div id="tkRows" style="max-height:260px; overflow:auto"></div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn" id="tkSend">أرسل الطلب إلى المدير</button>
+      <button class="btn ghost" data-close="ticketModal">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal hidden" id="invModal">
+  <div class="modal-card" style="max-width:540px">
+    <div class="modal-hd">
+      <h2>فاتورة SAP — <span id="invRegion"></span></h2>
+      <button class="close" data-close="invModal">×</button>
+    </div>
+    <div class="modal-bd">
+      <label style="font-size:12px; color:var(--muted); display:block; margin-bottom:5px">رابط الفاتورة من OneDrive الشركة</label>
+      <input id="invInput" class="regsearch" placeholder="https://…" dir="ltr" autocomplete="off">
+      <div style="font-size:11.5px; color:var(--muted); margin-top:8px; line-height:1.6">
+        يُحفظ مع اليوم والمنطقة، ويبقى موجودًا عند إعادة فتح اليوم. لا يوجد رفع ملف — الرابط فقط.
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn" id="invSave">حفظ</button>
+      <button class="btn ghost" id="invOpen">فتح في تبويب جديد</button>
+      <button class="btn ghost" id="invClear">مسح</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal hidden" id="daysModal">
+  <div class="modal-card">
+    <div class="modal-hd">
+      <h2>الأيام المحفوظة</h2>
+      <button class="close" data-close="daysModal">×</button>
+    </div>
+    <div class="modal-bd" id="daysList"></div>
+  </div>
+</div>
+
+<div id="printRoot"></div>
+
+<script src="uac-en.js?v=20261224"></script>
+<script src="i18n.js?v=20261224"></script>
+<script src="store.js?v=20261224"></script>
+<script src="cloud.js?v=20261224"></script>
+<script src="auth.js?v=20261224"></script>
+<script src="shell.js?v=20261224"></script>
+<script src="data.js?v=20261224"></script>
+<script src="xlsx.full.min.js"></script>
+<script src="search.js?v=20261231"></script>
+<script src="matrix.js?v=20261224"></script>
+<script src="pwa.js?v=20261224"></script>
+
+<style>
+  /* مسار التجربة: المرحلة ٣ = جدول الأصناف والكميات بس.
+     اختيار المناطق بقى في المرحلة ٢، وإضافة مناطق من الإعدادات. */
+  #pickView,#addRegs,#backBtn,#confirmBar{ display:none !important }
+</style>
+<script>
+window.addEventListener('load', function () {
+  setTimeout(function () {
+    try {
+      var mv = document.getElementById('matrixView');
+      if (mv && mv.classList.contains('hidden')) {
+        var sb = document.getElementById('startBtn');
+        if (sb && !sb.disabled) { sb.click(); return; }
+        var pv = document.getElementById('pickView');
+        if (pv) {
+          pv.style.display = 'block';
+          pv.style.setProperty('display','block','important');
+          var hd = pv.querySelector('.pickhd h2');
+          if (hd) hd.textContent = 'مافيش مناطق مختارة — ارجع للمرحلة ٢ «اختيار المناطق» واختار المناطق الأول.';
+          var nb = document.getElementById('newreg'); if (nb) nb.style.display = 'none';
+          var st = document.getElementById('startBtn'); if (st) st.style.display = 'none';
+          var cl = document.getElementById('clearPick'); if (cl) cl.style.display = 'none';
+        }
+      }
+    } catch (e) {}
+  }, 400);
+});
+</script>
+</body>
+</html>
