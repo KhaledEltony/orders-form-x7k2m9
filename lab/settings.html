@@ -302,9 +302,10 @@
     }).join('');
   }
   (function () {
-    var CAPK = 'uac_truckcap_v1';
+    var CAPK = 'uac_truckstd_v1';
     var inp = $('truckCap');
     if (!inp) return;
+    try { localStorage.removeItem('uac_truckcap_v1'); } catch (e) { }
     try { var v = localStorage.getItem(CAPK); inp.value = v ? v : '26'; } catch (e) { }
     inp.addEventListener('input', function () {
       var n = Number(String(inp.value).replace(/[^0-9]/g, '')) || 0;

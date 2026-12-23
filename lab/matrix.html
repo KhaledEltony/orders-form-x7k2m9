@@ -752,7 +752,7 @@ window.addEventListener('load', function () {
       }
       function tick() {
         var capv = 0;
-        try { capv = Number(localStorage.getItem('uac_truckcap_v1')) || 0; } catch (e) { }
+        try { capv = Number(localStorage.getItem('uac_truckstd_v1')) || 0; } catch (e) { }
         if (!capv) capv = 26;
         var t2 = scan(), pct = Math.round(t2.std / capv * 100);
         sum.innerHTML = 'إجمالي الشحنة: <b>' + nf(t2.fart) + '</b> فرط = <b>' + nf(t2.std) + '</b> ستاندرد · السعة ' + nf(capv) + ' ستاندرد';

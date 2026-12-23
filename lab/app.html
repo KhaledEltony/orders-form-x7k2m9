@@ -67,6 +67,11 @@
   .who{ border:1px solid var(--line); border-radius:999px; min-height:36px; min-width:112px; padding:0 10px; font-family:inherit; font-size:12px; font-weight:800; background:var(--card); color:var(--ink); max-width:150px }
 
   .wrap{ max-width:1000px; margin:10px auto; padding:0 10px; display:flex; flex-direction:column; gap:9px }
+  .savechip2{ font-size:10.5px; font-weight:800; border-radius:999px; padding:4px 9px; border:1px solid var(--line);
+    background:var(--card-2); color:var(--muted); white-space:nowrap; flex:none }
+  .savechip2.ok{ background:#eefaf1; border-color:#bfe8cd; color:#1f8b4c }
+  .savechip2.bad{ background:#fdf0ee; border-color:#f3c9c4; color:#c0392b }
+  @media(max-width:520px){ .savechip2{ font-size:9.5px; padding:3px 7px } }
   .stage{ background:var(--card); border:1px solid var(--line); border-radius:15px; overflow:hidden }
   .stage .sh{ width:100%; min-height:60px; display:flex; align-items:center; gap:9px; padding:11px 13px; background:none; border:0; font-family:inherit; text-align:right; cursor:pointer }
   .stage .num{ width:29px; height:29px; border-radius:10px; background:var(--card-2); color:var(--muted); font-size:13px; font-weight:800; display:flex; align-items:center; justify-content:center; flex:none }
@@ -185,6 +190,7 @@
       <h1>نموذج الطلبيات — العبور</h1>
       <div class="sub" id="topSub">تجربة</div>
     </div>
+    <span class="savechip2" id="saveChip2" title="حالة الحفظ التلقائي">حفظ تلقائي</span>
     <span class="clock" id="clock">—</span>
     <div class="hbtns">
       <button class="langbtn" id="langBtn" type="button" title="تبديل اللغة"><span class="lfull">English</span><span class="lshort">EN</span></button>
@@ -301,8 +307,8 @@
   var STAGES = [
     { id: 'balances', perm: 'balances', title: 'رفع الأرصدة', native: true },
     { id: 'regions', perm: 'regions', title: 'اختيار المناطق', native: true },
-    { id: 'qty', perm: 'qty', title: 'إدخال الكميات', src: './matrix.html?b=20261223g' },
-    { id: 'confirm', perm: 'confirm', title: 'تأكيد الطلبيات', src: './confirm.html?b=20261223g' },
+    { id: 'qty', perm: 'qty', title: 'إدخال الكميات', src: './matrix.html?b=20261223h' },
+    { id: 'confirm', perm: 'confirm', title: 'تأكيد الطلبيات', src: './confirm.html?b=20261223h' },
     { id: 'shipping', perm: 'shipping', title: 'تأكيد الشحن', src: '../shipping.html' },
     {
       id: 'report', perm: 'report', title: 'تقرير آخر اليوم',
@@ -673,7 +679,7 @@
 
     nx.addEventListener('click', function () { next(i); });
     var bv = bd.querySelector('#balView');
-    if (bv) bv.addEventListener('click', function () { openSheet('الأرصدة', 'balances-view.html'); });
+    if (bv) bv.addEventListener('click', function () { openSheet('الأرصدة', 'balances-view.html?b=20261223h'); });
     paintBody();
   }
 
@@ -787,11 +793,46 @@
       return;
     }
     if (d.uac === 'settings' && d.code) {
-      openSheet('الإعدادات', 'settings.html?tab=items&code=' + encodeURIComponent(d.code));
+      openSheet('الإعدادات', 'settings.html?b=20261223h&tab=items&code=' + encodeURIComponent(d.code));
     }
   });
-  $('setBtn').addEventListener('click', function () { openSheet('الإعدادات', 'settings.html'); });
+  $('setBtn').addEventListener('click', function () { openSheet('الإعدادات', 'settings.html?b=20261223h'); });
   $('sheetClose').addEventListener('click', function () { $('sheet').classList.add('hidden'); $('sheetFrame').src = 'about:blank'; refreshData(); });
+
+  /* ---------- مؤشر الحفظ التلقائي (كل المراحل + الإعدادات) ---------- */
+  (function () {
+    var chip = $('saveChip2');
+    if (!chip) return;
+    function two(n) { return (n < 10 ? '0' : '') + n; }
+    function stamp() {
+      var d = new Date(), h = d.getHours(), ap = h < 12 ? 'ص' : 'م';
+      h = h % 12; if (!h) h = 12;
+      return h + ':' + two(d.getMinutes()) + ' ' + ap;
+    }
+    function ok() { chip.className = 'savechip2 ok'; chip.textContent = 'اتحفظ ✓ ' + stamp(); }
+    function bad() { chip.className = 'savechip2 bad'; chip.textContent = 'الحفظ مش شغال ✕'; }
+    function probe() {
+      try {
+        localStorage.setItem('uac_probe_v1', '1');
+        localStorage.removeItem('uac_probe_v1');
+        return true;
+      } catch (e) { return false; }
+    }
+    var tId = null;
+    function ping() {
+      clearTimeout(tId);
+      tId = setTimeout(function () { if (probe()) ok(); else bad(); }, 320);
+    }
+    window.addEventListener('storage', function (e) {
+      if (!e.key || e.key.indexOf('uac') === 0) ok();
+    });
+    document.addEventListener('input', ping, true);
+    document.addEventListener('change', ping, true);
+    document.addEventListener('click', ping, true);
+    setInterval(function () { if (!probe()) bad(); }, 6000);
+    window.addEventListener('error', function () { if (!probe()) bad(); });
+    if (!probe()) bad();
+  })();
 
   /* أي تغيير في الإعدادات (نوع منطقة/سعر/ستاندرد) لازم يبان فورًا في المراحل */
   function refreshData() {
