@@ -1,0 +1,84 @@
+/* ===== هوية «الاستعلام/الأوفر تايم» — طبقة فوق ui.css (ألوان وطبقات ومسافات بس) ===== */
+:root{
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;
+  --blue:#007AFF; --blue-2:#0062CC; --blue-soft:rgba(0,122,255,.12); --blue-line:rgba(0,122,255,.26);
+  --bg:#F2F2F7; --ink:#000000; --muted:rgba(60,60,67,.6); --line:rgba(60,60,67,.16);
+  --green:#34C759; --green-soft:rgba(52,199,89,.14);
+  --amber:#FF9500; --amber-soft:rgba(255,149,0,.14);
+  --red:#FF3B30; --red-soft:rgba(255,59,48,.12);
+  --card:#FFFFFF; --card-2:#FFFFFF; --hover:rgba(120,120,128,.08); --chip-grey:rgba(120,120,128,.12);
+  --radius:14px; --fill:rgba(120,120,128,.12);
+  --cta1:#4C8DFF; --cta2:#0A5BFF;
+  --shadow:0 1px 3px rgba(0,0,0,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --blue:#0A84FF; --blue-2:#4C9BFF; --blue-soft:rgba(10,132,255,.18); --blue-line:rgba(10,132,255,.34);
+    --bg:#000000; --ink:#FFFFFF; --muted:rgba(235,235,245,.6); --line:rgba(84,84,88,.5);
+    --green:#30D158; --green-soft:rgba(48,209,88,.18);
+    --amber:#FF9F0A; --amber-soft:rgba(255,159,10,.18);
+    --red:#FF453A; --red-soft:rgba(255,69,58,.18);
+    --card:#1C1C1E; --card-2:#2C2C2E; --hover:rgba(120,120,128,.16); --chip-grey:rgba(120,120,128,.24);
+    --fill:rgba(120,120,128,.24); --cta1:#2E7DFF; --cta2:#0A46D6; --shadow:none;
+  }
+  html[data-theme="dark"]{
+    --blue:#0A84FF; --blue-2:#4C9BFF; --blue-soft:rgba(10,132,255,.18); --blue-line:rgba(10,132,255,.34);
+    --bg:#000000; --ink:#FFFFFF; --muted:rgba(235,235,245,.6); --line:rgba(84,84,88,.5);
+    --green:#30D158; --green-soft:rgba(48,209,88,.18); --amber:#FF9F0A; --amber-soft:rgba(255,159,10,.18);
+    --red:#FF453A; --red-soft:rgba(255,69,58,.18); --card:#1C1C1E; --card-2:#2C2C2E;
+    --hover:rgba(120,120,128,.16); --chip-grey:rgba(120,120,128,.24); --fill:rgba(120,120,128,.24);
+    --cta1:#2E7DFF; --cta2:#0A46D6; --shadow:none;
+  }
+}
+html[data-theme="dark"]{ --bg:#000; --ink:#fff; --muted:rgba(235,235,245,.6); --line:rgba(84,84,88,.5);
+  --card:#1C1C1E; --card-2:#2C2C2E; --hover:rgba(120,120,128,.16); --chip-grey:rgba(120,120,128,.24); }
+body{ font-family:var(--font); font-size:16px; -webkit-font-smoothing:antialiased; letter-spacing:-.1px }
+
+/* هيدر زجاجي */
+.top, .topbar{ background:color-mix(in srgb, var(--bg) 82%, transparent) !important;
+  backdrop-filter:saturate(180%) blur(20px); -webkit-backdrop-filter:saturate(180%) blur(20px);
+  border-bottom:.5px solid var(--line) !important; box-shadow:none !important }
+.top h1, .brand h1, .stage .ttl{ letter-spacing:-.2px; font-weight:800 }
+
+/* أزرار: كبسولات زي الأوفر تايم */
+.chip, .who, .pseg, .tab, .rtab, .homebtn{ border:0 !important; background:var(--fill) !important; color:var(--ink) !important;
+  border-radius:999px !important; box-shadow:none !important }
+.chip.gray{ background:var(--fill) !important; color:var(--ink) !important }
+.pseg{ font-weight:700 !important }
+.pseg.now{ background:linear-gradient(135deg,var(--cta1),var(--cta2)) !important; color:#fff !important;
+  box-shadow:0 4px 14px rgba(10,91,255,.28) !important }
+.pseg.done{ background:var(--green-soft) !important; color:var(--green) !important; border:0 !important }
+.tab.on, .rtab.on{ background:linear-gradient(135deg,var(--cta1),var(--cta2)) !important; color:#fff !important }
+.bigbtn{ border:0 !important; background:linear-gradient(135deg,var(--cta1),var(--cta2)) !important; color:#fff !important;
+  border-radius:14px !important; box-shadow:0 6px 18px rgba(10,91,255,.24) !important; font-weight:800 }
+.bigbtn.ghost{ background:var(--fill) !important; color:var(--blue) !important; box-shadow:none !important }
+.bigbtn:disabled{ opacity:.45; box-shadow:none !important }
+
+/* كروت ومراحل */
+.stage, .card, .rcard, .kpi{ border:0 !important; box-shadow:var(--shadow); background:var(--card) !important }
+.stage{ border-radius:18px !important }
+.stage.open{ box-shadow:0 8px 26px rgba(10,91,255,.14) !important; outline:1.5px solid var(--blue-line) }
+.stage .num{ border-radius:12px !important; background:var(--fill) !important; color:var(--muted) !important }
+.stage.open .num{ background:linear-gradient(135deg,var(--cta1),var(--cta2)) !important; color:#fff !important }
+.stage.done .num{ background:var(--green-soft) !important; color:var(--green) !important }
+.stage .st{ border:0 !important; background:var(--fill) !important; color:var(--muted) !important }
+.stage.done .st{ background:var(--green-soft) !important; color:var(--green) !important }
+.stage.open .st{ background:var(--blue-soft) !important; color:var(--blue) !important }
+.rcard{ border-radius:16px !important; box-shadow:none; background:var(--card) !important }
+.rcard.on{ background:var(--blue-soft) !important; box-shadow:inset 0 0 0 1.5px var(--blue-line) }
+.rcard .chk{ border-color:var(--line) !important; border-radius:8px !important }
+.rgrid{ background:transparent !important; border:0 !important }
+.rtyp{ border:0 !important; background:var(--fill) !important; color:var(--muted) !important }
+.rtyp.complex{ background:var(--blue-soft) !important; color:var(--blue) !important }
+.rtyp.fix{ background:var(--amber-soft) !important; color:var(--amber) !important }
+
+/* شيت/مودال */
+.sheet .card, .modal .card{ border:0 !important; border-radius:22px !important; box-shadow:0 24px 60px rgba(0,0,0,.22) !important }
+.sheet .hd, .modal .card h3{ letter-spacing:-.2px }
+.sheet .hd button, .modal .row button{ border:0 !important; background:var(--fill) !important; color:var(--ink) !important; border-radius:12px !important }
+
+/* حقول */
+.search, .who, input, select, textarea{ border-radius:12px !important }
+.search{ border:.5px solid var(--line) !important; background:var(--card) !important }
+.search::placeholder{ color:var(--muted) !important; opacity:1 }
+.hint .fixbtn{ border:0 !important }
