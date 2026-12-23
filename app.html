@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1259c3">
+<title>نموذج الطلبيات — العبور</title>
+<link rel="stylesheet" href="ui.css">
+<style>
+  /* ============ صفحة واحدة — مراحل فوق بعضها (موبايل أولًا) ============ */
+  :root{ --tap:52px }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent }
+  body{ background:var(--bg); margin:0; padding:0 0 calc(16px + env(safe-area-inset-bottom)) }
+
+  .top{ position:sticky; top:0; z-index:40; background:var(--card); border-bottom:1px solid var(--line); padding:10px 14px; display:flex; align-items:center; gap:10px }
+  .top .tt{ flex:1; min-width:0 }
+  .top h1{ font-size:15.5px; margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+  .top .sub{ font-size:11.5px; color:var(--muted); font-weight:700; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+  .prog{ border:1px solid var(--blue-line); background:var(--blue-soft); color:var(--blue-2); border-radius:999px; padding:9px 13px; font-size:12.5px; font-weight:800; font-family:inherit; cursor:pointer; white-space:nowrap }
+
+  .wrap{ max-width:960px; margin:12px auto; padding:0 12px; display:flex; flex-direction:column; gap:10px }
+
+  .stage{ background:var(--card); border:1px solid var(--line); border-radius:16px; overflow:hidden }
+  .stage .sh{ width:100%; min-height:64px; display:flex; align-items:center; gap:10px; padding:12px 14px; background:none; border:0; font-family:inherit; text-align:right; cursor:pointer }
+  .stage .num{ width:30px; height:30px; border-radius:10px; background:var(--card-2); color:var(--muted); font-size:13px; font-weight:800; display:flex; align-items:center; justify-content:center; flex:none }
+  .stage .hd{ flex:1; min-width:0 }
+  .stage .ttl{ display:block; font-size:15px; font-weight:800; color:var(--ink) }
+  .stage .sm{ display:none; font-size:12.5px; color:var(--muted); font-weight:700; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+  .stage .st{ font-size:11.5px; font-weight:800; border-radius:999px; padding:5px 10px; border:1px solid var(--line); color:var(--muted); background:var(--card-2); white-space:nowrap; flex:none }
+  .stage .cv{ width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:2.4; color:var(--muted); transition:transform .18s; flex:none }
+  .stage.open .cv{ transform:rotate(180deg) }
+  .stage.done .num{ background:#eaf7ee; color:#1c6b31 }
+  .stage.done .st{ background:#eaf7ee; border-color:#bfe3c8; color:#1c6b31 }
+  .stage.done:not(.open) .sm{ display:block }
+  .stage.open{ border-color:var(--blue-line); box-shadow:0 6px 20px rgba(18,89,195,.10) }
+  .stage.open .num{ background:var(--blue); color:#fff }
+  .stage.open .st{ background:var(--blue-soft); border-color:var(--blue-line); color:var(--blue-2) }
+  .stage.locked{ background:var(--card-2) }
+  .stage.locked .sh{ cursor:not-allowed }
+  .stage.locked .ttl{ color:var(--muted) }
+  .stage.locked .cv{ visibility:hidden }
+  .stage.locked .st{ background:#eef1f6; border-color:#dde3ec; color:#8b98ab }
+
+  .bd{ display:none; padding:0 14px 14px }
+  .stage.open .bd{ display:block }
+  .lockrow{ display:none; align-items:center; gap:8px; padding:0 14px 14px; font-size:12.5px; color:#8b98ab; font-weight:700 }
+  .stage.locked .lockrow{ display:flex }
+  .lockrow svg{ width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:2.2; flex:none }
+
+  /* أزرار كبيرة، عمود واحد على الموبايل */
+  .bigbtn{ display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:var(--tap); border-radius:14px; border:1px solid var(--blue); background:var(--blue); color:#fff; font-family:inherit; font-size:15.5px; font-weight:800; cursor:pointer; padding:0 16px }
+  .bigbtn.ghost{ background:var(--card); color:var(--blue-2); border-color:var(--blue-line) }
+  .bigbtn[disabled]{ opacity:.45; cursor:default }
+  .bigbtn svg{ width:19px; height:19px; stroke:currentColor; fill:none; stroke-width:2.2 }
+
+  .foot{ display:flex; flex-direction:column; gap:8px; margin-top:14px; padding-top:12px; border-top:1px solid var(--line) }
+  .foot .hint{ font-size:12.5px; color:var(--muted); font-weight:700; text-align:center }
+
+  .rtabs{ display:flex; gap:7px; margin:0 0 10px; overflow-x:auto; scrollbar-width:none; padding-bottom:2px }
+  .rtabs::-webkit-scrollbar{ display:none }
+  .rtab{ flex:none; border:1px solid var(--line); background:var(--card); color:#2b3a52; border-radius:999px; padding:11px 15px; font-size:13px; font-weight:800; font-family:inherit; cursor:pointer; min-height:44px }
+  .rtab.on{ background:var(--blue); border-color:var(--blue); color:#fff }
+
+  .search{ width:100%; box-sizing:border-box; min-height:var(--tap); border:1px solid var(--line); border-radius:14px; background:var(--card); padding:0 14px; font-family:inherit; font-size:15px; color:var(--ink); margin-bottom:10px }
+
+  .rgrid{ display:grid; grid-template-columns:1fr; gap:9px }
+  .rcard{ display:flex; align-items:center; gap:10px; min-width:0; min-height:var(--tap); border:1px solid var(--line); background:var(--card); border-radius:14px; padding:11px 12px; cursor:pointer; font-family:inherit; text-align:right }
+  .rcard .chk{ width:22px; height:22px; border-radius:7px; border:1.5px solid #c6d0de; flex:none; display:flex; align-items:center; justify-content:center; color:#fff; font-size:13px; font-weight:800 }
+  .rcard.on{ border-color:var(--blue-line); background:var(--blue-soft) }
+  .rcard.on .chk{ background:var(--blue); border-color:var(--blue) }
+  .rcard .nm{ flex:1; min-width:0; font-size:14.5px; font-weight:800; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+  .rcard .ed{ flex:none; width:40px; height:40px; border-radius:11px; border:1px solid var(--line); background:var(--card); color:var(--muted); font-size:15px; cursor:pointer; display:flex; align-items:center; justify-content:center }
+
+  .kpi{ display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:4px }
+  .kpi .k{ border:1px solid var(--line); border-radius:14px; padding:11px 12px; background:var(--card) }
+  .kpi .k b{ display:block; font-size:18px; font-weight:800; color:var(--ink) }
+  .kpi .k span{ font-size:11.5px; color:var(--muted); font-weight:700 }
+  .filepick{ display:block }
+  .filepick input, #balFile{ display:none }
+  .muted{ color:var(--muted) }
+
+  /* أزرار الإجراء أسفل الشاشة وقت ما المرحلة مفتوحة */
+  .stagebar{ position:sticky; bottom:0; margin:12px -14px -14px; padding:10px 14px calc(10px + env(safe-area-inset-bottom)); background:var(--card); border-top:1px solid var(--line); display:flex; gap:9px }
+  .stagebar .bigbtn{ min-height:56px; font-size:16px }
+  .stagebar .side{ flex:none; min-width:56px; border-radius:14px; border:1px solid var(--line); background:var(--card); color:var(--muted); font-family:inherit; font-size:13px; font-weight:800; cursor:pointer }
+
+  .toast{ position:fixed; left:50%; transform:translateX(-50%); bottom:calc(18px + env(safe-area-inset-bottom)); background:#15233b; color:#fff; padding:12px 16px; border-radius:12px; font-size:13.5px; font-weight:700; z-index:90; max-width:92vw; text-align:center }
+  .toast.hidden{ display:none }
+
+  .modal{ position:fixed; inset:0; background:rgba(16,26,42,.45); display:flex; align-items:flex-end; justify-content:center; z-index:80 }
+  .modal.hidden{ display:none }
+  .modal .card{ background:var(--card); width:100%; max-width:520px; border-radius:18px 18px 0 0; padding:16px 16px calc(16px + env(safe-area-inset-bottom)) }
+  .modal h3{ margin:0 0 4px; font-size:15px }
+  .modal .row{ display:flex; gap:9px; margin-top:12px }
+  .modal .row .bigbtn{ min-height:var(--tap) }
+
+  @media (min-width:620px){
+    .rgrid{ grid-template-columns:1fr 1fr }
+    .kpi{ grid-template-columns:repeat(4,1fr) }
+    .stagebar{ position:static; margin:14px 0 0; padding:12px 0 0; border-top:1px solid var(--line); background:none }
+    .stagebar .bigbtn{ min-height:var(--tap) }
+    .modal{ align-items:center }
+    .modal .card{ border-radius:18px }
+  }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="tt">
+    <h1>نموذج الطلبيات — العبور</h1>
+    <div class="sub" id="topSub">—</div>
+  </div>
+  <button class="prog" id="prog" type="button">المرحلة ١ من ٨</button>
+</div>
+
+<div class="wrap" id="stages"></div>
+<div class="toast hidden" id="toast"></div>
+
+<div class="modal hidden" id="typeModal">
+  <div class="card">
+    <h3 id="tmTitle">نوع المنطقة</h3>
+    <div class="muted" style="font-size:12.5px">النوع بيحدد التابات والفلترة في كل التطبيق.</div>
+    <div class="row">
+      <button class="bigbtn ghost" type="button" data-t="complex">مجمع</button>
+      <button class="bigbtn ghost" type="button" data-t="agent">وكيل</button>
+    </div>
+    <div class="row"><button class="bigbtn ghost" type="button" id="tmClose">إلغاء</button></div>
+  </div>
+</div>
+
+<script src="xlsx.full.min.js"></script>
+<script src="data.js"></script>
+<script src="store.js"></script>
+<script src="search.js"></script>
+<script>
+(function () {
+  'use strict';
+  var D = window.DATA || { items: [], regions: [] };
+  var U = window.UacStore || {};
+  var ITEMS = D.items || [], REGIONS = D.regions || [];
+  var BAL_KEY = 'uac_balances_v1';
+  var UI_KEY = 'uac_onepage_v1';
+
+  /* ---------- أدوات ---------- */
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  function fmt(n) { return ar(Number(n || 0).toLocaleString('en-US')); }
+  var toastTimer;
+  function toast(m) { var t = $('toast'); t.textContent = m; t.classList.remove('hidden'); clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.add('hidden'); }, 2800); }
+  function norm(s) {
+    return String(s || '').toLowerCase()
+      .replace(/[\u064B-\u0652\u0670\u0640\u06D6-\u06ED]/g, '')
+      .replace(/[أإآٱ]/g, 'ا').replace(/[ىئ]/g, 'ي').replace(/ة/g, 'ه')
+      .replace(/ؤ/g, 'و').replace(/گ/g, 'ك')
+      .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  }
+  function strictNum(v) {
+    if (v === null || v === undefined || v === '') return null;
+    if (typeof v === 'number') return isFinite(v) ? v : null;
+    var s = String(v).replace(/[\u0660-\u0669]/g, function (c) { return String('\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(c)); })
+      .replace(/[\u06F0-\u06F9]/g, function (c) { return String('\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9'.indexOf(c)); })
+      .replace(/[,\u066C\u060C\s]/g, '');
+    if (!/^-?\d+(\.\d+)?$/.test(s)) return null;
+    var n = parseFloat(s); return isFinite(n) ? n : null;
+  }
+
+  /* ---------- الأرصدة (نفس مخزن صفحة الأرصدة) ---------- */
+  var balances = (function () { try { var r = JSON.parse(localStorage.getItem(BAL_KEY) || 'null'); return (r && Array.isArray(r.rows)) ? r : null; } catch (e) { return null; } })();
+  var NAME_BY_CODE = {}; ITEMS.forEach(function (i) { NAME_BY_CODE[i.code] = i.name; });
+
+  var CODE_HEAD = /^(item\s*(number|no|code)|code|sku|كود|رقم الصنف|رقم)/;
+  var NAME_HEAD = /(description|item name|وصف|بيان|اسم)/;
+  function parseAoa(aoa) {
+    var hIdx = -1, cols = {};
+    for (var i = 0; i < Math.min(aoa.length, 15); i++) {
+      var row = aoa[i] || [], found = {};
+      row.forEach(function (cell, j) {
+        var h = norm(cell); if (!h) return;
+        if (found.code === undefined && (CODE_HEAD.test(h) || h.indexOf('كود') !== -1)) found.code = j;
+        else if (found.name === undefined && NAME_HEAD.test(h)) found.name = j;
+        else if (found.after === undefined && (h.indexOf('بعد') !== -1 || h === 'after')) found.after = j;
+        else if (found.expected === undefined && (h.indexOf('متوقع') !== -1 || h === 'expected')) found.expected = j;
+        else if (found.total === undefined && (h.indexOf('اجمال') !== -1 || h === 'total' || h === 'grand total')) found.total = j;
+      });
+      if (found.code !== undefined) {
+        hIdx = i;
+        var lastCol = -1;
+        row.forEach(function (cell, j) { if (cell !== null && cell !== undefined && String(cell).trim() !== '') lastCol = j; });
+        if (found.total === undefined) found.total = lastCol;
+        cols = found; break;
+      }
+    }
+    if (hIdx === -1) return { rows: [], hasHeader: false, skipped: 0, dups: 0, headerRow: -1, cols: {} };
+    var rows = [], seen = {}, skipped = 0, dups = 0;
+    var TOTAL_WORDS = /(اجمال|إجمال|مجموع|total|sum)/;
+    for (var r = hIdx + 1; r < aoa.length; r++) {
+      var line = aoa[r] || [];
+      var codeRaw = line[cols.code];
+      var code = (codeRaw === null || codeRaw === undefined) ? '' : String(codeRaw).replace(/\s+/g, '').trim();
+      var name = cols.name !== undefined && line[cols.name] != null ? String(line[cols.name]).trim() : '';
+      var after = cols.after !== undefined ? strictNum(line[cols.after]) : null;
+      var expected = cols.expected !== undefined ? strictNum(line[cols.expected]) : null;
+      var total = cols.total !== undefined ? strictNum(line[cols.total]) : null;
+      if (!code || TOTAL_WORDS.test(norm(code)) || TOTAL_WORDS.test(norm(name))) { if (code || name || total !== null) skipped++; continue; }
+      if (after === null && expected === null && total === null) continue;
+      after = after || 0; expected = expected || 0;
+      var computed = false;
+      if (total === null) { total = after + expected; computed = true; }
+      if (seen[code]) { dups++; var p = seen[code]; p.after = after; p.expected = expected; p.total = total; p.bal = total; p.computed = computed; if (name) p.name = name; p.dupRows = (p.dupRows || 1) + 1; continue; }
+      var rec = { code: code, name: name, after: after, expected: expected, total: total, bal: total, computed: computed };
+      seen[code] = rec; rows.push(rec);
+    }
+    return { rows: rows, hasHeader: true, skipped: skipped, dups: dups, headerRow: hIdx, cols: cols };
+  }
+  function readFile(file, cb) {
+    var rd = new FileReader();
+    rd.onload = function (e) {
+      try {
+        var wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+        var ws = wb.Sheets[wb.SheetNames[0]];
+        var aoa = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null, blankrows: false });
+        cb(null, { wb: wb, aoa: aoa });
+      } catch (err) { cb(err); }
+    };
+    rd.readAsArrayBuffer(file);
+  }
+
+  /* ---------- المناطق ---------- */
+  var today = (U.today ? U.today() : new Date().toISOString().slice(0, 10));
+  function selectedRegions() { try { var d = U.day ? U.day(today) : null; return (d && d.regions) ? d.regions.slice() : []; } catch (e) { return []; } }
+  function typeOf(n) { try { return U.regionType ? U.regionType(n) : ''; } catch (e) { return ''; } }
+  function badge(t) { return t === 'complex' ? '<span class="rtyp complex">مجمع</span>' : (t === 'agent' ? '<span class="rtyp agent">وكيل</span>' : '<span class="rtyp">غير محدد</span>'); }
+
+  /* ---------- حالة الواجهة ---------- */
+  var ui = { open: 1 };
+  try { var u = JSON.parse(localStorage.getItem(UI_KEY) || 'null'); if (u && typeof u === 'object') ui = u; } catch (e) { }
+  function saveUI() { try { localStorage.setItem(UI_KEY, JSON.stringify(ui)); } catch (e) { } }
+
+  /* ---------- تعريف المراحل ---------- */
+  var STAGES = [
+    {
+      id: 'balances', title: 'ملف الأرصدة', sub: 'ارفع شيت الأرصدة النهاردة',
+      done: function () { return !!(balances && balances.rows && balances.rows.length); },
+      summary: function () { return 'ملف ' + (balances.fileName || '') + ' · ' + ar(balances.rows.length) + ' صنف'; },
+      render: renderBalances
+    },
+    {
+      id: 'regions', title: 'مناطق اليوم', sub: 'اختار المناطق اللي هتوزّع لها',
+      done: function () { return selectedRegions().length > 0; },
+      summary: function () { var r = selectedRegions(); return ar(r.length) + ' مناطق: ' + r.slice(0, 3).join('، ') + (r.length > 3 ? '…' : ''); },
+      render: renderRegions
+    },
+    { id: 'qty', title: 'إدخال الكميات', sub: 'الأصناف والكميات لكل منطقة', todo: 'هنا جدول الأصناف — هيتنقل على شكل كروت بأزرار كبيرة بدل الجدول العريض.' },
+    { id: 'confirm', title: 'تأكيد الطلبيات', sub: 'مراجعة وتأكيد كل منطقة', todo: 'هنا مراجعة الطلبيات منطقة منطقة.' },
+    { id: 'shipping', title: 'تأكيد الشحن', sub: 'بيانات الشحن والتسليم', todo: 'هنا تأكيد الشحن.' },
+    { id: 'inventory', title: 'الجرد', sub: 'الجرد الفعلي ومطابقة SAP', todo: 'هنا الجرد.' },
+    { id: 'admin', title: 'لوحة الحالة', sub: 'حالة الطلبات وطلبات التعديل', todo: 'هنا لوحة الحالة.' },
+    { id: 'report', title: 'تقرير آخر اليوم', sub: 'تقرير اليوم وتصدير PDF/إكسل', todo: 'هنا التقرير.' }
+  ];
+
+  function idx(id) { for (var i = 0; i < STAGES.length; i++) if (STAGES[i].id === id) return i; return -1; }
+  function maxUnlocked() {
+    var m = 0;
+    for (var i = 0; i < STAGES.length; i++) {
+      var s = STAGES[i];
+      if (s.render) { if (s.done()) m = Math.max(m, i + 1); else return i + 1; }
+      else return i + 1;
+    }
+    return m;
+  }
+
+  /* ---------- بناء الصفحة ---------- */
+  var host = $('stages');
+  function build() {
+    host.innerHTML = STAGES.map(function (s, i) {
+      var n = i + 1;
+      return '<section class="stage" data-i="' + i + '">' +
+        '<button class="sh" type="button">' +
+        '<span class="num">' + ar(n) + '</span>' +
+        '<span class="hd"><span class="ttl">' + esc(s.title) + '</span><span class="sm"></span></span>' +
+        '<span class="st">لسه</span>' +
+        '<svg class="cv" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>' +
+        '</button>' +
+        '<div class="lockrow"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span></span></div>' +
+        '<div class="bd"></div>' +
+        '</section>';
+    }).join('');
+    [].slice.call(host.querySelectorAll('.stage .sh')).forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var sec = btn.closest('.stage'), i = +sec.getAttribute('data-i');
+        if (sec.classList.contains('locked')) { toast('المرحلة دي بتفتح بعد اللي قبلها'); return; }
+        ui.open = (ui.open === i + 1) ? null : i + 1; saveUI(); paint();
+      });
+    });
+    paint();
+  }
+
+  function paint() {
+    var mu = maxUnlocked();
+    [].slice.call(host.querySelectorAll('.stage')).forEach(function (sec) {
+      var i = +sec.getAttribute('data-i'), s = STAGES[i], n = i + 1;
+      var done = s.render ? s.done() : false;
+      sec.classList.toggle('locked', n > mu);
+      sec.classList.toggle('done', done && ui.open !== n);
+      sec.classList.toggle('open', ui.open === n);
+      var st = sec.querySelector('.st');
+      st.textContent = n > mu ? 'مقفولة' : (ui.open === n ? 'قيد التنفيذ' : (done ? 'تم' : 'لسه'));
+      var sm = sec.querySelector('.sm');
+      sm.textContent = (done && s.summary) ? s.summary() : '';
+      sec.querySelector('.lockrow span').textContent = 'بتفتح بعد ما تخلّص «' + STAGES[Math.max(0, n - 2)].title + '»';
+      var bd = sec.querySelector('.bd');
+      if (ui.open === n && !bd.getAttribute('data-built')) { bd.setAttribute('data-built', '1'); s.render ? s.render(bd) : placeholder(bd, s); }
+    });
+    $('prog').textContent = 'المرحلة ' + ar(ui.open || 1) + ' من ' + ar(STAGES.length);
+    $('topSub').textContent = (balances ? ('ملف ' + (balances.fileName || '') + ' · ' + ar(balances.rows.length) + ' صنف') : 'مفيش ملف أرصدة لسه') + ' · ' + today;
+  }
+
+  function placeholder(bd, s) {
+    bd.innerHTML = '<div class="muted" style="font-size:13.5px;line-height:1.7">' + esc(s.todo || 'قيد النقل') + '</div>';
+  }
+
+  function goNext(i) {
+    var next = i + 1;
+    if (next >= STAGES.length) { ui.open = null; saveUI(); paint(); return; }
+    ui.open = next + 1; saveUI(); paint();
+    var el = host.querySelector('.stage[data-i="' + next + '"]');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  /* ---------- المرحلة ١: الأرصدة ---------- */
+  function renderBalances(bd) {
+    var has = !!(balances && balances.rows && balances.rows.length);
+    var total = has ? balances.rows.reduce(function (a, r) { return a + (Number(r.total) || 0); }, 0) : 0;
+    bd.innerHTML =
+      '<label class="filepick bigbtn ghost" for="balFile">' +
+      '<svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 20h16"/></svg>' + (has ? 'استبدال الملف' : 'اختار ملف الأرصدة (Excel)') +
+      '</label>' +
+      '<input type="file" id="balFile" accept=".xlsx,.xls,.csv">' +
+      (has ?
+        '<div class="kpi" style="margin-top:12px">' +
+        '<div class="k"><b>' + ar(balances.rows.length) + '</b><span>صنف في الملف</span></div>' +
+        '<div class="k"><b>' + fmt(total) + '</b><span>إجمالي الرصيد</span></div>' +
+        '<div class="k"><b>' + esc(balances.fileName || '—') + '</b><span>اسم الملف</span></div>' +
+        '<div class="k"><b>' + esc(balances.importedAt || '—') + '</b><span>وقت القراءة</span></div>' +
+        '</div>' +
+        '<div class="muted" style="font-size:12.5px;margin-top:10px">أول أصناف الملف: ' + esc(balances.rows.slice(0, 4).map(function (r) { return (r.name || NAME_BY_CODE[r.code] || r.code); }).join(' · ')) + '</div>'
+        : '<div class="muted" style="font-size:13px;margin-top:10px">لسه مفيش ملف. الملف بيتقرأ مرة واحدة والبيانات بتتحفظ على الجهاز.</div>') +
+      '<div class="foot"><span class="hint">' + (has ? 'لو الملف تمام، كمّل للمناطق' : 'لازم ملف الأرصدة قبل أي حاجة') + '</span></div>' +
+      '<div class="stagebar"><button class="bigbtn" id="balNext" type="button"' + (has ? '' : ' disabled') + '>تمام، كمّل للمناطق ›</button></div>';
+
+    bd.querySelector('#balFile').addEventListener('change', function (e) {
+      var f = e.target.files && e.target.files[0];
+      if (!f) return;
+      readFile(f, function (err, out) {
+        if (err) { toast('مش عرفت أقرا الملف: ' + (err.message || 'خطأ')); return; }
+        var p = parseAoa(out.aoa);
+        if (!p.rows.length) { toast(p.hasHeader ? 'في عناوين بس مفيش صفوف فيها كود وأرقام' : 'مش عرفت أقرا عناوين الأعمدة — لازم «Item Number / كود» و«الرصيد بعد التحميل» و«الاجمالي»'); return; }
+        balances = { fileName: f.name, importedAt: new Date().toLocaleString('ar-EG'), sheet: out.wb.SheetNames[0], rows: p.rows, cols: p.cols, headerRow: p.headerRow, dups: p.dups };
+        try { localStorage.setItem(BAL_KEY, JSON.stringify(balances)); } catch (e) { }
+        toast('اتقرأ ' + p.rows.length + ' صنف من «' + f.name + '»');
+        bd.removeAttribute('data-built'); paint();
+      });
+    });
+    var nx = bd.querySelector('#balNext');
+    if (nx) nx.addEventListener('click', function () { goNext(0); });
+  }
+
+  /* ---------- المرحلة ٢: المناطق ---------- */
+  var rState = { tab: 'all', q: '' };
+  function renderRegions(bd) {
+    bd.innerHTML =
+      '<div class="rtabs" id="rtabs"></div>' +
+      '<input class="search" id="rsearch" placeholder="ابحث باسم المنطقة أو الوكيل…" autocomplete="off">' +
+      '<div class="rgrid" id="rgrid"></div>' +
+      '<div class="foot"><span class="hint" id="rhint"></span></div>' +
+      '<div class="stagebar"><button class="bigbtn" id="regNext" type="button" disabled>تأكيد وكمّل للكميات ›</button></div>';
+    var grid = bd.querySelector('#rgrid'), tabs = bd.querySelector('#rtabs'), search = bd.querySelector('#rsearch'), next = bd.querySelector('#regNext'), hint = bd.querySelector('#rhint');
+    search.value = rState.q;
+
+    function counts() {
+      var c = { all: REGIONS.length, complex: 0, agent: 0 };
+      REGIONS.forEach(function (r) { var t = typeOf(r.name); if (t === 'complex') c.complex++; if (t === 'agent') c.agent++; });
+      return c;
+    }
+    function paintTabs() {
+      var c = counts();
+      tabs.innerHTML = [['all', 'الكل', c.all], ['complex', 'المجمعات', c.complex], ['agent', 'الوكلاء', c.agent]].map(function (t) {
+        return '<button class="rtab' + (rState.tab === t[0] ? ' on' : '') + '" data-tab="' + t[0] + '" type="button">' + t[1] + ' (' + ar(t[2]) + ')</button>';
+      }).join('');
+    }
+    function paintGrid() {
+      var q = rState.q.trim(), sel = selectedRegions();
+      var list = REGIONS.filter(function (r) {
+        var t = typeOf(r.name);
+        if (rState.tab !== 'all' && t !== rState.tab) return false;
+        if (q && !(window.UacSearch ? UacSearch.matches(q, r.name) : (norm(r.name).indexOf(norm(q)) !== -1))) return false;
+        return true;
+      });
+      if (!list.length) { grid.innerHTML = '<div class="muted" style="padding:16px;text-align:center;font-size:13px">مفيش منطقة بالاسم ده</div>'; return; }
+      grid.innerHTML = list.map(function (r) {
+        var on = sel.indexOf(r.name) !== -1;
+        return '<div class="rcard' + (on ? ' on' : '') + '" data-r="' + esc(r.name) + '" role="button" tabindex="0">' +
+          '<span class="chk">' + (on ? '✓' : '') + '</span>' +
+          '<span class="nm">' + esc(r.name) + ' ' + badge(typeOf(r.name)) + '</span>' +
+          '<button class="ed" type="button" data-ed="' + esc(r.name) + '" title="تعديل النوع">✎</button>' +
+          '</div>';
+      }).join('');
+    }
+    function paintFoot() {
+      var n = selectedRegions().length;
+      next.disabled = n === 0;
+      next.textContent = n ? ('تأكيد وكمّل للكميات (' + ar(n) + ' منطقة) ›') : 'تأكيد وكمّل للكميات ›';
+      hint.textContent = n ? (ar(n) + ' منطقة مختارة') : 'اختار المناطق اللي هتوزّع لها النهاردة';
+    }
+    function paintAll() { paintTabs(); paintGrid(); paintFoot(); }
+
+    tabs.addEventListener('click', function (e) { var b = e.target.closest('[data-tab]'); if (!b) return; rState.tab = b.getAttribute('data-tab'); paintAll(); });
+    search.addEventListener('input', function (e) { rState.q = e.target.value; paintGrid(); });
+    grid.addEventListener('click', function (e) {
+      var ed = e.target.closest('[data-ed]');
+      if (ed) { e.stopPropagation(); openType(ed.getAttribute('data-ed'), paintAll); return; }
+      var c = e.target.closest('[data-r]'); if (!c) return;
+      var name = c.getAttribute('data-r');
+      var on = selectedRegions().indexOf(name) === -1;
+      try { U.regionSet(today, name, on); } catch (err) { toast('مش عرفت أحفظ الاختيار'); return; }
+      paintAll();
+    });
+    next.addEventListener('click', function () {
+      var sel = selectedRegions();
+      var missing = sel.filter(function (r) { return !typeOf(r); });
+      if (missing.length) { toast('فيه ' + ar(missing.length) + ' منطقة من غير نوع — اضغط ✎ وحدّد مجمع ولا وكيل'); return; }
+      goNext(1);
+    });
+    paintAll();
+  }
+
+  var typeCtx = null;
+  function openType(name, cb) {
+    typeCtx = { name: name, cb: cb };
+    $('tmTitle').textContent = 'نوع «' + name + '»';
+    $('typeModal').classList.remove('hidden');
+  }
+  [].slice.call(document.querySelectorAll('#typeModal [data-t]')).forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (!typeCtx) return;
+      try { U.setRegionType(typeCtx.name, b.getAttribute('data-t')); } catch (e) { }
+      $('typeModal').classList.add('hidden');
+      toast('نوع «' + typeCtx.name + '» بقى ' + (b.getAttribute('data-t') === 'complex' ? 'مجمع' : 'وكيل'));
+      if (typeCtx.cb) typeCtx.cb();
+      typeCtx = null; paint();
+    });
+  });
+  $('tmClose').addEventListener('click', function () { $('typeModal').classList.add('hidden'); typeCtx = null; });
+  $('typeModal').addEventListener('click', function (e) { if (e.target === $('typeModal')) { $('typeModal').classList.add('hidden'); typeCtx = null; } });
+
+  $('prog').addEventListener('click', function () {
+    var el = host.querySelector('.stage[data-i="' + ((ui.open || 1) - 1) + '"]');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  build();
+})();
+</script>
+</body>
+</html>
