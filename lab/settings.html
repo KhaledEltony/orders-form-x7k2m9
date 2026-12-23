@@ -26,6 +26,7 @@
   .uhead{ display:flex; align-items:center; gap:8px }
   .uhead input{ flex:1; min-width:0; width:100%; min-height:44px; border:1px solid var(--line); border-radius:11px; padding:0 11px; font-family:inherit; font-size:14.5px; font-weight:800; background:var(--card); color:var(--ink) }
   .uhead select{ min-height:44px; border:1px solid var(--line); border-radius:11px; padding:0 9px; font-family:inherit; font-size:13px; font-weight:700; background:var(--card); color:var(--ink) }
+  .uhead .adm{ min-height:44px; display:flex; align-items:center; padding:0 12px; border-radius:11px; border:1px solid var(--blue); background:var(--blue); color:#fff; font-size:13px; font-weight:800 }
   .uhead .del{ width:44px; height:44px; border-radius:11px; border:1px solid var(--line); background:var(--card); color:#b3261e; font-size:16px; cursor:pointer }
   .uhead .del[disabled]{ opacity:.35 }
   .perms{ display:grid; grid-template-columns:1fr; gap:6px; margin-top:10px }
@@ -151,7 +152,7 @@
       return '<div class="ucard' + (u.owner ? ' owner' : '') + '">' +
         '<div class="uhead">' +
         '<input type="text" data-name="' + i + '" value="' + esc(u.name) + '"' + (u.owner ? ' readonly' : '') + '>' +
-        '<select data-role="' + i + '"' + (u.owner ? ' disabled' : '') + '>' + role + '</select>' +
+        (u.owner ? '<span class="adm">أدمن</span>' : '<select data-role="' + i + '">' + role + '</select>') +
         '<button class="del" type="button" data-del="' + i + '"' + (u.owner ? ' disabled' : '') + '>×</button>' +
         '</div><div class="perms">' + perms + '</div></div>';
     }).join('');
@@ -259,6 +260,25 @@
   $('rsearch').addEventListener('input', function () { rsearch = this.value; renderRegions(); });
 
   renderUsers(); renderItems(); renderRegions();
+
+  /* رابط مباشر: settings.html?tab=items&code=XXX */
+  (function () {
+    var p = new URLSearchParams(location.search);
+    var tab = p.get('tab'), code = p.get('code');
+    if (tab) {
+      var b = document.querySelector('.tab[data-p="' + tab + '"]');
+      if (b) b.click();
+    }
+    if (code) {
+      isearch = code; $('isearch').value = code; renderItems();
+      var card = document.querySelector('.icard[data-code="' + String(code).replace(/"/g, '') + '"]');
+      if (card) {
+        card.style.borderColor = 'var(--blue)';
+        card.style.boxShadow = '0 0 0 3px rgba(18,89,195,.18)';
+        setTimeout(function () { card.scrollIntoView({ block: 'center' }); }, 120);
+      }
+    }
+  })();
 })();
 </script>
 </body>

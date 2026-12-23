@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>الأرصدة — العبور (تجربة)</title>
+<link rel="stylesheet" href="../ui.css">
+<style>
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent }
+  body{ margin:0; background:var(--card); padding:12px 12px 24px; font-family:inherit; overflow-x:hidden }
+  .kpis{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:11px }
+  .k{ border:1px solid var(--line); border-radius:13px; padding:10px 12px; background:var(--card-2) }
+  .k b{ display:block; font-size:17px; font-weight:800; color:var(--ink) }
+  .k span{ font-size:11px; color:var(--muted); font-weight:700 }
+  .search{ width:100%; min-width:0; min-height:48px; border:1px solid var(--line); border-radius:13px; background:var(--card); padding:0 13px; font-family:inherit; font-size:15px; color:var(--ink); margin-bottom:10px }
+  .list{ display:flex; flex-direction:column; gap:7px }
+  .row{ display:flex; align-items:center; gap:9px; border:1px solid var(--line); border-radius:12px; padding:9px 11px; background:var(--card); min-width:0 }
+  .row .code{ font-size:11px; font-weight:800; color:var(--blue-2); background:var(--blue-soft); border:1px solid var(--blue-line); border-radius:7px; padding:2px 6px; flex:none }
+  .row .nm{ flex:1; min-width:0; font-size:13px; font-weight:700; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+  .row .vals{ flex:none; display:flex; gap:8px; align-items:center }
+  .row .v{ font-size:12.5px; font-weight:800; color:var(--ink); min-width:52px; text-align:center }
+  .row .v small{ display:block; font-size:9.5px; color:var(--muted); font-weight:700 }
+  .row .ed{ flex:none; width:34px; height:34px; border-radius:9px; border:1px solid var(--line); background:var(--card); color:var(--muted); font-size:13px; cursor:pointer }
+  .empty{ text-align:center; color:var(--muted); font-size:13px; font-weight:700; padding:26px 10px; line-height:1.8 }
+  .heads{ display:flex; gap:8px; align-items:center; padding:0 11px 4px; font-size:10.5px; color:var(--muted); font-weight:700 }
+  @media (min-width:640px){ .kpis{ grid-template-columns:repeat(4,1fr) } }
+</style>
+</head>
+<body>
+<div class="kpis" id="kpis"></div>
+<input class="search" id="q" placeholder="ابحث بالكود أو باسم الصنف…" autocomplete="off">
+<div class="heads" id="heads"></div>
+<div class="list" id="list"></div>
+
+<script src="../data.js"></script>
+<script>
+(function () {
+  'use strict';
+  var BAL_KEY = 'uac_balances_v1';
+  var D = window.DATA || { items: [] };
+  var NAME = {};
+  (D.items || []).forEach(function (it) { NAME[it.code] = it.name; });
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  function num(n) { return ar(Number(n || 0).toLocaleString('en-US')); }
+  function norm(s) { return String(s || '').toLowerCase().replace(/[\u064B-\u0652\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/[ىئ]/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/گ/g, 'ك').replace(/[^\p{L}\p{N}]+/gu, ' ').trim(); }
+
+  var bal = null;
+  try { var r = JSON.parse(localStorage.getItem(BAL_KEY) || 'null'); if (r && Array.isArray(r.rows)) bal = r; } catch (e) { }
+
+  if (!bal || !bal.rows.length) {
+    $('kpis').innerHTML = '';
+    $('heads').innerHTML = '';
+    $('list').innerHTML = '<div class="empty">لسه مفيش ملف أرصدة مرفوع.<br>ارفع الملف من المرحلة الأولى في التطبيق، وبعدها الأرصدة هتظهر هنا للعرض.</div>';
+    return;
+  }
+
+  var after = 0, expected = 0, total = 0;
+  bal.rows.forEach(function (x) { after += Number(x.after) || 0; expected += Number(x.expected) || 0; total += Number(x.total) || 0; });
+  $('kpis').innerHTML =
+    '<div class="k"><b>' + ar(bal.rows.length) + '</b><span>صنف في الملف</span></div>' +
+    '<div class="k"><b>' + num(after) + '</b><span>رصيد بعد التحميل</span></div>' +
+    '<div class="k"><b>' + num(expected) + '</b><span>رصيد متوقع</span></div>' +
+    '<div class="k"><b>' + num(total) + '</b><span>الإجمالي</span></div>';
+  $('heads').innerHTML = '<span style="flex:1"></span><span style="width:180px;text-align:center">بعد التحميل · متوقع · الإجمالي</span>';
+
+  var q = '';
+  function rows() {
+    if (!q) return bal.rows;
+    var n = norm(q);
+    return bal.rows.filter(function (x) {
+      if (window.UacSearch && window.UacSearch.matches) { try { return UacSearch.matches(q, x.name || NAME[x.code] || '', x.code); } catch (e) { } }
+      return norm(x.code).indexOf(n) !== -1 || norm(x.name || NAME[x.code] || '').indexOf(n) !== -1;
+    });
+  }
+  function render() {
+    var list = rows();
+    if (!list.length) { $('list').innerHTML = '<div class="empty">مفيش صنف مطابق لـ«' + esc(q) + '»</div>'; return; }
+    $('list').innerHTML = list.map(function (x) {
+      return '<div class="row">' +
+        '<span class="code">' + esc(x.code) + '</span>' +
+        '<span class="nm">' + esc(x.name || NAME[x.code] || '') + '</span>' +
+        '<span class="vals">' +
+        '<span class="v">' + num(x.after) + '<small>بعد التحميل</small></span>' +
+        '<span class="v">' + num(x.expected) + '<small>متوقع</small></span>' +
+        '<span class="v">' + num(x.total) + '<small>الإجمالي</small></span>' +
+        '</span>' +
+        '<button class="ed" type="button" data-code="' + esc(x.code) + '" title="تعديل بيانات الصنف">✎</button>' +
+        '</div>';
+    }).join('');
+  }
+  $('list').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-code]'); if (!b) return;
+    var code = b.getAttribute('data-code');
+    try { window.top.postMessage({ uac: 'settings', code: code }, '*'); } catch (err) { }
+  });
+  $('q').addEventListener('input', function () { q = this.value; render(); });
+  render();
+})();
+</script>
+</body>
+</html>

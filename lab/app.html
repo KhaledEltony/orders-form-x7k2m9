@@ -18,6 +18,11 @@
   .top .sub{ font-size:11px; color:var(--muted); font-weight:700; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
   .chip{ border:1px solid var(--blue-line); background:var(--blue-soft); color:var(--blue-2); border-radius:999px; padding:8px 11px; font-size:12px; font-weight:800; font-family:inherit; cursor:pointer; white-space:nowrap; text-decoration:none }
   .chip.gray{ background:var(--card); border-color:var(--line); color:var(--muted) }
+  .pbar{ display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; padding-top:8px }
+  .pbar::-webkit-scrollbar{ display:none }
+  .pseg{ flex:none; border-radius:999px; padding:7px 11px; font-size:11.5px; font-weight:800; border:1px solid #dde3ec; background:#eef1f6; color:#8b98ab; white-space:nowrap; cursor:pointer; font-family:inherit }
+  .pseg.done{ background:#eaf7ee; border-color:#bfe3c8; color:#1c6b31 }
+  .pseg.now{ background:var(--blue); border-color:var(--blue); color:#fff }
   .who{ border:1px solid var(--line); border-radius:999px; min-height:36px; padding:0 10px; font-family:inherit; font-size:12px; font-weight:800; background:var(--card); color:var(--ink); max-width:150px }
 
   .wrap{ max-width:1000px; margin:10px auto; padding:0 10px; display:flex; flex-direction:column; gap:9px }
@@ -70,6 +75,11 @@
   .rcard .nm{ flex:1; min-width:0; font-size:14px; font-weight:800; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
   .rcard .ed{ flex:none; width:38px; height:38px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--muted); font-size:14px; cursor:pointer }
   .hint{ font-size:12px; color:var(--muted); font-weight:700; text-align:center; margin-top:8px }
+  .kpis{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:11px }
+  .k{ border:1px solid var(--line); border-radius:13px; padding:10px 12px; background:var(--card-2) }
+  .k b{ display:block; font-size:17px; font-weight:800; color:var(--ink) }
+  .k span{ font-size:11px; color:var(--muted); font-weight:700 }
+  .bigbtn[for]{ display:flex; align-items:center; justify-content:center }
 
   .sheet{ position:fixed; inset:0; z-index:80; background:rgba(16,26,42,.45); display:flex; align-items:flex-end; justify-content:center }
   .sheet.hidden{ display:none }
@@ -102,10 +112,10 @@
     <select class="who" id="who" title="اعرض الشاشة زي ما بيشوفها"></select>
   </div>
   <div class="row2">
-    <button class="chip" id="balBtn" type="button">ملف الأرصدة</button>
+    <button class="chip" id="balBtn" type="button">عرض الأرصدة</button>
     <button class="chip gray" id="setBtn" type="button">الإعدادات ⚙</button>
-    <button class="chip" id="prog" type="button">المرحلة ١ من ٥</button>
   </div>
+  <div class="pbar" id="pbar"></div>
 </div>
 
 
@@ -131,6 +141,7 @@
   </div>
 </div>
 
+<script src="../xlsx.full.min.js"></script>
 <script src="../data.js"></script>
 <script src="../store.js"></script>
 <script src="../search.js"></script>
@@ -172,7 +183,8 @@
 
   /* ---------- المراحل ---------- */
   var STAGES = [
-    { id: 'regions', perm: 'regions', title: 'مناطق اليوم', native: true },
+    { id: 'balances', perm: 'balances', title: 'رفع الأرصدة', native: true },
+    { id: 'regions', perm: 'regions', title: 'اختيار المناطق', native: true },
     { id: 'qty', perm: 'qty', title: 'إدخال الكميات', src: '../matrix.html' },
     { id: 'confirm', perm: 'confirm', title: 'تأكيد الطلبيات', src: '../confirm.html' },
     { id: 'shipping', perm: 'shipping', title: 'تأكيد الشحن', src: '../shipping.html' },
@@ -186,6 +198,13 @@
     }
   ];
   function visibleStages() { return STAGES.filter(function (s) { return can(s.perm); }); }
+  /* «تم» الحقيقي من البيانات نفسها — مش من ضغطة زرار بس */
+  function dataDone(s) {
+    /* الأرصدة: وجود الملف = خلصت. المناطق: لازم يضغط تأكيد (مش بمجرد ما يختار). */
+    if (s.id === 'balances') return !!balInfo();
+    return false;
+  }
+  function isDone(s) { return !!(ui.done[s.id] || dataDone(s)); }
 
   var ui = { open: 1, done: {}, tab: 0 };
   try { var u0 = JSON.parse(localStorage.getItem(UI_KEY) || 'null'); if (u0 && typeof u0 === 'object') ui = u0; } catch (e) { }
@@ -196,7 +215,8 @@
   function buildWho() {
     var sel = $('who');
     sel.innerHTML = users.map(function (u) {
-      return '<option value="' + u.id + '"' + (u.id === whoId ? ' selected' : '') + '>' + esc(u.name) + '</option>';
+      var rl = u.owner ? 'أدمن' : (u.role === 'entry' ? 'أمين مخزن' : (u.role === 'ship' ? 'مسؤول شحن' : 'مدير'));
+      return '<option value="' + u.id + '"' + (u.id === whoId ? ' selected' : '') + '>' + esc(u.name) + ' · ' + rl + '</option>';
     }).join('');
     sel.addEventListener('change', function () {
       whoId = sel.value; localStorage.setItem(WHO_KEY, whoId);
@@ -224,6 +244,7 @@
         var sec = btn.closest('.stage');
         if (sec.classList.contains('locked')) { toast('المرحلة دي بتفتح بعد اللي قبلها'); return; }
         var i = [].indexOf.call($('stages').querySelectorAll('.stage'), sec);
+        ui.pin = (ui.open === i + 1) ? null : (i + 1);
         ui.open = (ui.open === i + 1) ? null : i + 1; saveUI(); paint();
       });
     });
@@ -235,11 +256,23 @@
   function paint() {
     var list = visibleStages();
     var secs = [].slice.call($('stages').querySelectorAll('.stage'));
+    /* آخر مرحلة متأكدة + ١ = أقصى حاجة مفتوحة (لو فيه مرحلة متأخرة متأكدة، اللي قبلها مفتوحة كمان) */
     var mu = 1;
-    for (var i = 0; i < list.length; i++) { if (ui.done[list[i].id]) mu = i + 2; else break; }
+    for (var i = 0; i < list.length; i++) { if (isDone(list[i])) mu = Math.max(mu, i + 2); }
+    if (mu > list.length) mu = list.length;
+    /* لو المرحلة المفتوحة بقت «تم» ومحدش قافلها بإيده: ننتقل للي بعدها أوتوماتيك */
+    if (!ui.pin && ui.open && list[ui.open - 1] && isDone(list[ui.open - 1]) && ui.open < list.length) {
+      ui.open = ui.open + 1; saveUI();
+    }
+    /* لو مفيش مرحلة مفتوحة، أو المفتوحة مقفولة: افتح أول مرحلة مش متأكدة */
+    if (!ui.open || ui.open > mu) {
+      var firstOpen = list.length;
+      for (var j = 0; j < list.length; j++) { if (!isDone(list[j])) { firstOpen = j + 1; break; } }
+      ui.open = firstOpen;
+    }
     secs.forEach(function (sec, i) {
       var s = list[i], n = i + 1;
-      var done = !!ui.done[s.id];
+      var done = isDone(s);
       sec.classList.toggle('locked', n > mu);
       sec.classList.toggle('done', done && ui.open !== n);
       sec.classList.toggle('open', ui.open === n);
@@ -249,12 +282,20 @@
       var bd = sec.querySelector('.bd');
       if (ui.open === n && !bd.getAttribute('data-built')) { bd.setAttribute('data-built', '1'); buildStage(bd, s, i); }
     });
-    $('prog').textContent = 'المرحلة ' + ar(ui.open || 1) + ' من ' + ar(list.length);
+    var bar = $('pbar');
+    if (bar) {
+      bar.innerHTML = list.map(function (st, k) {
+        var n = k + 1;
+        var cls = n === ui.open ? ' now' : (isDone(st) ? ' done' : '');
+        return '<button class="pseg' + cls + '" type="button" data-go="' + n + '">' + ar(n) + '. ' + esc(st.title) + '</button>';
+      }).join('');
+    }
     var u = me();
     $('topSub').textContent = (u ? u.name : '') + ' · ' + today + ' · ' + (u && u.owner ? 'كل الصلاحيات' : 'شاشته بس');
   }
 
   function summaryOf(s) {
+    if (s.id === 'balances') { return balInfo() ? ('ملف ' + balInfo().fileName + ' · ' + ar(balInfo().rows.length) + ' صنف') : ''; }
     if (s.id === 'regions') { var r = selectedRegions(); return ar(r.length) + ' مناطق: ' + r.slice(0, 3).join('، ') + (r.length > 3 ? '…' : ''); }
     if (s.id === 'qty') { return 'الكميات اتسجلت'; }
     if (s.id === 'confirm') { return 'الطلبيات اتأكدت'; }
@@ -264,12 +305,14 @@
 
   function next(i) {
     var list = visibleStages();
+    ui.pin = null;
     ui.done[list[i].id] = true;
     if (i + 1 < list.length) { ui.open = i + 2; saveUI(); paint(); var el = $('stages').querySelectorAll('.stage')[i + 1]; if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     else { ui.open = null; saveUI(); paint(); toast('خلصت المراحل المتاحة ليك'); }
   }
 
   function buildStage(bd, s, i) {
+    if (s.id === 'balances') return buildBalances(bd, i);
     if (s.native) return buildRegions(bd, i);
     if (s.tabs) return buildTabs(bd, s, i);
     bd.innerHTML = '<iframe data-src="' + s.src + '" title="' + esc(s.title) + '"></iframe>' +
@@ -339,7 +382,104 @@
     } catch (e) { }
   }
 
-  /* ---------- المرحلة ١: المناطق ---------- */
+
+  /* ---------- المرحلة: رفع الأرصدة ---------- */
+  var BAL_KEY = 'uac_balances_v1';
+  function balInfo() {
+    try { var r = JSON.parse(localStorage.getItem(BAL_KEY) || 'null'); return (r && Array.isArray(r.rows) && r.rows.length) ? r : null; } catch (e) { return null; }
+  }
+  function strictNum(v) {
+    if (v === null || v === undefined || v === '') return null;
+    if (typeof v === 'number') return isFinite(v) ? v : null;
+    var s = String(v).replace(/[\u0660-\u0669]/g, function (c) { return String('\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(c)); })
+      .replace(/[\u06F0-\u06F9]/g, function (c) { return String('\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9'.indexOf(c)); })
+      .replace(/[,\u066C\u060C\s]/g, '');
+    if (!/^-?\d+(\.\d+)?$/.test(s)) return null;
+    var n = parseFloat(s); return isFinite(n) ? n : null;
+  }
+  var CODE_HEAD = /^(item\s*(number|no|code)|code|sku|كود|رقم الصنف|رقم)/;
+  var NAME_HEAD = /(description|item name|وصف|بيان|اسم)/;
+  function parseAoa(aoa) {
+    var hIdx = -1, cols = {};
+    for (var i = 0; i < Math.min(aoa.length, 15); i++) {
+      var row = aoa[i] || [], found = {};
+      row.forEach(function (cell, j) {
+        var h = norm(cell); if (!h) return;
+        if (found.code === undefined && (CODE_HEAD.test(h) || h.indexOf('كود') !== -1)) found.code = j;
+        else if (found.name === undefined && NAME_HEAD.test(h)) found.name = j;
+        else if (found.after === undefined && (h.indexOf('بعد') !== -1 || h === 'after')) found.after = j;
+        else if (found.expected === undefined && (h.indexOf('متوقع') !== -1 || h === 'expected')) found.expected = j;
+        else if (found.total === undefined && (h.indexOf('اجمال') !== -1 || h === 'total' || h === 'grand total')) found.total = j;
+      });
+      if (found.code !== undefined) {
+        hIdx = i;
+        var lastCol = -1;
+        row.forEach(function (cell, j) { if (cell !== null && cell !== undefined && String(cell).trim() !== '') lastCol = j; });
+        if (found.total === undefined) found.total = lastCol;
+        cols = found; break;
+      }
+    }
+    if (hIdx === -1) return { rows: [], hasHeader: false, skipped: 0, dups: 0, headerRow: -1, cols: {} };
+    var rows = [], seen = {}, skipped = 0, dups = 0;
+    var TOTAL_WORDS = /(اجمال|إجمال|مجموع|total|sum)/;
+    for (var r = hIdx + 1; r < aoa.length; r++) {
+      var line = aoa[r] || [];
+      var codeRaw = line[cols.code];
+      var code = (codeRaw === null || codeRaw === undefined) ? '' : String(codeRaw).replace(/\s+/g, '').trim();
+      var name = (cols.name !== undefined && line[cols.name] != null) ? String(line[cols.name]).trim() : '';
+      var after = cols.after !== undefined ? strictNum(line[cols.after]) : null;
+      var expected = cols.expected !== undefined ? strictNum(line[cols.expected]) : null;
+      var total = cols.total !== undefined ? strictNum(line[cols.total]) : null;
+      if (!code || TOTAL_WORDS.test(norm(code)) || TOTAL_WORDS.test(norm(name))) { if (code || name || total !== null) skipped++; continue; }
+      if (after === null && expected === null && total === null) continue;
+      after = after || 0; expected = expected || 0;
+      var computed = false;
+      if (total === null) { total = after + expected; computed = true; }
+      if (seen[code]) { dups++; var pv = seen[code]; pv.after = after; pv.expected = expected; pv.total = total; pv.bal = total; pv.computed = computed; if (name) pv.name = name; continue; }
+      var rec = { code: code, name: name, after: after, expected: expected, total: total, bal: total, computed: computed };
+      seen[code] = rec; rows.push(rec);
+    }
+    return { rows: rows, hasHeader: true, skipped: skipped, dups: dups, headerRow: hIdx, cols: cols };
+  }
+  function buildBalances(bd, i) {
+    var b = balInfo();
+    var total = b ? b.rows.reduce(function (a, r) { return a + (Number(r.total) || 0); }, 0) : 0;
+    bd.innerHTML =
+      '<label class="bigbtn ghost" for="balFile" style="cursor:pointer">' +
+      (b ? 'استبدال ملف الأرصدة' : 'اختار ملف الأرصدة (Excel)') + '</label>' +
+      '<input type="file" id="balFile" accept=".xlsx,.xls,.csv" style="display:none">' +
+      (b ?
+        '<div class="kpis">' +
+        '<div class="k"><b>' + ar(b.rows.length) + '</b><span>صنف في الملف</span></div>' +
+        '<div class="k"><b>' + ar(total.toLocaleString('en-US')) + '</b><span>إجمالي الرصيد</span></div>' +
+        '</div>' +
+        '<div class="hint">' + esc(b.fileName || '') + ' — للعرض الكامل اضغط «عرض الأرصدة» فوق</div>'
+        : '<div class="hint">ارفع شيت الستوك — بيتقرأ مرة واحدة وبيتحفظ على الجهاز</div>') +
+      '<div class="stagebar"><button class="bigbtn" id="balNext" type="button"' + (b ? '' : ' disabled') + '>تمام، كمّل لاختيار المناطق ›</button></div>';
+
+    bd.querySelector('#balFile').addEventListener('change', function (e) {
+      var f = e.target.files && e.target.files[0]; if (!f) return;
+      var rd = new FileReader();
+      rd.onload = function (ev) {
+        try {
+          var wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
+          var ws = wb.Sheets[wb.SheetNames[0]];
+          var aoa = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null, blankrows: false });
+          var p = parseAoa(aoa);
+          if (!p.rows.length) { toast(p.hasHeader ? 'في عناوين بس مفيش صفوف فيها كود وأرقام' : 'مش عرفت أقرا عناوين الأعمدة — لازم «Item Number / كود» و«الرصيد بعد التحميل» و«الاجمالي»'); return; }
+          var obj = { fileName: f.name, importedAt: new Date().toLocaleString('ar-EG'), sheet: wb.SheetNames[0], rows: p.rows, cols: p.cols, headerRow: p.headerRow, dups: p.dups };
+          localStorage.setItem(BAL_KEY, JSON.stringify(obj));
+          toast('اتقرأ ' + p.rows.length + ' صنف من «' + f.name + '»');
+          bd.removeAttribute('data-built'); paint();
+        } catch (err) { toast('مش عرفت أقرا الملف: ' + (err && err.message ? err.message : 'خطأ')); }
+      };
+      rd.readAsArrayBuffer(f);
+    });
+    var nx = bd.querySelector('#balNext');
+    if (nx) nx.addEventListener('click', function () { next(i); });
+  }
+
+  /* ---------- المرحلة: المناطق ---------- */
   var rState = { tab: 'all', q: '' };
   function buildRegions(bd, i) {
     bd.innerHTML = '<div class="rtabs" id="rtabs"></div>' +
@@ -427,13 +567,24 @@
     fr.addEventListener('load', function () { styleFrame(fr); }, { once: true });
     setTimeout(function () { fr.src = src; }, 30);
   }
-  $('balBtn').addEventListener('click', function () { openSheet('ملف الأرصدة', '../balances.html'); });
+  $('balBtn').addEventListener('click', function () { openSheet('الأرصدة', 'balances-view.html'); });
+  window.addEventListener('message', function (e) {
+    var d = e.data || {};
+    if (d.uac === 'settings' && d.code) {
+      openSheet('الإعدادات', 'settings.html?tab=items&code=' + encodeURIComponent(d.code));
+    }
+  });
   $('setBtn').addEventListener('click', function () { openSheet('الإعدادات', 'settings.html'); });
   $('sheetClose').addEventListener('click', function () { $('sheet').classList.add('hidden'); $('sheetFrame').src = 'about:blank'; });
 
-  $('prog').addEventListener('click', function () {
-    var el = $('stages').querySelectorAll('.stage')[(ui.open || 1) - 1];
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  $('pbar').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-go]'); if (!b) return;
+    var n = +b.getAttribute('data-go');
+    var sec = $('stages').querySelectorAll('.stage')[n - 1];
+    if (!sec) return;
+    if (sec.classList.contains('locked')) { toast('المرحلة دي لسه مقفولة'); return; }
+    ui.open = n; saveUI(); paint();
+    setTimeout(function () { sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
   });
 
   buildWho();
