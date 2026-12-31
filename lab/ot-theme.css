@@ -1,6 +1,6 @@
 /* ===== هوية «الاستعلام/الأوفر تايم» — طبقة فوق ui.css (ألوان وطبقات ومسافات بس) ===== */
 :root{
-  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;
+  --font:'Tajawal',-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;
   --blue:#007AFF; --blue-2:#0062CC; --blue-soft:rgba(0,122,255,.12); --blue-line:rgba(0,122,255,.26);
   --bg:#F2F2F7; --ink:#000000; --muted:rgba(60,60,67,.6); --line:rgba(60,60,67,.16);
   --green:#34C759; --green-soft:rgba(52,199,89,.14);
@@ -40,7 +40,7 @@ html[data-theme="dark"]{
 }
 html[data-theme="dark"]{ --bg:#000; --ink:#fff; --muted:rgba(235,235,245,.6); --line:rgba(84,84,88,.5);
   --card:#1C1C1E; --card-2:#2C2C2E; --hover:rgba(120,120,128,.16); --chip-grey:rgba(120,120,128,.24); }
-body{ font-family:var(--font); font-size:16px; -webkit-font-smoothing:antialiased; letter-spacing:-.1px }
+body{ font-family:'Tajawal',var(--font); font-size:16px; -webkit-font-smoothing:antialiased; letter-spacing:-.1px }
 
 /* هيدر زجاجي */
 .topbar{ background:color-mix(in srgb, var(--bg) 82%, transparent) !important;
