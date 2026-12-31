@@ -11,7 +11,7 @@
   :root{ --p-done-line:rgba(15,123,70,.28) }
   html[data-theme="dark"]{ --p-done-line:rgba(63,174,116,.38) }
   *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent }
-  body{ background:var(--bg); margin:0; padding:0 0 calc(20px + env(safe-area-inset-bottom)); font-family:inherit }
+  body{ background:var(--bg); margin:0; padding:0 0 calc(20px + env(safe-area-inset-bottom)); font-family:inherit}
   body{ background-color:var(--bg) }
   .top{ position:sticky; top:0; z-index:50; padding:8px 11px; background:var(--card); border-bottom:1px solid var(--line); color:var(--ink); overflow:hidden }
   .top::before{ content:""; position:absolute; inset:0; pointer-events:none; z-index:0;
@@ -33,7 +33,7 @@
   .hseg i{ font-style:normal; font-size:13px; line-height:1 }
   .langbtn .lshort{ display:none }
   .icbtn{ flex:none; width:32px; height:32px; border:1px solid var(--line); border-radius:10px; background:var(--card-2);
-    color:var(--ink); font-size:15px; line-height:1; cursor:pointer; font-family:inherit }
+    color:var(--ink); font-size:15px; line-height:1; cursor:pointer; font-family:inherit}
   .icbtn:hover{ background:var(--hover) }
   .langbtn{ flex:none; min-height:32px; padding:0 11px; border:1px solid var(--line); border-radius:999px; background:var(--card-2); color:var(--blue);
     font-family:inherit; font-size:12px; font-weight:800; cursor:pointer }
@@ -185,6 +185,7 @@
   }
   @media (min-width:680px){ .rgrid{ grid-template-columns:1fr 1fr } .modal{ align-items:center } .modal .card{ border-radius:18px } .sheet{ align-items:center } .sheet .card{ border-radius:18px; height:80vh } }
 </style>
+  <link rel="stylesheet" href="../tajawal.css">
 </head>
 <body>
 
