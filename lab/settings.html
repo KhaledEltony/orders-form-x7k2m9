@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="ot-theme.css?v=20261224c">
 <style>
   *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent }
-  body{ margin:0; background:var(--bg); padding:0 0 30px; font-family:var(--font,system-ui,-apple-system,sans-serif); overflow-x:hidden }
+  body{ margin:0; background:var(--bg); padding:0 0 30px; font-family:'Tajawal',var(--font,system-ui,-apple-system,sans-serif); overflow-x:hidden }
   .top{ position:sticky; top:0; z-index:30; background:var(--card); border-bottom:1px solid var(--line); padding:10px 12px }
   .top h1{ font-size:15px; margin:0 auto 8px; max-width:900px }
   /* منيو الأقسام — صفوف موبايل (اختيار ٢) */
@@ -91,6 +91,7 @@
   @media (min-width:680px){ .perms{ grid-template-columns:1fr 1fr } .fields{ grid-template-columns:repeat(4,minmax(0,1fr)) } }
 </style>
 <script>(function(){try{var m=localStorage.getItem('uac_theme_v1')||'auto';var d=(m==='dark')||(m==='auto'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
+  <link rel="stylesheet" href="../tajawal.css">
 </head>
 <body>
 <div class="top">
