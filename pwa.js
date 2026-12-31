@@ -12,24 +12,24 @@
   var BAR_ID = 'uacNetBar';
   var css = ''
     + '#uacNetBar{position:fixed;inset-inline:0;bottom:0;z-index:400;display:flex;align-items:center;gap:8px;'
-    + 'padding:9px 14px;font:700 12.5px/1.4 Arial,"Segoe UI",Tahoma,sans-serif;'
+    + 'padding:9px 14px;font:700 12.5px/1.4 'Tajawal',Arial,"Segoe UI",Tahoma,sans-serif;'
     + 'background:#8a5300;color:#fff;box-shadow:0 -6px 20px rgba(0,0,0,.18);transform:translateY(120%);transition:transform .22s}'
     + '#uacNetBar.on{transform:translateY(0)}'
     + '#uacNetBar .ic{width:16px;height:16px;flex:none}'
     + '#uacNetBar .sp{flex:1}'
     + '#uacNetBar button{border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:999px;'
-    + 'padding:4px 10px;font:800 12px/1 Arial,sans-serif}'
+    + 'padding:4px 10px;font:800 12px/1 'Tajawal',Arial,sans-serif}'
     + '#uacNetBar.ok{background:#0f7b46}'
     + '#uacInstall{display:none;align-items:center;justify-content:center;gap:8px;width:100%;margin:0 0 10px;'
     + 'border:1px solid #c9d8fb;border-radius:12px;padding:11px 14px;background:#eef3ff;color:#1f4fa8;'
-    + 'font:800 13px/1.35 Arial,"Segoe UI",Tahoma,sans-serif;text-align:center}'
+    + 'font:800 13px/1.35 'Tajawal',Arial,"Segoe UI",Tahoma,sans-serif;text-align:center}'
     + '#uacInstall.on{display:flex}'
     + 'html[data-theme="dark"] #uacInstall{background:#182742;border-color:#2b4675;color:#a9c4f5}'
     + '#uacUpd{position:fixed;inset-inline-start:50%;transform:translateX(-50%);bottom:64px;z-index:401;display:none;'
     + 'align-items:center;gap:10px;border-radius:14px;padding:10px 14px;background:#12203a;color:#fff;'
-    + 'font:700 12.5px/1.4 Arial,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.3)}'
+    + 'font:700 12.5px/1.4 'Tajawal',Arial,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.3)}'
     + '#uacUpd.on{display:flex}'
-    + '#uacUpd button{border:0;border-radius:999px;padding:6px 12px;background:#fff;color:#12203a;font:800 12px/1 Arial,sans-serif}';
+    + '#uacUpd button{border:0;border-radius:999px;padding:6px 12px;background:#fff;color:#12203a;font:800 12px/1 'Tajawal',Arial,sans-serif}';
 
   /* زر «تثبيت التطبيق» بانر داخل الصفحة في أول المحتوى — مش عائم، فمفيش أي تراكب مع زراير أو أشرطة */
   function placeInstall() {
